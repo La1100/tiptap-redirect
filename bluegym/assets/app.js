@@ -10,6 +10,9 @@
   var nav = (navigator.language || 'hr').toLowerCase();
   var lang = store.get('bg_lang') || (/^(hr|bs|sr|sh)/.test(nav) ? 'hr' : 'en');
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Trainside (trainside.js): kad je član povezan s trenerom, plan i serije idu kroz njega
+  var TS = window.BGTS || null;
+  function tsOn() { return !!(TS && TS.on()); }
 
   var T = {
     hr: {
@@ -85,7 +88,8 @@
     { id: 'ostalo', hr: 'Nešto drugo', en: 'Something else' }
   ];
   function t(k) { return T[lang][k]; }
-  var SENT = '.lead,.intro,.ask,.plan p,.list li>span:last-child,.lg-first,.lg-sug>span,.notice small,.row small,.revc p,.promo>p,.done p,.empty p,.foot,.sh-sub';
+  var SENT = '.lead,.intro,.ask,.plan p,.list li>span:last-child,.lg-first,.lg-sug>span,.notice small,.row small,.revc p,.promo>p,.done p,.empty p,.foot,.sh-sub,' +
+    '.hub-s,.hub-c p,.ts-empty,.tsp-note,.tsh-msg,.pair-s,.ts-nr small,.tsp-done small';
   function splitSent(el) {
     [].slice.call(el.childNodes).forEach(function (n) {
       if (n.nodeType !== 3) return;
@@ -249,15 +253,21 @@
       '</div></section>';
   }
 
-  // ---------- dnevnik težine (samo na ovom mobitelu) ----------
+  // ---------- dnevnik težine (samo na ovom mobitelu; povezan član ga dijeli s trenerom) ----------
+  function lk() { return tsOn() ? TS.K.log : 'bg_dnevnik'; }
   var LOG = {
-    key: 'bg_dnevnik',
-    all: function () { try { return JSON.parse(localStorage.getItem(this.key)) || {}; } catch (e) { return {}; } },
+    all: function () { try { return JSON.parse(localStorage.getItem(lk())) || {}; } catch (e) { return {}; } },
     sets: function (id) { return this.all()[id] || []; },
-    add: function (id, w, r) { var a = this.all(); (a[id] = a[id] || []).push({ t: Date.now(), w: w, r: r }); a[id] = a[id].slice(-400); store.set(this.key, JSON.stringify(a)); },
+    add: function (id, w, r) {
+      var a = this.all(); (a[id] = a[id] || []).push({ t: Date.now(), w: w, r: r }); a[id] = a[id].slice(-400); store.set(lk(), JSON.stringify(a));
+      if (tsOn()) TS.onSet(id, w, r);
+    },
     undoToday: function (id) {
       var a = this.all(), l = a[id];
-      if (l && l.length && dayKey(l[l.length - 1].t) === dayKey(Date.now())) { l.pop(); store.set(this.key, JSON.stringify(a)); }
+      if (l && l.length && dayKey(l[l.length - 1].t) === dayKey(Date.now())) {
+        l.pop(); store.set(lk(), JSON.stringify(a));
+        if (tsOn()) TS.onUndo(id);
+      }
     }
   };
   function dayKey(ts) { var d = new Date(ts); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
@@ -294,9 +304,11 @@
   function logHTML(id, m, w, r) {
     var ss = sessions(LOG.sets(id)), today = dayKey(Date.now()), cur = null, prev = null;
     ss.forEach(function (x) { if (x.k === today) cur = x; else prev = x; });
-    var sug = suggest(m, prev), last = cur ? cur.sets[cur.sets.length - 1] : prev ? prev.sets[prev.sets.length - 1] : null;
-    if (w == null) w = sug || (last ? last.w : m.w0 || 20);
-    if (r == null) r = last ? last.r : maxReps(m);
+    // trenerov plan za ovu spravu ima prednost pred prijedlogom iz dnevnika
+    var pi = tsOn() ? TS.item(id) : null;
+    var sug = pi ? null : suggest(m, prev), last = cur ? cur.sets[cur.sets.length - 1] : prev ? prev.sets[prev.sets.length - 1] : null;
+    if (w == null) w = pi && !cur ? pi.kg : sug || (last ? last.w : m.w0 || 20);
+    if (r == null) r = pi && !cur ? pi.reps : last ? last.r : maxReps(m);
     function chip(x) { return '<span class="chip">' + kg(x.w).replace(' kg', '') + ' × ' + x.r + '</span>'; }
     return '<section class="log" data-w="' + w + '" data-r="' + r + '">' +
       (prev ? '<div class="lg-h"><b>' + t('last') + '</b><span>' + agoDay(prev.t) + '</span></div><div class="chips">' + prev.sets.map(chip).join('') + '</div>'
@@ -307,7 +319,7 @@
       '<div class="stp" data-k="r"><span class="sl">' + t('repsL') + '</span><button class="sb" type="button" data-d="-1" aria-label="' + t('minus') + '">−</button><output aria-live="polite">' + r + '</output><button class="sb" type="button" data-d="1" aria-label="' + t('plus') + '">+</button></div>' +
       '</div><button class="btn lg-save" type="button">' + t('saveSet') + '</button>' +
       (cur ? '<div class="lg-today"><div class="lg-h"><b>' + t('todayL') + '</b><button class="lg-undo" type="button">' + t('undo') + '</button></div><div class="chips">' + cur.sets.map(chip).join('') + '</div></div>' : '') +
-      sparkHTML(ss) + '<p class="lg-note">' + t('onlyPhone') + '</p></section>';
+      sparkHTML(ss) + '<p class="lg-note">' + (tsOn() ? TS.str('sentTo') : t('onlyPhone')) + '</p></section>';
   }
   function bindLog(id, m) {
     var sec = app.querySelector('.log');
@@ -324,13 +336,27 @@
         };
       });
     });
-    sec.querySelector('.lg-save').onclick = function () {
-      LOG.add(id, w, r);
-      if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
-      redraw(); toast(t('saved'));
-    };
+    sec.querySelector('.lg-save').onclick = function () { addSet(id, w, r, true); };
     var u = sec.querySelector('.lg-undo');
-    if (u) u.onclick = function () { LOG.undoToday(id); redraw(); };
+    if (u) u.onclick = function () { LOG.undoToday(id); redraw(); tsCard(); };
+  }
+  // spremi seriju; s trenerovim planom serija odlazi i treneru, a kartica s planom se osvježi
+  function addSet(id, w, r, keep) {
+    var m = S[id], sec = app.querySelector('.log');
+    LOG.add(id, w, r);
+    if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+    if (sec) {
+      var tmp = document.createElement('div'); tmp.innerHTML = keep ? logHTML(id, m, w, r) : logHTML(id, m);
+      sec.replaceWith(tmp.firstChild); bindLog(id, m);
+    }
+    tsCard();
+    toast(tsOn() ? TS.str('savedTo') : t('saved'));
+  }
+  function tsCard() {
+    var slot = app.querySelector('.tsp-slot');
+    if (!slot || !TS || !current || current.page !== 'machine') return;
+    slot.innerHTML = TS.cardHTML(current.loc, current.id);
+    TS.bindCard(current.loc, current.id);
   }
 
   // ---------- ostale teretane ----------
@@ -498,6 +524,7 @@
       '<main class="wrap">' +
       '<h1 class="lt">' + esc(tx(m.name)) + '</h1>' +
       '<p class="lead">' + esc(tx(m.lead)) + '</p>' +
+      '<div class="tsp-slot">' + (TS ? TS.cardHTML(loc, id) : '') + '</div>' +
       '<div class="notice-slot">' + noticeHTML(loc, id) + '</div>' +
       '<section class="demo">' +
       '<div class="seg" data-i="0" role="radiogroup" aria-label="' + t('ok') + ' / ' + t('bad') + '">' +
@@ -593,8 +620,20 @@
     });
     app.querySelector('.rep-open').onclick = function () { openReport(loc, id); };
     bindLog(id, m);
+    if (TS) { TS.bindCard(loc, id); TS.mountBar('member', loc); }
     document.onvisibilitychange = function () { if (document.hidden) scene.pause(); else if (wantPlay) scene.play(); };
     chrome(function () { machine(loc, id); });
+  }
+  // trener je poslao novi plan ili je veza prekinuta: osvježi karticu i dnevnik bez ponovnog crtanja stranice
+  function tsRefresh(planChanged) {
+    if (!current || !TS) return;
+    if (current.page === 'machine') {
+      var id = current.id, m = S[id], sec = app.querySelector('.log');
+      tsCard();
+      if (sec) { var tmp = document.createElement('div'); tmp.innerHTML = logHTML(id, m); sec.replaceWith(tmp.firstChild); bindLog(id, m); }
+      TS.mountBar('member', current.loc);
+      if (planChanged && TS.item(id)) toast(TS.str('newPlan'));
+    } else if (current.page === 'gym') gym(current.loc);
   }
 
   // ---------- list za prijavu kvara ----------
@@ -679,6 +718,7 @@
     }).join('');
     app.innerHTML = navBar(brand(L), L.name) +
       '<main class="wrap home">' + heroHTML(L, st) +
+      '<div class="tsh-slot">' + (TS ? TS.homeHTML(loc) : '') + '</div>' +
       promoHTML(L, ob) +
       '<p class="intro">' + t('intro') + '</p>' + groups +
       classesHTML(L) + pricesHTML(L, ob) +
@@ -688,6 +728,7 @@
       '</main>';
     app.querySelectorAll('.th').forEach(function (h) { R.still(h, S[h.getAttribute('data-id')].anim, .55, 72 / 58); });
     bindLocs(loc);
+    if (TS) { TS.bindHome(loc, function () { gym(loc); }); TS.mountBar('member', loc); }
     chrome(function () { gym(loc); });
     if (location.hash === '#clanarine') { var c = document.getElementById('clanarine'); if (c) setTimeout(function () { c.scrollIntoView(); }, 60); }
   }
@@ -756,6 +797,7 @@
 
   // promjene s druge kartice preglednika (npr. član prijavi kvar, uprava ga vidi)
   window.addEventListener('storage', function (e) {
+    if (TS && e.key && e.key.indexOf('bg_ts') === 0) { tsRefresh(e.key === TS.K.plan && !!e.newValue); return; }
     if ((e.key !== KV.key && e.key !== OB.key) || !current) return;
     if (current.page === 'machine') refreshNotice();
     else if (current.page === 'gym') gym(current.loc);
@@ -773,17 +815,26 @@
   }
 
   root.lang = lang;
+  if (TS) TS.init({
+    app: app, root: root, G: G, S: S, R: R, I: I, reduce: reduce,
+    lang: function () { return lang; }, days: function () { return T[lang].days; },
+    t: t, tx: tx, esc: esc, kg: kg, toast: toast, addSet: addSet
+  });
+  var TSR = ['trener', 'povezi', 'trainside'];
   var act = G.active || G.order;
   var parts = location.pathname.replace(/^\/bluegym\/?/, '').split('/').filter(Boolean);
   var loc = act.indexOf(parts[0]) >= 0 ? parts[0] : null;
   var rest = loc || G.locations[parts[0]] ? parts.slice(1) : parts;
   if (!loc && act.length === 1) {
     loc = act[0];
-    var sub = rest[0] && (S[rest[0]] || rest[0] === 'uprava') ? '/' + rest[0] : '';
+    var sub = rest[0] && (S[rest[0]] || rest[0] === 'uprava' || TSR.indexOf(rest[0]) >= 0) ? '/' + rest[0] : '';
     var want = '/bluegym/' + loc + sub;
-    if (location.pathname !== want && history.replaceState) history.replaceState(null, '', want + location.search);
+    if (location.pathname !== want && history.replaceState) history.replaceState(null, '', want + location.search + location.hash);
   }
   if (loc && rest[0] === 'uprava') uprava(loc);
+  else if (loc && TS && rest[0] === 'trener') TS.trainer(loc);
+  else if (loc && TS && rest[0] === 'povezi') TS.pairPage(loc);
+  else if (loc && TS && rest[0] === 'trainside') TS.hub(loc);
   else if (loc && rest[0] && S[rest[0]]) machine(loc, rest[0]);
   else if (loc) gym(loc);
   else pick();
