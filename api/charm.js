@@ -83,7 +83,8 @@ async function handle(req, res, opt = {}) {
     return send(res, 404, { error: 'notfound' });
   } catch (e) {
     console.error(e);
-    return send(res, 500, { error: 'server' });
+    // kratki razlog bez tajni (npr. "supabase 404 …" ili "fetch failed"), da se kvar vidi bez Vercel zapisa
+    return send(res, 500, { error: 'server', why: String((e && e.message) || e).replace(/eyJ[\w.-]+|sb_[\w-]+/g, '…').slice(0, 160) });
   }
 }
 
