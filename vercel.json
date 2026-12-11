@@ -30,24 +30,17 @@
       "source": "/bure-admin.html",
       "destination": "/demo/bure-bar/admin/",
       "permanent": false
+    },
+    {
+      "source": "/charm-termin",
+      "destination": "/studio-charm/rezervacija",
+      "permanent": false
     }
   ],
   "rewrites": [
     {
       "source": "/api/:v(qclub|kafanica|bure|brooklyn|group)/:p*",
       "destination": "/api/tt?__v=:v&__p=:p*"
-    },
-    {
-      "source": "/studio-charm/rezervacija",
-      "destination": "/studio-charm/rezervacija/index.html"
-    },
-    {
-      "source": "/studio-charm/kristina",
-      "destination": "/studio-charm/kristina/index.html"
-    },
-    {
-      "source": "/charm-termin",
-      "destination": "/studio-charm/rezervacija/index.html"
     },
     {
       "source": "/studio-charm",
