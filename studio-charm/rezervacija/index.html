@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF5F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161013" media="(prefers-color-scheme: dark)">
+<title>Rezervacija kod Kristine · Studio Charm</title>
+<meta name="description" content="Rezervirajte termin za trepavice, nokte ili obrve kod Kristine u Studio Charmu, Gundulićeva 34, Osijek.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Studio Charm">
+<meta property="og:title" content="Rezervirajte termin kod Kristine">
+<meta property="og:description" content="Blagdanski termini do 30. prosinca. Odaberite tretman i vrijeme koje vam odgovara.">
+<meta property="og:url" content="https://tiptapreviews.com/studio-charm/rezervacija">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20100%22%3E%3Cpath%20d%3D%22M60%2050C62%2030%2078%208%20100%206c16-1%2018%2016%2010%2028-8%2011-26%2016-50%2018zM60%2050C58%2030%2042%208%2020%206C4%205%202%2022%2010%2034c8%2011%2026%2016%2050%2018z%22%20fill%3D%22%23A8455F%22/%3E%3Cpath%20d%3D%22M60%2053c12%202%2030%207%2036%2021%204%2012-8%2020-18%2014-10-6-16-20-18-35zM60%2053c-12%202-30%207-36%2021-4%2012%208%2020%2018%2014%2010-6%2016-20%2018-35z%22%20fill%3D%22%23A8455F%22%20opacity%3D%22.6%22/%3E%3C/svg%3E">
+<link rel="preload" href="/studio-charm/lora.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Lora";src:url(/studio-charm/lora.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Lora";src:url(/studio-charm/lora-italic.woff2) format("woff2");font-weight:400 700;font-style:italic;font-display:swap}
+:root{--bg:#FAF5F3;--surf:#FFFFFF;--nude:#F4E6E1;--nude2:#ECD7D0;--line:#EBDBD5;--ink:#2A1B22;--mut:#836C75;--lac:#A8455F;--lac-ink:#FFFFFF;--champ:#A88252;--ok:#3E9B6B;--err:#B3261E;
+  --shadow:0 26px 50px -30px rgba(74,32,46,.5);--logo:url(/studio-charm/logo-mask.png);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#161013;--surf:#201619;--nude:#2B1E23;--nude2:#36272D;--line:#3B2B31;--ink:#F6ECEE;--mut:#B9A1A9;--lac:#E07A94;--lac-ink:#1A0F13;--champ:#D6B585;--err:#F2B8B5;--shadow:0 26px 50px -30px rgba(0,0,0,.8);color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Lora",Georgia,"Times New Roman",serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100dvh}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:480px;margin:0 auto;padding:0 20px calc(120px + env(safe-area-inset-bottom))}
+.line{display:block}
+
+/* glava */
+.hero{position:relative;isolation:isolate;text-align:center;padding:30px 0 22px}
+.hero::before{content:"";position:absolute;left:50%;top:-20px;width:min(420px,100vw);height:300px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,var(--nude),transparent);z-index:-1}
+.logo{display:block;width:min(220px,62vw);margin:0 auto;aspect-ratio:1000/445;background:var(--ink);-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
+.hero h1{margin-top:14px;font-size:25px;font-weight:500;letter-spacing:-.01em}
+.hero p{margin-top:4px;font-style:italic;color:var(--mut);font-size:15.5px}
+
+/* blagdanska ponuda */
+.offer{position:relative;margin:4px 0 26px;border:1px solid color-mix(in srgb,var(--champ) 45%,transparent);border-radius:22px;padding:18px 18px 16px;text-align:center;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--champ) 9%,var(--surf)),var(--surf))}
+.offer .k{font-style:italic;color:var(--champ);font-size:15px}
+.offer .row{display:flex;justify-content:center;gap:26px;margin-top:8px}
+.offer b{display:block;font-size:30px;font-weight:500;color:var(--lac);line-height:1.1;font-variant-numeric:lining-nums}
+.offer span{font-size:13.5px;color:var(--mut)}
+.offer small{display:block;margin-top:10px;font-size:12.5px;color:var(--mut)}
+.spark{position:absolute;width:10px;height:10px;color:var(--champ)}
+.spark.a{left:14px;top:14px}.spark.b{right:16px;bottom:16px;width:8px;height:8px}
+
+/* koraci */
+.steps{display:flex;gap:6px;margin:0 0 18px}
+.steps i{flex:1;height:3px;border-radius:2px;background:var(--line);transition:background .3s}
+.steps i.on{background:var(--lac)}
+h2{font-size:21px;font-weight:500;margin-bottom:4px}
+.sub{color:var(--mut);font-size:14.5px;margin-bottom:16px}
+.grp{font-style:italic;color:var(--champ);font-size:14px;margin:18px 2px 8px}
+.svc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:8px;transition:border-color .15s,box-shadow .15s,transform .1s}
+.svc:active{transform:scale(.985)}
+.svc .tx{flex:1;min-width:0}
+.svc .n{display:block;font-size:16.5px}
+.svc .d{display:block;font-size:13.5px;color:var(--mut)}
+.badge{flex:none;font-size:12.5px;font-weight:600;color:var(--lac);background:color-mix(in srgb,var(--lac) 11%,transparent);border-radius:99px;padding:3px 9px}
+.tick{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--nude2);display:grid;place-items:center;transition:all .15s}
+.tick svg{width:13px;height:13px;opacity:0;color:var(--lac-ink)}
+.svc[aria-pressed="true"]{border-color:var(--lac);box-shadow:0 0 0 1px var(--lac) inset}
+.svc[aria-pressed="true"] .tick{background:var(--lac);border-color:var(--lac)}
+.svc[aria-pressed="true"] .tick svg{opacity:1}
+
+.days{display:flex;gap:8px;overflow-x:auto;margin:0 -20px 18px;padding:2px 20px 6px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;scroll-snap-align:start;min-width:80px;text-align:center;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:10px 8px}
+.day .w{display:block;font-size:13px;color:var(--mut)}
+.day .dn{display:block;font-size:22px;font-weight:500;line-height:1.2;font-variant-numeric:lining-nums}
+.day .m{display:block;font-size:12px;color:var(--mut);white-space:nowrap}
+.day[aria-pressed="true"]{background:var(--lac);border-color:var(--lac);color:var(--lac-ink)}
+.day[aria-pressed="true"] .w,.day[aria-pressed="true"] .m{color:inherit;opacity:.85}
+.day:disabled{opacity:.4;cursor:default}
+.times{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.time{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:13px 10px;text-align:center;font-variant-numeric:lining-nums tabular-nums}
+.time b{display:block;font-size:18px;font-weight:500}
+.time span{display:block;font-size:12.5px;color:var(--mut)}
+.time[aria-pressed="true"]{border-color:var(--lac);box-shadow:0 0 0 1px var(--lac) inset}
+.empty{background:var(--nude);border-radius:16px;padding:16px;font-size:14.5px;color:var(--mut)}
+.empty a{color:var(--lac)}
+
+.sum{background:var(--nude);border-radius:16px;padding:14px 16px;margin-bottom:18px;font-size:14.5px}
+.sum b{font-weight:600}
+.sum .chg{float:right;border:0;background:none;color:var(--lac);font-size:14px;padding:0 0 0 10px}
+label.f{display:block;font-size:14px;color:var(--mut);margin:14px 2px 6px}
+.in{width:100%;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:16.5px;outline:none;transition:border-color .15s}
+.in:focus{border-color:var(--lac);box-shadow:0 0 0 3px color-mix(in srgb,var(--lac) 18%,transparent)}
+textarea.in{resize:vertical;min-height:76px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surf);border-radius:99px;padding:8px 14px;font-size:14.5px}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.agree{display:flex;gap:12px;align-items:flex-start;margin-top:18px;font-size:14.5px;cursor:pointer}
+.agree input{flex:none;width:22px;height:22px;margin-top:1px;accent-color:var(--lac)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.note{margin-top:14px;font-size:12.5px;color:var(--mut)}
+.note a{color:inherit}
+.err{color:var(--err);font-size:14px;margin-top:10px;min-height:1px}
+
+/* donja traka */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
+.bar .in2{max-width:480px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar .info{flex:1;min-width:0;font-size:13.5px;color:var(--mut);line-height:1.35}
+.bar .info b{display:block;color:var(--ink);font-size:15.5px;font-weight:600}
+.back{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--surf);display:grid;place-items:center}
+.back svg{width:18px;height:18px}
+.go{flex:none;min-height:48px;padding:0 24px;border:0;border-radius:99px;background:var(--lac);color:var(--lac-ink);font-size:16px;font-weight:600;box-shadow:var(--shadow);transition:opacity .2s,transform .1s}
+.go:active{transform:scale(.97)}
+.go:disabled{opacity:.38;box-shadow:none;cursor:default}
+
+/* potvrda */
+.done{text-align:center;padding-top:6px}
+.seal{width:64px;height:64px;margin:4px auto 14px;border-radius:50%;background:color-mix(in srgb,var(--lac) 12%,transparent);display:grid;place-items:center;color:var(--lac)}
+.seal svg{width:28px;height:28px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:18px;margin:18px 0;text-align:left;box-shadow:var(--shadow)}
+.card dt{font-size:13px;color:var(--mut)}
+.card dd{font-size:16.5px;margin-bottom:10px}
+.card dd:last-child{margin-bottom:0}
+.acts{display:grid;gap:10px}
+.act{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;border-radius:99px;border:1px solid var(--line);background:var(--surf);text-decoration:none;color:var(--ink);font-size:15.5px}
+.act.pri{background:var(--lac);border-color:var(--lac);color:var(--lac-ink)}
+.act svg{width:18px;height:18px}
+.loading{padding:40px 0;text-align:center;color:var(--mut);font-style:italic}
+footer{text-align:center;margin-top:34px;font-size:12.5px;color:var(--mut)}
+footer a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--lac);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <a href="/studio-charm" class="logo" aria-label="Studio Charm"></a>
+    <h1>Rezervacija kod Kristine</h1>
+    <p>Blagdanski termini do 30. prosinca.</p>
+  </header>
+
+  <aside class="offer" aria-label="Blagdanska ponuda">
+    <svg class="spark a" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0l1.1 3.9L10 5 6.1 6.1 5 10 3.9 6.1 0 5l3.9-1.1z" fill="currentColor"/></svg>
+    <svg class="spark b" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0l1.1 3.9L10 5 6.1 6.1 5 10 3.9 6.1 0 5l3.9-1.1z" fill="currentColor"/></svg>
+    <div class="k">Blagdanska ponuda do kraja godine</div>
+    <div class="row">
+      <div><b>−25 %</b><span>ugradnja trepavica</span></div>
+      <div><b>−20 %</b><span>ugradnja gel noktiju</span></div>
+    </div>
+    <small>Popust se računa od bazne cijene.</small>
+  </aside>
+
+  <div class="steps" aria-hidden="true"><i id="s1"></i><i id="s2"></i><i id="s3"></i></div>
+
+  <main id="app"><div class="loading">Učitavam slobodne termine…</div></main>
+
+  <footer>
+    <span class="line">Studio Charm, Ivana Gundulića 34, Osijek</span>
+    <span class="line"><a href="/privatnost">Privatnost</a> · <a href="https://ig.me/m/studio_charm_os">Instagram poruka</a></span>
+  </footer>
+</div>
+
+<div class="bar" id="bar" hidden>
+  <div class="in2">
+    <button class="back" id="back" aria-label="Natrag" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="info" id="info"></div>
+    <button class="go" id="go" disabled></button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const API="/api/charm";
+const IG="https://ig.me/m/studio_charm_os";
+const MAPS="https://www.google.com/maps/search/?api=1&query=Studio+Charm+Ivana+Gunduli%C4%87a+34+Osijek";
+const WD=["nedjelja","ponedjeljak","utorak","srijeda","četvrtak","petak","subota"];
+const WS=["Ned","Pon","Uto","Sri","Čet","Pet","Sub"];
+const MS=["sij.","velj.","ožu.","tra.","svi.","lip.","srp.","kol.","ruj.","lis.","stu.","pros."];
+const MN=["siječnja","veljače","ožujka","travnja","svibnja","lipnja","srpnja","kolovoza","rujna","listopada","studenoga","prosinca"];
+const ERR={taken:"Taj termin je upravo netko rezervirao. Odaberite drugo vrijeme.",name:"Upišite ime i prezime.",phone:"Upišite broj mobitela, npr. 091 234 5678.",
+  agree:"Potvrdite da ste pročitali pravilo o propuštenom terminu.",limit:"Na ovaj broj već su rezervirana dva termina. Za više nam pišite na Instagramu.",
+  services:"Odaberite barem jedan tretman.",time:"Odaberite termin.",busy:"Puno rezervacija u istom trenutku. Pokušajte ponovo.",net:"Nije poslano. Provjerite internet i pokušajte ponovo."};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const hm=m=>Math.floor(m/60)+":"+pad(m%60);
+const dur=m=>m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+(m%60)+" min":"");
+const dObj=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const dShort=s=>{const d=dObj(s);return WS[d.getDay()]+", "+d.getDate()+". "+MS[d.getMonth()]};
+const dLong=s=>{const d=dObj(s);return WD[d.getDay()]+", "+d.getDate()+". "+MN[d.getMonth()]};
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+let A=null;               // podaci s poslužitelja
+const S={step:1,sel:[],date:"",start:null,source:"",sending:false};
+
+function total(){return S.sel.reduce((t,id)=>t+(A.services.find(s=>s.id===id)||{min:0}).min,0)}
+function names(){return S.sel.map(id=>A.services.find(s=>s.id===id).name)}
+function starts(free,d){const out=[];for(const [s,e] of free){const c=new Set([s]);for(let t=Math.ceil(s/A.step)*A.step;t+d<=e;t+=A.step)c.add(t);
+  [...c].sort((a,b)=>a-b).forEach(t=>{if(t+d<=e)out.push(t)})}return out}
+function daysFor(d){return A.days.map(x=>({date:x.date,starts:starts(x.free,d)}))}
+
+async function load(){
+  try{const r=await fetch(API+"?a=avail",{cache:"no-store"});if(!r.ok)throw 0;A=await r.json();render()}
+  catch(e){$("app").innerHTML='<div class="empty">Termine trenutno ne možemo učitati.<span class="line">Pišite nam na <a href="'+IG+'">Instagramu</a> i dogovorit ćemo termin.</span></div>'}
+}
+
+function steps(){["s1","s2","s3"].forEach((id,i)=>$(id).classList.toggle("on",i<S.step))}
+function bar(info,label,enabled,back){
+  $("bar").hidden=false;$("info").innerHTML=info;$("go").textContent=label;$("go").disabled=!enabled;$("back").hidden=!back;
+}
+
+function render(){
+  steps();
+  if(S.step===1)return renderServices();
+  if(S.step===2)return renderTimes();
+  if(S.step===3)return renderForm();
+}
+
+function renderServices(){
+  if(!A.days.length){$("app").innerHTML='<div class="empty">Svi blagdanski termini su popunjeni.<span class="line">Pišite nam na <a href="'+IG+'">Instagramu</a> za termin u siječnju.</span></div>';$("bar").hidden=true;return}
+  let h='<h2>Što želite?</h2><p class="sub">Možete odabrati i više tretmana odjednom.</p>';
+  for(const g of A.groups){
+    const list=A.services.filter(s=>s.g===g.id);if(!list.length)continue;
+    h+='<div class="grp">'+esc(g.name)+'</div>';
+    for(const s of list){
+      const on=S.sel.includes(s.id);
+      h+='<button class="svc" data-id="'+s.id+'" aria-pressed="'+on+'"><span class="tx"><span class="n">'+esc(s.name)+'</span><span class="d">'+dur(s.min)+'</span></span>'+
+        (s.offer?'<span class="badge">'+esc(s.offer)+'</span>':'')+'<span class="tick">'+CHECK+'</span></button>';
+    }
+  }
+  $("app").innerHTML=h;
+  $("app").querySelectorAll(".svc").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.id,i=S.sel.indexOf(id);
+    if(i>=0)S.sel.splice(i,1);else{if(S.sel.length>=4)return;S.sel.push(id)}
+    b.setAttribute("aria-pressed",i<0);S.date="";S.start=null;barServices();
+  });
+  barServices();
+}
+function barServices(){
+  const t=total(),n=S.sel.length;
+  const fits=n&&daysFor(t).some(d=>d.starts.length);
+  bar(n?'<b>'+dur(t)+'</b>'+(fits?n+(n===1?" tretman":" tretmana"):"Ne stane ni u jedan slobodan termin"):"<b>Odaberite tretman</b>Trajanje se zbraja automatski.",
+      "Odaberi termin",fits,false);
+}
+
+function renderTimes(){
+  const t=total(),days=daysFor(t);
+  if(!S.date||!days.find(d=>d.date===S.date&&d.starts.length))S.date=(days.find(d=>d.starts.length)||{}).date||"";
+  let h='<h2>Kada vam odgovara?</h2><p class="sub">Prikazani su samo termini u koje stane '+dur(t)+'.</p><div class="days" role="group" aria-label="Dan">';
+  for(const d of days){const o=dObj(d.date);
+    h+='<button class="day" data-d="'+d.date+'" aria-pressed="'+(d.date===S.date)+'"'+(d.starts.length?'':' disabled')+'><span class="w">'+WS[o.getDay()]+'</span><span class="dn">'+o.getDate()+'.</span><span class="m">'+(d.starts.length?MS[o.getMonth()]:"ne stane")+'</span></button>'}
+  h+='</div>';
+  const day=days.find(d=>d.date===S.date);
+  if(day&&day.starts.length){
+    h+='<div class="sub" style="margin-bottom:10px">'+dLong(S.date)+'</div><div class="times" role="group" aria-label="Vrijeme">';
+    for(const s of day.starts)h+='<button class="time" data-s="'+s+'" aria-pressed="'+(s===S.start)+'"><b>'+hm(s)+'</b><span>do '+hm(s+t)+'</span></button>';
+    h+='</div>';
+  }else h+='<div class="empty">Za ovo trajanje nema slobodnog termina.<span class="line">Odaberite manje tretmana ili nam pišite na <a href="'+IG+'">Instagramu</a>.</span></div>';
+  $("app").innerHTML=h;
+  $("app").querySelectorAll(".day").forEach(b=>b.onclick=()=>{S.date=b.dataset.d;S.start=null;renderTimes()});
+  $("app").querySelectorAll(".time").forEach(b=>b.onclick=()=>{S.start=+b.dataset.s;$("app").querySelectorAll(".time").forEach(x=>x.setAttribute("aria-pressed",x===b));barTimes()});
+  const cur=$("app").querySelector('.day[aria-pressed="true"]');if(cur)cur.scrollIntoView({inline:"center",block:"nearest"});
+  barTimes();
+}
+function barTimes(){
+  bar(S.start!=null?'<b>'+hm(S.start)+' – '+hm(S.start+total())+'</b>'+dShort(S.date):'<b>Odaberite vrijeme</b>'+dur(total()),"Dalje",S.start!=null,true);
+}
+
+function renderForm(){
+  const t=total();
+  let h='<h2>Vaši podaci</h2><p class="sub">Kristina će vas nazvati samo ako nešto treba promijeniti.</p>'+
+    '<div class="sum"><button class="chg" id="chg">Promijeni</button><b>'+esc(names().join(", "))+'</b><span class="line">'+dLong(S.date)+', '+hm(S.start)+' – '+hm(S.start+t)+'</span></div>'+
+    '<label class="f" for="nm">Ime i prezime</label><input class="in" id="nm" autocomplete="name" maxlength="60" enterkeyhint="next">'+
+    '<label class="f" for="ph">Broj mobitela</label><input class="in" id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="091 234 5678" maxlength="20" enterkeyhint="next">'+
+    '<label class="f" for="nt">Napomena (nije obavezno)</label><textarea class="in" id="nt" maxlength="300" placeholder="Npr. želim prirodan izgled trepavica"></textarea>'+
+    '<input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">'+
+    '<label class="f">Kako ste čuli za nas?</label><div class="chips" id="src">'+A.sources.map(s=>'<button class="chip" aria-pressed="'+(S.source===s)+'">'+esc(s)+'</button>').join("")+'</div>'+
+    '<label class="agree"><input type="checkbox" id="ag"><span><span class="line">Propušten termin naplaćuje se 50 % cijene.</span><span class="line">Ako ne možete doći, javite nam se dan ranije.</span></span></label>'+
+    '<div class="err" id="err" role="alert"></div>'+
+    '<p class="note">Ime i broj vidi samo salon, za ovaj termin. <a href="/privatnost">Privatnost</a></p>';
+  $("app").innerHTML=h;
+  $("chg").onclick=()=>{S.step=2;render()};
+  $("src").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{S.source=S.source===b.textContent?"":b.textContent;$("src").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x.textContent===S.source))});
+  const check=()=>{$("go").disabled=S.sending||$("nm").value.trim().length<2||$("ph").value.replace(/\D/g,"").length<8||!$("ag").checked};
+  ["nm","ph","ag"].forEach(id=>$(id).addEventListener("input",check));$("ag").addEventListener("change",check);
+  bar('<b>'+hm(S.start)+' – '+hm(S.start+t)+'</b>'+dShort(S.date),"Rezerviraj termin",false,true);
+}
+
+async function send(){
+  if(S.sending)return;S.sending=true;$("go").disabled=true;$("go").textContent="Šaljem…";$("err").textContent="";
+  const body={services:S.sel,date:S.date,start:hm(S.start).padStart(5,"0"),name:$("nm").value,phone:$("ph").value,note:$("nt").value,source:S.source,agree:$("ag").checked,hp:$("hp").value};
+  let r,j={};
+  try{r=await fetch(API+"?a=book",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});j=await r.json().catch(()=>({}))}catch(e){}
+  S.sending=false;
+  if(r&&r.ok&&j.ok)return done(j.booking,body);
+  const code=(j&&j.error)||"net";
+  if(code==="taken"){S.start=null;S.step=2;await load();setTimeout(()=>alertTop(ERR.taken),0);return}
+  $("err").textContent=ERR[code]||ERR.net;$("go").textContent="Rezerviraj termin";$("go").disabled=false;
+}
+function alertTop(msg){const p=document.createElement("div");p.className="empty";p.style.marginBottom="14px";p.setAttribute("role","alert");p.textContent=msg;$("app").prepend(p)}
+
+function ics(b,title){
+  const d=b.date.replace(/-/g,""),t=m=>pad(Math.floor(m/60))+pad(m%60)+"00";
+  const s=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Studio Charm//Rezervacije//HR","BEGIN:VEVENT","UID:"+b.id+"@studio-charm","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",
+    "DTSTART;TZID=Europe/Zagreb:"+d+"T"+t(b.start),"DTEND;TZID=Europe/Zagreb:"+d+"T"+t(b.end),"SUMMARY:Studio Charm: "+title,"LOCATION:Studio Charm\\, Ivana Gundulića 34\\, Osijek",
+    "DESCRIPTION:Kod Kristine. Ako ne možete doći\\, javite se dan ranije.","BEGIN:VALARM","TRIGGER:-PT3H","ACTION:DISPLAY","DESCRIPTION:Studio Charm","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  return URL.createObjectURL(new Blob([s],{type:"text/calendar"}));
+}
+
+function done(b,body){
+  S.step=4;["s1","s2","s3"].forEach(id=>$(id).classList.add("on"));$("bar").hidden=true;
+  const title=names().join(", ");
+  $("app").innerHTML='<div class="done"><div class="seal">'+CHECK.replace('stroke-width="3.2"','stroke-width="2.4"')+'</div>'+
+    '<h2>Termin je rezerviran.</h2><p class="sub">Kristina vas čeka, '+esc(body.name.trim().split(" ")[0])+'.</p></div>'+
+    '<dl class="card"><dt>Kada</dt><dd>'+dLong(b.date)+', '+hm(b.start)+' – '+hm(b.end)+'</dd><dt>Tretman</dt><dd>'+esc(title)+'</dd><dt>Gdje</dt><dd>Studio Charm, Ivana Gundulića 34, Osijek</dd></dl>'+
+    '<div class="acts"><a class="act pri" id="cal" download="studio-charm-termin.ics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Dodaj u kalendar</a>'+
+    '<a class="act" href="'+MAPS+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Kako doći</a>'+
+    '<a class="act" href="'+IG+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Pitanje? Pišite nam</a></div>'+
+    '<p class="note" style="text-align:center"><span class="line">Propušten termin naplaćuje se 50 % cijene.</span><span class="line">Ako ne možete doći, javite nam se dan ranije.</span></p>';
+  $("cal").href=ics(b,title);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+$("go").onclick=()=>{
+  if(S.step===1){S.step=2;render();window.scrollTo({top:$("app").offsetTop-90,behavior:"smooth"})}
+  else if(S.step===2){S.step=3;render();window.scrollTo({top:$("app").offsetTop-90,behavior:"smooth"})}
+  else if(S.step===3)send();
+};
+$("back").onclick=()=>{if(S.step>1){S.step--;render()}};
+load();
+</script>
+</body>
+</html>
