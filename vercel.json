@@ -97,5 +97,11 @@
   ],
   "regions": [
     "arn1"
+  ],
+  "crons": [
+    {
+      "path": "/api/charm?a=avail",
+      "schedule": "17 6 * * *"
+    }
   ]
 }
