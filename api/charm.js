@@ -35,9 +35,13 @@ function tooMany(k, max, ms) {
   if (hits.size > 5000) hits.clear();
   return over;
 }
-function pinOk(req) {
-  const want = env('CHARM_PIN'), got = String((req.headers || {})['x-pin'] || '');
-  if (want.length < 6) return null;   // PIN nije postavljen u Vercelu
+/* PIN salona: CHARM_PIN u Vercelu, ili (ako Vercel nije dostupan) redak "charm/pin" u Supabaseu,
+   tablica tt_kv, vrijednost {"pin":"…"}. Tablicu vidi samo poslužitelj. */
+async function pinOk(req, S) {
+  let want = env('CHARM_PIN');
+  if (!want) { try { const r = await S.getJSON('charm/pin'); want = r && r.data && r.data.pin ? String(r.data.pin).trim() : ''; } catch (e) { want = ''; } }
+  const got = String((req.headers || {})['x-pin'] || '');
+  if (want.length < 6) return null;   // PIN nije postavljen
   const a = crypto.createHash('sha256').update(want).digest(), b = crypto.createHash('sha256').update(got).digest();
   return crypto.timingSafeEqual(a, b);
 }
@@ -62,7 +66,7 @@ async function handle(req, res, opt = {}) {
     }
     if (['list', 'add', 'cancel', 'check'].includes(a)) {
       if (tooMany('p' + ip, 30, 9e5)) return send(res, 429, { error: 'limit' });
-      const ok = pinOk(req);
+      const ok = await pinOk(req, S);
       if (ok === null) return send(res, 503, { error: 'nopin' });
       if (!ok) return send(res, 401, { error: 'pin' });
       hits.delete('p' + ip);
