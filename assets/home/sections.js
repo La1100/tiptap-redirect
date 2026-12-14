@@ -171,8 +171,8 @@ void main(){
   const OS = [45.55, 18.69];
   const CITIES = [[51.51, -.13], [59.33, 18.07], [41.01, 28.98], [25.2, 55.27], [40.42, -3.7], [-33.92, 18.42], [40.71, -74.01], [-23.55, -46.63], [19.08, 72.88], [1.35, 103.82], [48.86, 2.35], [35.68, 139.69]];
   let arcs = [];
-  fetch(new URL("land.bin", import.meta.url)).then(r => r.arrayBuffer()).then(buf => {
-    const a = new Int16Array(buf), pos = [];
+  fetch(new URL("land.json", import.meta.url)).then(r => r.json()).then(a => {
+    const pos = [];
     for (let i = 0; i < a.length; i += 2) { const v = ll(a[i] / 100, a[i + 1] / 100); pos.push(v.x, v.y, v.z); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     globe.add(new THREE.Points(g, pmat));
