@@ -261,8 +261,8 @@ def build(L):
       <a class="cta solid" data-reveal data-d="2" href="https://ig.me/m/tiptapcom" target="_blank" rel="noopener"><i aria-hidden="true"></i>{e(c['ig_btn'])}</a>
       <div class="direct" data-reveal data-d="2">
         <p class="intro">{e(c['d_intro'])}</p>
-        <div class="dbtn"><a class="cta" href="https://wa.me/385957684505?text={quote(c['wa_text'])}" target="_blank" rel="noopener"><i aria-hidden="true"></i>WhatsApp</a><a class="cta" href="mailto:tiptapbus@gmail.com?cc=larryveky@gmail.com&amp;subject={quote(c['mail_subj'])}"><i aria-hidden="true"></i>E-mail</a></div>
-        <ul class="dlist"><li><a href="tel:+385957684505">+385 95 768 4505</a></li><li><a href="mailto:tiptapbus@gmail.com">tiptapbus@gmail.com</a></li><li><a href="mailto:larryveky@gmail.com">larryveky@gmail.com</a></li></ul>
+        <div class="dbtn"><a class="cta" href="https://wa.me/385957684505?text={quote(c['wa_text'])}" target="_blank" rel="noopener"><i aria-hidden="true"></i>WhatsApp</a><a class="cta" href="mailto:tiptapbus@gmail.com?subject={quote(c['mail_subj'])}"><i aria-hidden="true"></i>E-mail</a></div>
+        <ul class="dlist"><li><a href="tel:+385957684505">+385 95 768 4505</a></li><li><a href="mailto:tiptapbus@gmail.com">tiptapbus@gmail.com</a></li></ul>
       </div>
       <form novalidate data-need="{e(c['f_need'])}" data-sending="{e(c['f_sending'])}" data-ok="{e(c['f_ok'])}" data-fail="{e(c['f_fail'])}">
         <p class="intro">{e(c['f_intro'])}</p>
@@ -285,7 +285,6 @@ def build(L):
   <a href="https://www.instagram.com/tiptapcom/" target="_blank" rel="noopener">@tiptapcom</a>
   <a href="tel:+385957684505">+385 95 768 4505</a>
   <a href="mailto:tiptapbus@gmail.com">tiptapbus@gmail.com</a>
-  <a href="mailto:larryveky@gmail.com">larryveky@gmail.com</a>
   <a href="{c['privacy'][1]}">{e(c['privacy'][0])}</a>
 </footer>
 <script>
