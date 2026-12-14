@@ -228,45 +228,109 @@ if (reduce) setTimeout(() => scenes.forEach(s => s.frame(99)), 50); else request
 
 // ======================= ODABRANI RADOVI (male interaktivne scene) =======================
 const T = {
-  hr: { table: "Stol", ppl: "osoba", ok: "potvrđeno", pick: "Odaberi slobodan stol", eta: "Vozač stiže za 3 min", ride: "Naruči vožnju", booked: "Termin je tvoj", stampDone: "Sljedeće šišanje je na nama" },
-  en: { table: "Table", ppl: "guests", ok: "confirmed", pick: "Choose a free table", eta: "Driver arrives in 3 min", ride: "Request a ride", booked: "The slot is yours", stampDone: "Your next cut is on us" },
+  hr: { table: "Stol", booth: "Separe", ppl: "osoba", ok: "potvrđeno", eta: "Vozač stiže za 3 min", booked: "Termin je tvoj",
+        steps: ["Led", "Votka 15 ml", "Gin 15 ml", "Bijeli rum 15 ml", "Tekila 15 ml", "Triple sec 15 ml", "Limunov sok 25 ml", "Šećerni sirup 30 ml", "Cola do vrha", "Kriška limuna"],
+        labels: ["Votka", "Gin", "Rum", "Tekila", "Triple sec", "Limun", "Sirup", "Cola"], done: "Gotovo. Živjeli!", abv: "jačina", ingr: "sastojaka", approx: "okvirno",
+        drv: "Marko · Škoda Octavia · ★ 4,9", r1: "Vožnja završena", r2: "Kako je vozio Marko?", r3: "Ocjena ide vlasniku, za svakog vozača posebno.", thanks: "Hvala! Ocjena je stigla vlasniku.",
+        acc: "Ivan je prihvatio pozivnicu · +1 bonus", stampDone: "Sljedeće šišanje je na nama" },
+  en: { table: "Table", booth: "Booth", ppl: "guests", ok: "confirmed", eta: "Driver arrives in 3 min", booked: "The slot is yours",
+        steps: ["Ice", "Vodka 15 ml", "Gin 15 ml", "White rum 15 ml", "Tequila 15 ml", "Triple sec 15 ml", "Lemon juice 25 ml", "Sugar syrup 30 ml", "Top with cola", "Lemon wedge"],
+        labels: ["Vodka", "Gin", "Rum", "Tequila", "Triple sec", "Lemon", "Syrup", "Cola"], done: "Done. Cheers!", abv: "strength", ingr: "ingredients", approx: "approx.",
+        drv: "Marko · Škoda Octavia · ★ 4.9", r1: "Ride complete", r2: "How was Marko’s driving?", r3: "Owners see ratings for every driver.", thanks: "Thank you! The owner has your rating.",
+        acc: "Ivan accepted the invite · +1 bonus", stampDone: "Your next cut is on us" },
 }[LANG === "en" ? "en" : "hr"];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const tween = (ms, fn) => new Promise(res => { const t0 = performance.now(); const f = now => { const k = Math.min(1, (now - t0) / ms); fn(k); k < 1 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); });
+const ez = k => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+
+// Long Island Iced Tea: šanker ga napravi pred gostom
+async function liit(scr) {
+  const run = scr._run = (scr._run || 0) + 1, alive = () => scr._run === run;
+  const q = s => scr.querySelector(s), liq = q(".liq"), cubes = [...scr.querySelectorAll(".cube")], btl = q(".btl"), bl = q(".bl"), st = q(".stream"), lt2 = q(".lt2"), garn = q(".garn"), stats = q(".stats");
+  let level = 0, vol = 0, col = [0, 0, 0];
+  const pose = (x, y, a) => btl.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})`);
+  const paint = () => { const a = Math.min(.9, .22 + vol / 260); const c = col.map(v => Math.round(v / Math.max(vol, 1))); liq.style.fill = `rgba(${c},${a})`; liq.setAttribute("y", 524 - level); liq.setAttribute("height", level); };
+  // početno stanje
+  level = 0; vol = 0; col = [0, 0, 0]; paint(); stats.classList.remove("on"); garn.setAttribute("opacity", 0); st.style.opacity = 0;
+  cubes.forEach(c => c.style.transform = "translateY(-460px)"); pose(420, 150, 0); btl.style.opacity = 1; lt2.textContent = "";
+  await sleep(250); if (!alive()) return;
+  lt2.textContent = T.steps[0];
+  await Promise.all(cubes.map((c, i) => sleep(i * 90).then(() => tween(520, k => c.style.transform = `translateY(${(-460 * (1 - k * k)).toFixed(1)}px)`))));
+  if (!alive()) return;
+  await tween(450, k => { const e = ez(k); pose(420 - 264 * e, 150 + 84 * e, -143 * e); });
+  const SP = [[235, 238, 240], [232, 240, 236], [238, 236, 230], [232, 214, 160], [240, 190, 110], [243, 229, 140], [246, 240, 222], [70, 32, 14]];
+  const ML = [15, 15, 15, 15, 15, 25, 30, 100];
+  for (let i = 0; i < 8; i++) {
+    if (!alive()) return;
+    lt2.textContent = T.steps[i + 1]; bl.textContent = T.labels[i]; bl.style.fontSize = T.labels[i].length > 6 ? "7px" : "9px";
+    st.style.stroke = `rgb(${SP[i]})`; st.style.opacity = 1;
+    const dl = ML[i] * .95, v0 = vol, l0 = level;
+    await tween(i === 7 ? 1100 : 480, k => { level = l0 + dl * k; vol = v0 + ML[i] * k; col = col.map((c, j) => c + SP[i][j] * ML[i] * (k - (col._k || 0))); col._k = k; st.setAttribute("y2", 524 - level); paint(); });
+    col._k = 0; st.style.opacity = 0; await sleep(90);
+  }
+  if (!alive()) return;
+  await tween(420, k => { const e = ez(k); pose(156 + 264 * e, 234 - 84 * e, -143 * (1 - e)); });
+  lt2.textContent = T.steps[9];
+  await tween(500, k => { garn.setAttribute("opacity", k); garn.setAttribute("transform", `translate(0 ${(-14 * (1 - k)).toFixed(1)})`); });
+  if (!alive()) return;
+  lt2.textContent = T.done;
+  stats.innerHTML = `<div><b>≈ 13 %</b><span>${T.abv}</span><i class="meter" style="--v:33%"></i></div><div><b>≈ 300</b><span>kcal</span></div><div><b>9</b><span>${T.ingr}</span></div>`;
+  stats.classList.add("on");
+}
+
+function count(scr) {
+  scr.querySelectorAll("[data-to]").forEach(b => { const to = +b.dataset.to; tween(1300, k => b.textContent = Math.round(to * ez(k))); });
+}
+
 document.querySelectorAll("[data-work]").forEach(card => {
   const k = card.dataset.work, scr = card.querySelector(".screen");
   if (k === "club") {
     const info = scr.querySelector(".info");
-    scr.querySelectorAll("[data-t]").forEach(c => c.addEventListener("click", () => {
+    scr.querySelectorAll(".tb").forEach(c => c.addEventListener("click", () => {
       if (c.classList.contains("taken")) return;
-      scr.querySelectorAll("[data-t].sel").forEach(x => x.classList.remove("sel")); c.classList.add("sel");
-      info.textContent = `${T.table} ${c.dataset.t} · ${c.dataset.n} ${T.ppl} · ${T.ok}`;
+      scr.querySelectorAll(".tb.sel").forEach(x => x.classList.remove("sel")); c.classList.add("sel");
+      info.textContent = `${c.classList.contains("vip") ? T.booth : T.table} ${c.dataset.t} · ${c.dataset.n} ${T.ppl} · ${T.ok}`;
     }));
-  } else if (k === "plate" || k === "drink") {
-    scr.addEventListener("click", () => scr.classList.toggle("open"));
+  } else if (k === "plate") {
+    scr.addEventListener("click", () => { scr.classList.toggle("open"); if (scr.classList.contains("open")) count(scr); });
+  } else if (k === "drink") {
+    scr.addEventListener("click", () => liit(scr));
   } else if (k === "taxi") {
-    const btn = scr.querySelector("button"), st = scr.querySelector(".info");
-    btn.addEventListener("click", e => { e.stopPropagation(); scr.classList.add("go"); btn.textContent = T.eta; st.textContent = ""; });
+    const btn = scr.querySelector("button"), drv = scr.querySelector(".drv"), stars = [...scr.querySelectorAll(".stars i")], r3 = scr.querySelector(".r3");
+    scr.querySelector(".r1").textContent = T.r1; scr.querySelector(".r2").textContent = T.r2; r3.textContent = T.r3;
+    const rate = n => { stars.forEach((s, i) => s.classList.toggle("on", i < n)); r3.textContent = T.thanks; };
+    stars.forEach((s, i) => s.addEventListener("click", e => { e.stopPropagation(); scr.dataset.rated = 1; rate(i + 1); }));
+    btn.addEventListener("click", e => {
+      e.stopPropagation(); if (scr.classList.contains("go")) return;
+      scr.classList.add("go"); btn.textContent = T.eta; drv.textContent = T.drv;
+      setTimeout(() => { scr.classList.add("done"); if (card.dataset.auto && !scr.dataset.rated) stars.forEach((s, i) => setTimeout(() => { if (!scr.dataset.rated) s.classList.add("on"); if (i === 4 && !scr.dataset.rated) r3.textContent = T.thanks; }, 500 + i * 160)); }, 3000);
+    });
   } else if (k === "beauty") {
     const info = scr.querySelector(".info");
     scr.querySelectorAll(".slot:not(.busy)").forEach(s => s.addEventListener("click", () => { scr.querySelectorAll(".slot.sel").forEach(x => x.classList.remove("sel")); s.classList.add("sel"); info.textContent = `${T.booked} · ${s.textContent}`; }));
   } else if (k === "barber") {
-    const st = [...scr.querySelectorAll(".stamp")], info = scr.querySelector(".info");
-    scr.addEventListener("click", () => { const n = scr.querySelectorAll(".stamp.on").length; if (n >= st.length) { st.forEach(s => s.classList.remove("on")); info.textContent = ""; return; } st[n].classList.add("on"); if (n + 1 === st.length) info.textContent = T.stampDone; });
+    const st = [...scr.querySelectorAll(".stamp")], card_ = scr.querySelector(".card"), acc = scr.querySelector(".acc");
+    card_.addEventListener("click", () => { const n = scr.querySelectorAll(".stamp.on").length; if (n >= st.length) { st.forEach(s => s.classList.remove("on")); return; } st[n].classList.add("on"); });
+    scr.querySelector(".ref button").addEventListener("click", e => { e.stopPropagation(); acc.textContent = T.acc; acc.classList.add("on"); });
   }
 });
 // kratka samostalna demonstracija kad kartica prvi put dođe na ekran (ako je nitko ne dira)
 if (!reduce) {
   const run = card => {
-    const k = card.dataset.work, scr = card.querySelector(".screen"), touched = () => card.dataset.touched;
+    const k = card.dataset.work, scr = card.querySelector(".screen"); card.dataset.auto = 1;
     card.addEventListener("pointerdown", () => card.dataset.touched = 1, { once: true });
-    const at = (ms, fn) => setTimeout(() => { if (!touched()) fn(); }, ms);
-    if (k === "club") at(900, () => scr.querySelector('[data-t="7"]').dispatchEvent(new Event("click")));
-    if (k === "plate" || k === "drink") at(1000, () => scr.classList.add("open"));
+    const at = (ms, fn) => setTimeout(() => { if (!card.dataset.touched) fn(); }, ms);
+    if (k === "club") at(900, () => scr.querySelector('.tb[data-t="7"]').click());
+    if (k === "plate") at(900, () => { scr.classList.add("open"); count(scr); });
+    if (k === "drink") at(400, () => liit(scr));
     if (k === "taxi") at(1100, () => scr.querySelector("button").click());
-    if (k === "beauty") at(900, () => scr.querySelectorAll(".slot:not(.busy)")[2].dispatchEvent(new Event("click")));
-    if (k === "barber") [700, 1100, 1500, 1900].forEach(ms => at(ms, () => scr.dispatchEvent(new Event("click"))));
+    if (k === "beauty") at(900, () => scr.querySelectorAll(".slot:not(.busy)")[2].click());
+    if (k === "barber") { [700, 1000, 1300, 1600].forEach(ms => at(ms, () => scr.querySelector(".card").click())); at(2300, () => scr.querySelector(".ref button").click()); }
   };
   const wio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { run(e.target); wio.unobserve(e.target); } }), { threshold: .6 });
   document.querySelectorAll("[data-work]").forEach(c => wio.observe(c));
+} else {
+  document.querySelectorAll('[data-work="plate"] .screen').forEach(s => { s.classList.add("open"); s.querySelectorAll("[data-to]").forEach(b => b.textContent = b.dataset.to); });
 }
 // tipkovnica: Enter i razmak na kartici rade kao dodir
 document.querySelectorAll(".screen[role=button]").forEach(s => s.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); s.click(); } }));
