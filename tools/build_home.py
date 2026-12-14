@@ -1,3 +1,4 @@
+from urllib.parse import quote
 """Nova naslovna (Selekcija 2027): jedan predložak -> index.html (hr) i en.html (en).
    python3 tools/build_home.py"""
 import os, html
@@ -28,7 +29,8 @@ C = {
   inv_h=("Kako do ", "poziva."), kw="SELEKCIJA",
   steps=("Pošalji nam poruku {kw}.", "Javit ćemo ti se osobno.", "Odabrane firme dobivaju poziv."),
   ig_btn="Pošalji poruku na Instagramu",
-  f_intro="Ili nam se javi ovdje.", f=dict(ime="Ime i prezime", firma="Firma", grad="Grad", kontakt="E-mail ili mobitel", web="Instagram ili web stranica", poruka="Poruka (nije obavezno)"),
+  d_intro="Ili nam se javi izravno.", wa_text="SELEKCIJA", mail_subj="Selekcija 2027",
+  f_intro="Ili ostavi upit ovdje.", f=dict(ime="Ime i prezime", firma="Firma", grad="Grad", kontakt="E-mail ili mobitel", web="Instagram ili web stranica", poruka="Poruka (nije obavezno)"),
   f_send="Pošalji upit", f_need="Upiši ime, firmu i kontakt.", f_sending="Šaljemo…", f_ok="Primili smo upit. Javit ćemo ti se osobno.",
   f_fail="Slanje nije uspjelo. Piši nam na Instagramu ili na tiptapbus@gmail.com.",
   privacy=("Privatnost", "/privatnost"), privacy_note="Podatke koristimo samo da ti odgovorimo.",
@@ -57,7 +59,8 @@ C = {
   inv_h=("Getting ", "invited."), kw="SELECTION",
   steps=("Message us {kw}.", "We will reply personally.", "Selected companies receive an invitation."),
   ig_btn="Message us on Instagram",
-  f_intro="Or reach us here.", f=dict(ime="Full name", firma="Company", grad="City", kontakt="Email or phone", web="Instagram or website", poruka="Message (optional)"),
+  d_intro="Or reach us directly.", wa_text="SELECTION", mail_subj="The 2027 Selection",
+  f_intro="Or leave a request here.", f=dict(ime="Full name", firma="Company", grad="City", kontakt="Email or phone", web="Instagram or website", poruka="Message (optional)"),
   f_send="Send request", f_need="Please add your name, company and contact.", f_sending="Sending…", f_ok="We received your request. We will reply personally.",
   f_fail="Sending failed. Message us on Instagram or at tiptapbus@gmail.com.",
   privacy=("Privacy", "/privacy"), privacy_note="We use your details only to reply to you.",
@@ -256,6 +259,11 @@ def build(L):
       {head2(c['inv_h'], ' data-reveal')}
       <ol class="steps" data-reveal data-d="1">{steps}</ol>
       <a class="cta solid" data-reveal data-d="2" href="https://ig.me/m/tiptapcom" target="_blank" rel="noopener"><i aria-hidden="true"></i>{e(c['ig_btn'])}</a>
+      <div class="direct" data-reveal data-d="2">
+        <p class="intro">{e(c['d_intro'])}</p>
+        <div class="dbtn"><a class="cta" href="https://wa.me/385957684505?text={quote(c['wa_text'])}" target="_blank" rel="noopener"><i aria-hidden="true"></i>WhatsApp</a><a class="cta" href="mailto:tiptapbus@gmail.com?cc=larryveky@gmail.com&amp;subject={quote(c['mail_subj'])}"><i aria-hidden="true"></i>E-mail</a></div>
+        <ul class="dlist"><li><a href="tel:+385957684505">+385 95 768 4505</a></li><li><a href="mailto:tiptapbus@gmail.com">tiptapbus@gmail.com</a></li><li><a href="mailto:larryveky@gmail.com">larryveky@gmail.com</a></li></ul>
+      </div>
       <form novalidate data-need="{e(c['f_need'])}" data-sending="{e(c['f_sending'])}" data-ok="{e(c['f_ok'])}" data-fail="{e(c['f_fail'])}">
         <p class="intro">{e(c['f_intro'])}</p>
         <div class="row"><label>{e(f['ime'])}<input name="ime" autocomplete="name" required></label><label>{e(f['firma'])}<input name="firma" autocomplete="organization" required></label></div>
@@ -275,7 +283,9 @@ def build(L):
   <span>Private Systems</span>
   <span>Osijek</span>
   <a href="https://www.instagram.com/tiptapcom/" target="_blank" rel="noopener">@tiptapcom</a>
+  <a href="tel:+385957684505">+385 95 768 4505</a>
   <a href="mailto:tiptapbus@gmail.com">tiptapbus@gmail.com</a>
+  <a href="mailto:larryveky@gmail.com">larryveky@gmail.com</a>
   <a href="{c['privacy'][1]}">{e(c['privacy'][0])}</a>
 </footer>
 <script>
