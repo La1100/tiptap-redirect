@@ -91,6 +91,18 @@
       "destination": "/bluegym"
     },
     {
+      "source": "/citadela",
+      "destination": "/citadela/index.html"
+    },
+    {
+      "source": "/citadela/rezervacije",
+      "destination": "/citadela/rezervacije/index.html"
+    },
+    {
+      "source": "/citadela/uprava",
+      "destination": "/citadela/uprava/index.html"
+    },
+    {
       "source": "/:code",
       "destination": "/api/redirect?code=:code"
     }

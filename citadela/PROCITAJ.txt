@@ -1,0 +1,23 @@
+RESTORAN CITADELA VARDARAC · TipTap demo
+========================================
+
+Tri stranice istog sustava (napravljene po uzoru na Ultra Caffe demo):
+  index.html               Digitalni jelovnik (gost): početni ekran s grupama, pretraga, „Pomozi mi odabrati”,
+                           svako jelo i piće se rastavi na sastojke, mesna i riblja plata na daskama, Google ocjena
+  rezervacije/index.html   Gost bira termin i stol na tlocrtu i šalje zahtjev; hostesa ga potvrđuje ili odbija u „Sali uživo”
+  uprava/index.html        Uprava: promet, gosti, inženjering jelovnika, ponuda za mirne sate, rezervacije,
+                           recenzije, jela po narudžbi i grupe
+
+Adresa: tiptapreviews.com/citadela (nakon objave)
+
+Što je pravo, a što demo:
+  Pravo: jelovnik i cijene u eurima (slika jelovnika s restorancitadela.com.hr, studeni 2023.), fotografije i logo
+         s njihove stranice, adresa, telefon, radno vrijeme (Pon–Čet 09–23, Pet–Sub 09–01, Ned 09–23).
+  Za provjeru: cijene su s jelovnika iz 2023. i mogu biti zastarjele; Google ocjena 4,6 (3.151 recenzija) je
+         prepisana s kopije profila, treba je potvrditi na Google kartama.
+  Okvirno: tlocrt sala (Velika sala, Male sale, Terasa i sjenica) dok ne dobijemo skicu; gramaže, kalorije,
+         alergeni i vrijeme pripreme (piše i na stranici).
+  Demo: promet, gosti, rezervacije, narudžbe i grupe u upravi.
+
+Podaci se slažu skriptom tools/citadela_data.py (napravi assets/data.js).
+Na uređaju se čuva pod oznakom „cit_” da se ne miješa s Ultra Caffe demoom.
