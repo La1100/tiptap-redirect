@@ -55,7 +55,7 @@ const TX = {
     gl: { fildzan: 'Fildžan', mug: 'Staklena šalica', cup: 'Šalica', espresso: 'Šalica za kavu', latte: 'Visoka čaša', teacup: 'Šalica za čaj', jug: 'Bokal', jar: 'Staklenka', bowl: 'Zdjelica', tall: 'Visoka čaša', highball: 'Visoka čaša', rocks: 'Niska čaša', martini: 'Čaša za martini', wine: 'Vinska čaša', redwine: 'Čaša za crno vino', balloon: 'Balon čaša', shot: 'Čašica', cokanj: 'Čašica za rakiju', snifter: 'Čaša za konjak', stem: 'Pivska čaša na nožici', tulip: 'Tulip čaša', krigla: 'Krigla', irish: 'Irish coffee čaša' },
     help_t: 'Pomoći ćemo vam odabrati', q1: 'Koliko ste gladni?', q2: 'Što vam se jede?', q3: 'Što pijete uz to?', pick_t: 'Naš prijedlog za vas', add_all: 'Dodaj sve na popis', again: 'Ponovo',
     a_light: 'Nešto lagano', a_meal: 'Pravi obrok', a_share: 'Za dijeljenje', a_meat: 'Meso', a_fish: 'Riba', a_veg: 'Bez mesa', a_any: 'Iznenadite me',
-    a_coffee: 'Kava', a_fresh: 'Nešto osvježavajuće', a_wine: 'Vino ili pivo', a_cocktail: 'Domaća rakija', step: 'Korak', dessert: 'Za kraj', p_dish: 'Jelo', p_drink: 'Piće' },
+    a_coffee: 'Kava', a_fresh: 'Nešto osvježavajuće', a_wine: 'Vino ili pivo', a_cocktail: 'Domaća rakija', step: 'Korak', dessert: 'Za kraj', p_dish: 'Jelo', p_drink: 'Piće', rit_btn: 'Pogledajte kako nastaje', rit_tag: 'Kako nastaje' },
   en: { menu: 'Food', drinks: 'Drinks', cakes: 'Cakes', torte: 'Cakes to order', open_menu: 'Open the menu', reserve: 'Book a table', call: 'Call', skip: 'Skip',
     open_until: 'Open until', of_added: 'Offer added to your list', closed: 'Closed', opens: 'opens at', split: 'Take it apart', split_d: 'Take it apart', split_k: 'Take it apart', cut_k: 'Cut it open', join: 'Put it back', made_of: 'What it’s made of',
     with_dish: 'On the side', est: 'estimate', side: 'side', add: 'Add to my list', added: 'Added to your list', list: 'My list', items: 'items', item1: 'item', items2: 'items',
@@ -86,7 +86,7 @@ const TX = {
     gl: { fildzan: 'Turkish coffee cup', mug: 'Glass mug', cup: 'Cup', espresso: 'Espresso cup', latte: 'Tall glass', teacup: 'Teacup', jug: 'Jug', jar: 'Small jar', bowl: 'Small bowl', tall: 'Tall glass', highball: 'Highball glass', rocks: 'Rocks glass', martini: 'Martini glass', wine: 'Wine glass', redwine: 'Red wine glass', balloon: 'Balloon glass', shot: 'Shot glass', cokanj: 'Rakija glass', snifter: 'Snifter', stem: 'Stemmed beer glass', tulip: 'Tulip glass', krigla: 'Beer mug', irish: 'Irish coffee glass' },
     help_t: 'Let us help you choose', q1: 'How hungry are you?', q2: 'What are you in the mood for?', q3: 'Something to drink with it?', pick_t: 'Our suggestion for you', add_all: 'Add all to my list', again: 'Start over',
     a_light: 'Something light', a_meal: 'A proper meal', a_share: 'To share', a_meat: 'Meat', a_fish: 'Fish', a_veg: 'No meat', a_any: 'Surprise me',
-    a_coffee: 'Coffee', a_fresh: 'Something refreshing', a_wine: 'Wine or beer', a_cocktail: 'Homemade rakija', step: 'Step', dessert: 'To finish', p_dish: 'Dish', p_drink: 'Drink' }
+    a_coffee: 'Coffee', a_fresh: 'Something refreshing', a_wine: 'Wine or beer', a_cocktail: 'Homemade rakija', step: 'Step', dessert: 'To finish', p_dish: 'Dish', p_drink: 'Drink', rit_btn: 'See how it is made', rit_tag: 'How it is made' }
 };
 const t = k => (TX[L] && TX[L][k] != null ? TX[L][k] : TX.sr[k] != null ? TX.sr[k] : k);
 const nm = o => (L === 'en' && o.en ? o.en : o.sr);
@@ -396,14 +396,14 @@ function tileImg(g) {
   return `<span class="pks">${v.split(',').map((p, i) => `<img src="${packSrc(p, 1)}" alt="" loading="lazy" style="--i:${i}">`).join('')}</span>`;
 }
 function homeHTML() {
-  const house = ITEMS.filter(i => i.sig && (photoOf(i) || i.mode === 'board')).concat(['zablji-kraci', 'kulen'].map(id => BY[id])).filter((x, i, a) => x && a.indexOf(x) === i);
+  const house = ITEMS.filter(i => i.sig && (photoOf(i) || i.mode === 'board')).concat(['saran-krusna-pec', 'perklet-podolac', 'zablji-kraci', 'kulen'].map(id => BY[id])).filter((x, i, a) => x && a.indexOf(x) === i);
   const sec = s => GRPS.filter(g => g.sec === s).map(g => `<button class="tile${g.tile[0] === 'c' || g.tile[0] === 'p' || g.tile[0] === 'i' ? ' art' : ''}" data-g="${g.id}"><span class="ti">${tileImg(g)}</span><span class="tt"><b>${esc(nm(g))}</b><small>${countLabel(g)}</small></span></button>`).join('');
   const g = gOf();
   return heroHTML() + offerHTML() + `
   <div class="tools"><label class="srch">${IC.search}<input id="q" type="search" placeholder="${esc(t('search_ph'))}" enterkeyhint="search" autocomplete="off" value="${esc(QRY)}"></label>
     <button class="helpme" id="helpBtn">${IC.spark}<span>${esc(t('help'))}</span></button></div>
   <nav class="jump" id="jump" aria-label="${esc(t('jump_l'))}">${[['g-hrana', 'food', 'g_hrana'], ['g-slatko', 'sweet', 'g_slatko'], ['g-pice', 'drink', 'g_pice']].map(([id, ic, k]) => `<button type="button" data-to="${id}" aria-current="false">${IC[ic]}<span>${esc(t(k))}</span></button>`).join('')}</nav>
-  <section class="house"><h2>${esc(t('house'))}</h2><div class="hs">${house.map(it => `<button class="hc" data-id="${it.id}">${it.kind === 'cake' ? `<span class="cu"><img src="${cutSrc(it)}" alt="" loading="lazy"></span>` : photoOf(it) ? `<img src="${img(photoOf(it)[0], 1)}" alt="" loading="lazy">` : `<span class="cu bd"><img src="img/i/${it.id}.webp" alt="" loading="lazy"></span>`}<span class="in"><b>${esc(nm(it))}</b>${it.var ? `<span class="pr num"><small>${t('from')} </small>${nfp(Math.min(...it.var.map(v => v.price)))}<small>€</small></span>` : money(it.price)}</span></button>`).join('')}</div></section>
+  <section class="house"><h2>${esc(t('house'))}</h2><div class="hs">${house.map(it => `<button class="hc" data-id="${it.id}">${it.kind === 'cake' ? `<span class="cu"><img src="${cutSrc(it)}" alt="" loading="lazy"></span>` : photoOf(it) ? `<img src="${img(photoOf(it)[0], 1)}" alt="" loading="lazy">` : `<span class="cu bd"><img src="img/i/${it.id}.webp" alt="" loading="lazy"></span>`}${window.CIT_RIT && CIT_RIT.has(it.id) ? `<span class="rit-b">${IC.play}${esc(t('rit_tag'))}</span>` : ''}<span class="in"><b>${esc(nm(it))}</b>${it.var ? `<span class="pr num"><small>${t('from')} </small>${nfp(Math.min(...it.var.map(v => v.price)))}<small>€</small></span>` : money(it.price)}</span></button>`).join('')}</div></section>
   <section class="gsec" id="g-hrana"><h2>${esc(t('g_hrana'))}</h2><div class="tiles">${sec('hrana')}</div></section>
   <section class="gsec" id="g-slatko"><h2>${esc(t('g_slatko'))}</h2><div class="tiles two">${sec('slatko')}</div></section>
   <section class="gsec" id="g-pice"><h2>${esc(t('g_pice'))}</h2><div class="tiles">${sec('pice')}</div></section>
@@ -691,7 +691,14 @@ function openItem(id, push = true) {
   sh.classList.add('on'); $('#scrim').classList.add('on'); document.body.classList.add('lock');
   if (push) history.pushState({ dish: id, g: (history.state || {}).g }, '', '#' + encodeURIComponent(id));
   hit('view', it.id);
-  autoSplit(it);
+  const ra = $('#ritAgain'); if (ra) ra.onclick = () => playRit(it);
+  if (RIT && RIT.has(it.id) && !SS.get('rit_' + it.id) && !qs.has('bez-rituala')) playRit(it); else autoSplit(it);
+}
+// „Kako nastaje”: filmska scena specijaliteta (assets/rituali.js), prvi put sama, poslije na gumb
+const RIT = window.CIT_RIT;
+function playRit(it) {
+  SS.set('rit_' + it.id, '1'); clearTimeout(autoT); hit('rit', it.id);
+  RIT.play(it.id, { lang: L, title: nm(it) }).then(() => { if (CUR === it) autoSplit(it, 350); });
 }
 // čim se otvori, jelo/piće se samo rastavi (gost ne mora da traži dugme)
 let autoT;
@@ -755,6 +762,7 @@ function infoHTML(it) {
   const d = it.kind === 'drink' ? it.note : (it.kind === 'cake' ? (L === 'en' ? it.desc_en : it.desc) : descOf(it));
   if (it.kind === 'drink' && it.vibe) h += `<div class="vibe">${it.vibe[L === 'en' ? 1 : 0].map(v => `<span>${esc(v)}</span>`).join('')}</div>`;
   if (canMake(it)) h += `<button type="button" class="mk-again" id="mkAgain">${IC.play}<span>${esc(t('mk_again'))}</span></button>`;
+  if (window.CIT_RIT && CIT_RIT.has(it.id)) h += `<button type="button" class="mk-again" id="ritAgain">${IC.play}<span>${esc(t('rit_btn'))}</span></button>`;
   if (d) h += `<div class="desc">${esc(d)}</div>`;
   if (it.kind === 'drink' && it.opis) h += `<p class="opis">${esc(it.opis[L === 'en' ? 1 : 0])}</p>`;
   h += `<div class="prrow">${it.var ? '' : `<div class="bigpr num">${nfp(pr)}<small>€${it.unit === 'kg' ? ' · ' + t('per_kg') : ''}</small></div>`}<button type="button" class="stbtn" id="stBtn">${IC.ig}<span>${esc(t('st_btn'))}</span></button></div>`;
