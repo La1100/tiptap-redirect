@@ -55,7 +55,7 @@ const TX = {
     gl: { fildzan: 'Fildžan', mug: 'Staklena šalica', cup: 'Šalica', espresso: 'Šalica za kavu', latte: 'Visoka čaša', teacup: 'Šalica za čaj', jug: 'Bokal', jar: 'Staklenka', bowl: 'Zdjelica', tall: 'Visoka čaša', highball: 'Visoka čaša', rocks: 'Niska čaša', martini: 'Čaša za martini', wine: 'Vinska čaša', redwine: 'Čaša za crno vino', balloon: 'Balon čaša', shot: 'Čašica', cokanj: 'Čašica za rakiju', snifter: 'Čaša za konjak', stem: 'Pivska čaša na nožici', tulip: 'Tulip čaša', krigla: 'Krigla', irish: 'Irish coffee čaša' },
     help_t: 'Pomoći ćemo vam odabrati', q1: 'Koliko ste gladni?', q2: 'Što vam se jede?', q3: 'Što pijete uz to?', pick_t: 'Naš prijedlog za vas', add_all: 'Dodaj sve na popis', again: 'Ponovo',
     a_light: 'Nešto lagano', a_meal: 'Pravi obrok', a_share: 'Za dijeljenje', a_meat: 'Meso', a_fish: 'Riba', a_veg: 'Bez mesa', a_any: 'Iznenadite me',
-    a_coffee: 'Kava', a_fresh: 'Nešto osvježavajuće', a_wine: 'Vino ili pivo', a_cocktail: 'Domaća rakija', step: 'Korak', dessert: 'Za kraj', p_dish: 'Jelo', p_drink: 'Piće', rit_btn: 'Pogledajte kako nastaje', rit_tag: 'Kako nastaje' },
+    a_coffee: 'Kava', a_fresh: 'Nešto osvježavajuće', a_wine: 'Vino ili pivo', a_cocktail: 'Domaća rakija', step: 'Korak', dessert: 'Za kraj', p_dish: 'Jelo', p_drink: 'Piće', rit_btn: 'Pogledajte kako nastaje', ai_ph: 'Ilustracija jela', rit_tag: 'Kako nastaje' },
   en: { menu: 'Food', drinks: 'Drinks', cakes: 'Cakes', torte: 'Cakes to order', open_menu: 'Open the menu', reserve: 'Book a table', call: 'Call', skip: 'Skip',
     open_until: 'Open until', of_added: 'Offer added to your list', closed: 'Closed', opens: 'opens at', split: 'Take it apart', split_d: 'Take it apart', split_k: 'Take it apart', cut_k: 'Cut it open', join: 'Put it back', made_of: 'What it’s made of',
     with_dish: 'On the side', est: 'estimate', side: 'side', add: 'Add to my list', added: 'Added to your list', list: 'My list', items: 'items', item1: 'item', items2: 'items',
@@ -86,7 +86,7 @@ const TX = {
     gl: { fildzan: 'Turkish coffee cup', mug: 'Glass mug', cup: 'Cup', espresso: 'Espresso cup', latte: 'Tall glass', teacup: 'Teacup', jug: 'Jug', jar: 'Small jar', bowl: 'Small bowl', tall: 'Tall glass', highball: 'Highball glass', rocks: 'Rocks glass', martini: 'Martini glass', wine: 'Wine glass', redwine: 'Red wine glass', balloon: 'Balloon glass', shot: 'Shot glass', cokanj: 'Rakija glass', snifter: 'Snifter', stem: 'Stemmed beer glass', tulip: 'Tulip glass', krigla: 'Beer mug', irish: 'Irish coffee glass' },
     help_t: 'Let us help you choose', q1: 'How hungry are you?', q2: 'What are you in the mood for?', q3: 'Something to drink with it?', pick_t: 'Our suggestion for you', add_all: 'Add all to my list', again: 'Start over',
     a_light: 'Something light', a_meal: 'A proper meal', a_share: 'To share', a_meat: 'Meat', a_fish: 'Fish', a_veg: 'No meat', a_any: 'Surprise me',
-    a_coffee: 'Coffee', a_fresh: 'Something refreshing', a_wine: 'Wine or beer', a_cocktail: 'Homemade rakija', step: 'Step', dessert: 'To finish', p_dish: 'Dish', p_drink: 'Drink', rit_btn: 'See how it is made', rit_tag: 'How it is made' }
+    a_coffee: 'Coffee', a_fresh: 'Something refreshing', a_wine: 'Wine or beer', a_cocktail: 'Homemade rakija', step: 'Step', dessert: 'To finish', p_dish: 'Dish', p_drink: 'Drink', rit_btn: 'See how it is made', ai_ph: 'Illustration of the dish', rit_tag: 'How it is made' }
 };
 const t = k => (TX[L] && TX[L][k] != null ? TX[L][k] : TX.sr[k] != null ? TX.sr[k] : k);
 const nm = o => (L === 'en' && o.en ? o.en : o.sr);
@@ -758,7 +758,7 @@ function stageHero(it) {
     return { cls: 'cut', html: `<img src="${cutSrc(it)}" alt="">` };
   }
   const ph = photoOf(it);
-  if (ph) return { cls: '', html: `<img src="${img(ph[GAL] || ph[0])}" alt="">`, gal: ph };
+  if (ph) return { cls: '', html: `<img src="${img(ph[GAL] || ph[0])}" alt="">` + (it.ai ? `<span class="ai-b">${t('ai_ph')}</span>` : ''), gal: ph };
   if (it.mode === 'pizza' || it.mode === 'stack') return { cls: 'ill', html: '', illus: true };
   if (it.mode === 'board') return { cls: 'ill board', html: boardArt(it, 420, 360) };
   return { cls: 'ill', html: plateArt(it, curComps(it)) };

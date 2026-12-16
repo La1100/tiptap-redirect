@@ -36,11 +36,12 @@ AJV = lambda g=40: C('ajvar', 'Ajvar', 'Ajvar (roasted pepper relish)', g, round
 VRH = lambda g=40: C('cream', 'Vrhnje', 'Sour cream', g, round(g * 2), 'sos', 0, 'vrhnje')
 
 D = []  # jela
-def dish(id, cat, hr, en, desc, desc_en, price, comps, nut, al, prep, pair, hero=None, img=None, mode='plate', tags=None, story=None, sig=0, note=None):
+def dish(id, cat, hr, en, desc, desc_en, price, comps, nut, al, prep, pair, hero=None, img=None, mode='plate', tags=None, story=None, sig=0, note=None, ai=0):
     it = {'id': id, 'cat': cat, 'sr': hr, 'en': en, 'desc': desc, 'desc_en': desc_en, 'mode': mode, 'comps': comps, 'price': price,
           'nut': dict(zip(['kcal', 'p', 'c', 'f'], nut)), 'al': al, 'tags': tags or [], 'prep': prep, 'pair': pair,
           'hero': hero or comps[0]['i']}
     if img: it['img'] = img
+    if ai: it['ai'] = 1
     if story: it['story'], it['story_en'] = story
     if sig: it['sig'] = 1
     if note: it['note'], it['note_en'] = note
@@ -127,7 +128,7 @@ dish('mesna-plata', 'rostilj', 'Mesna plata »Citadela« za 2 osobe', 'Meat plat
 POD_S = ('Podolac je stara autohtona pasmina sivog goveda s pašnjaka uz Kopački rit.', 'Podolac is an old native breed of grey cattle grazing beside Kopački Rit.')
 dish('perklet-podolac', 'podolac', 'Perklet od podolca', 'Podolac beef perkelt', 'domaća tjestenina sa sirom i slaninom', 'homemade noodles with cheese and bacon', 13.00,
      [C('soup_dark', 'Perklet od podolca', 'Podolac beef stew', 300, 420, 'meso', i='perklet'), TJ_SIR()],
-     [930, 52, 60, 50], ['gluten', 'jaja', 'mleko'], 10, [W_FRANK, W_CAB], tags=['ljuto'], sig=1, story=POD_S)
+     [930, 52, 60, 50], ['gluten', 'jaja', 'mleko'], 10, [W_FRANK, W_CAB], tags=['ljuto'], sig=1, story=POD_S, img=['ai-perklet-podolac'], ai=1)
 dish('odresci-podolac', 'podolac', 'Odresci u umaku od vina i suhih šljiva', 'Podolac steaks in wine and prune sauce', 'njoki', 'gnocchi', 12.00,
      [C('steak', 'Odresci od podolca', 'Podolac beef steaks', 200, 400, 'meso', i='odresci'), C('bbq', 'Umak od crnog vina i suhih šljiva', 'Red wine and prune sauce', 80, 120, 'sos', i='umak_sljive'), NJOKI()],
      [840, 48, 82, 32], ['gluten', 'jaja', 'sumpor'], 20, [W_FRANK, W_MERLOT], story=POD_S)
@@ -163,7 +164,7 @@ dish('saran-krusna-pec', 'specijaliteti', 'Šaran na baranjski iz krušne peći 
      story=('Šaran zasječen, posut paprikom i pečen u krušnoj peći na krumpiru, luku i paprici.', 'Scored carp dusted with paprika and baked in the bread oven over potatoes, onion and peppers.'))
 dish('perkelt-som', 'specijaliteti', 'Perkelt od dunavskog soma', 'Danube catfish perkelt', 'domaća tjestenina sa sirom i slaninom', 'homemade noodles with cheese and bacon', 12.50,
      [C('soup_dark', 'Perkelt od soma', 'Catfish stew', 300, 330, 'riba', i='perkelt_som'), TJ_SIR()],
-     [840, 46, 60, 42], ['riba', 'gluten', 'jaja', 'mleko'], 12, [W_GRAS, W_GRAS_L], tags=['ljuto'])
+     [840, 46, 60, 42], ['riba', 'gluten', 'jaja', 'mleko'], 12, [W_GRAS, W_GRAS_L], tags=['ljuto'], img=['ai-perkelt-som'], ai=1)
 dish('cobanac', 'specijaliteti', 'Čobanac', 'Čobanac (shepherd’s stew)', 'domaća tjestenina, kruh', 'homemade noodles, bread', 10.50,
      [C('soup_dark', 'Čobanac (više vrsta mesa)', 'Shepherd’s stew of several meats', 400, 460, 'meso', i='cobanac'), TJEST(), KRUH()],
      [970, 46, 112, 36], ['gluten', 'jaja', 'celer'], 10, [W_FRANK, B_OS_T], tags=['ljuto'],
