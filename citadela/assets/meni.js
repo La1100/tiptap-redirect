@@ -205,17 +205,42 @@ function heroFirst(it, comps) {
   const h = main.find(c => c.i === it.hero) || main[0];
   return [h].concat(main.filter(c => c !== h).sort((a, b) => b.g - a.g)).filter(Boolean).slice(0, 6);
 }
-function plateArt(it, comps) {
-  const main = heroFirst(it, comps), n = main.length, cx = 120, cy = 120;
-  let s = `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="pl-${it.id}" cx=".42" cy=".36" r=".8"><stop offset="0" stop-color="#fbf7ee"/><stop offset=".7" stop-color="#e9e1d1"/><stop offset="1" stop-color="#cfc4ae"/></radialGradient></defs>`;
-  s += `<circle cx="120" cy="126" r="108" fill="#000" opacity=".35"/><circle cx="120" cy="120" r="108" fill="url(#pl-${it.id})"/><circle cx="120" cy="120" r="84" fill="none" stroke="#d6cbb5" stroke-width="1.4"/><circle cx="120" cy="120" r="104" fill="none" stroke="#b9975f" stroke-width="1.2" opacity=".55"/>`;
-  const order = main.map((c, i) => i).slice(1).concat([0]); // glavni se crta poslednji, preko ostalih
+const HOTK = ['soup_dark', 'soup', 'fish_soup', 'steak', 'cevapi', 'pork', 'chicken', 'patty', 'ribs', 'zander', 'trout', 'breading', 'chicken_panko', 'pasta', 'mlinci', 'risotto', 'mash', 'potato_sp', 'knuckle'];
+function plateArt(it, comps, still) {
+  const main = heroFirst(it, comps), n = main.length, cx = 120, cy = 120, P = 'pl-' + it.id, R = K.plus ? K.plus.rng(it.id.length * 97 + n) : Math.random;
+  let s = `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>` +
+    `<radialGradient id="${P}" cx=".42" cy=".36" r=".8"><stop offset="0" stop-color="#fdfaf3"/><stop offset=".62" stop-color="#efe7d7"/><stop offset=".9" stop-color="#d9ceb7"/><stop offset="1" stop-color="#bfb197"/></radialGradient>` +
+    `<radialGradient id="${P}w" cx=".5" cy=".5" r=".5"><stop offset=".82" stop-color="#7a6a50" stop-opacity="0"/><stop offset="1" stop-color="#7a6a50" stop-opacity=".28"/></radialGradient>` +
+    `<radialGradient id="${P}l" cx=".34" cy=".28" r=".75"><stop offset="0" stop-color="#fff6e0" stop-opacity=".22"/><stop offset=".55" stop-color="#fff6e0" stop-opacity="0"/><stop offset="1" stop-color="#1a0e06" stop-opacity=".22"/></radialGradient>` +
+    `<filter id="${P}s" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>` +
+    `<filter id="${P}d" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="1" dy="2.2" stdDeviation="1.8" flood-color="#2a1a0c" flood-opacity=".45"/></filter>` +
+    `<clipPath id="${P}c"><circle cx="120" cy="120" r="86"/></clipPath></defs>`;
+  // sjena ispod tanjura, obod sa sjajem, zlatni rub, udubljenje
+  s += `<ellipse cx="122" cy="130" rx="110" ry="106" fill="#000" opacity=".55" filter="url(#${P}s)"/>` +
+    `<circle cx="120" cy="120" r="110" fill="url(#${P})"/><circle cx="120" cy="120" r="110" fill="none" stroke="#a38a62" stroke-width="1" opacity=".6"/>` +
+    `<circle cx="120" cy="120" r="104" fill="none" stroke="#b9975f" stroke-width="1.3" opacity=".7"/><circle cx="120" cy="120" r="101.6" fill="none" stroke="#e3cc96" stroke-width=".6" opacity=".7"/>` +
+    `<path d="M40 70A92 92 0 0 1 126 22" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".55"/><path d="M196 162A92 92 0 0 1 168 196" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".3"/>` +
+    `<circle cx="120" cy="120" r="87" fill="#f4eee2"/><circle cx="120" cy="120" r="87" fill="url(#${P}w)"/><circle cx="120" cy="120" r="87" fill="none" stroke="#cdbf a4" stroke-width="1"/>`.replace('#cdbf a4', '#cdbfa4');
+  // umak/kapljice ulja ispod hrane
+  if (K.plus && n > 1) { for (let i = 0; i < 5; i++) { const a = 2.2 + i * .32, r = 70; s += `<circle cx="${f1(cx + Math.cos(a) * r)}" cy="${f1(cy + Math.sin(a) * r)}" r="${f1(3.4 - i * .45)}" fill="#7a5a2a" opacity=".55"/>`; } }
+  s += `<g filter="url(#${P}d)">`;
+  const order = main.map((c, i) => i).slice(1).concat([0]); // glavni se crta posljednji, preko ostalih
   order.forEach(i => {
     const c = main[i]; let x, y, w;
     if (i === 0) { w = n > 3 ? 132 : n > 1 ? 144 : 170; x = cx - w / 2 + (n > 1 ? -12 : 0); y = cy - w / 2 + (n > 1 ? -6 : 0); }
     else { const a = -0.35 + (i - 1) / Math.max(1, n - 1) * Math.PI * 1.55; w = Math.max(64, 88 - i * 4); x = cx + Math.cos(a) * 64 - w / 2 + 8; y = cy + Math.sin(a) * 62 - w / 2 + 6; }
-    s += topArt(c.a, i, w, x, y);
+    s += topArt(c.a === 'soup_dark' && /riba|som|saran|smud|fis|kec/.test(it.id) ? 'fish_soup' : c.a, i, w, x, y);
   });
+  s += `</g>`;
+  // ukras: peršin i mljeveni papar na obodu
+  if (K.plus) { s += `<g transform="translate(0 0)">${K.plus.parsley(R, 172, 64, 1.5)}</g>`; for (let i = 0; i < 16; i++) { const a = 3.6 + R() * 1.2, r = 92 + R() * 8; s += `<circle cx="${f1(cx + Math.cos(a) * r)}" cy="${f1(cy + Math.sin(a) * r)}" r="${f1(.6 + R() * .7)}" fill="#3a2a1a" opacity=".55"/>`; } }
+  // topla svjetlost odozgo lijevo
+  s += `<circle cx="120" cy="120" r="110" fill="url(#${P}l)" pointer-events="none"/>`;
+  // para iznad toplih jela (samo uživo, ne na sličicama)
+  if (!still && main[0] && HOTK.includes(main[0].a)) {
+    s += [[96, 0], [126, 1.3], [150, 2.4]].map(([x, d]) => `<path d="M${x} 150c-10 -16 10 -26 0 -42s10 -26 0 -42" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity="0">` +
+      `<animate attributeName="opacity" values="0;.16;0" dur="3.6s" begin="${d}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 10;0 -26" dur="3.6s" begin="${d}s" repeatCount="indefinite"/></path>`).join('');
+  }
   return s + '</svg>';
 }
 function thumbHTML(it) {
