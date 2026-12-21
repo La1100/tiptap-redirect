@@ -103,6 +103,10 @@
       "destination": "/citadela/uprava/index.html"
     },
     {
+      "source": "/vela",
+      "destination": "/vela/index.html"
+    },
+    {
       "source": "/:code",
       "destination": "/api/redirect?code=:code"
     }

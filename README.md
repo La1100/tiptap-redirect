@@ -14,5 +14,6 @@
 | `ultra-caffe/` | /ultra-caffe/ | Ultra Caffe Zrenjanin — meni sa rastavljanjem jela i pića, rezervacije na tlocrtu, uprava (TipTap demo) |
 | `osjecki-taxi/` | /osjecki-taxi | Osječki taxi |
 | `studio-charm/` | /studio-charm | Studio Charm, Osijek |
+| `vela/` | /vela | VELA Charging Case (privremeno ovdje, kasnije na vlastitu domenu) |
 
 `vercel.json` drži čiste adrese, stare adrese (`*.html`, stari Bure) i preusmjeravanje kartica.
