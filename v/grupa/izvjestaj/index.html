@@ -2151,9 +2151,12 @@ window.TT_DEMO_ITEMS={"qclub": {"top": [{"id": "moet-chandon-ice-imperial", "nam
     const p = opt.root ? path : '/' + venue + path;
     const headers = { 'content-type': 'application/json' };
     if (opt.admin) headers['x-admin-pin'] = opt.pin != null ? opt.pin : TT.pin(opt.root ? null : venue);
+    const devKey = 'tt_dev_' + (opt.root ? 'group' : venue);
+    if (opt.admin && ls.get(devKey, '')) headers['x-tt-dev'] = ls.get(devKey, '');
     const body = opt.body ? JSON.stringify(opt.body) : undefined;
     if (TT.mode === 'live') {
       let r; try { r = await fetch('/api' + p, { method, headers, body, cache: 'no-store' }); } catch (e) { throw { error: 'net' }; }
+      if (opt.admin && r.headers.get('x-tt-dev')) ls.set(devKey, r.headers.get('x-tt-dev'));
       const j = await r.json().catch(() => ({ error: 'server' }));
       if (!r.ok) throw Object.assign(j, { status: r.status });
       return j;

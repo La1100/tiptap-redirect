@@ -108,6 +108,39 @@ def fixes(s, lst, rel, slug):
     return s
 
 
+def links(s, slug, rel):
+    """Adrese pravog cjenika (/v/<lokal>), bez relativnih putanja: kartica smije voditi i na adresu bez kose crte."""
+    base = f'https://tiptapreviews.com/v/{slug}'
+    if slug == 'bure-bar':
+        s = rep(s, '<meta property="og:image" content="og-image.png">', f'<meta property="og:url" content="{base}">\n<meta property="og:image" content="{base}/og-image.png">', 1, rel + ' og')
+        s = rep(s, '"meta": {"name": "Bure Bar", "url": ""', f'"meta": {{"name": "Bure Bar", "url": "{base}"', 1, rel + ' url')
+    else:
+        s = rep(s, f'https://tiptapreviews.com/{slug}/og-image.jpg', f'{base}/og-image.jpg', 1, rel + ' og')
+        s = rep(s, f'"https://tiptapreviews.com/{slug}/"', f'"{base}"', 2, rel + ' url')
+    if slug == 'kafanica':
+        s = rep(s, 'src="jela/kart.js"', 'src="/v/kafanica/jela/kart.js"', 1, rel + ' jela')
+        s = rep(s, "const IMG = 'jela/';", "const IMG = '/v/kafanica/jela/';", 1, rel + ' jela')
+    return s
+
+
+def build_catalog():
+    """lib/tt/katalog.json: pića i ponude svakog lokala; poslužitelj prihvaća samo njih (lib/tt/guard.cjs)."""
+    out = {}
+    for venue, slug in (('qclub', 'q-club'), ('kafanica', 'kafanica'), ('bure', 'bure-bar'), ('brooklyn', 'brooklyn')):
+        s = open(os.path.join(OUT, slug, 'index.html'), encoding='utf-8').read()
+        read = lambda key: json.JSONDecoder().raw_decode(s, s.index(key) + len(key))[0]
+        menu = read('const MENU = ')
+        offers = {}
+        for c in read('window.TT_COMBOS=') if 'window.TT_COMBOS=' in s else []:
+            special, name = c['kind'] == 'special', c['name']['hr']
+            offers[c['id']] = {'view': f"{name} ({'1AM' if special else 'kombo'})", 'note': f"{'1AM Special' if special else 'Kombo'}: {name}",
+                                'en': f"{'1AM Special' if special else 'Kombo'}: {c['name']['en']}"}
+        out[venue] = {'items': {it['id']: it['name'] for c in menu['categories'] for it in c['items']}, 'offers': offers}
+    p = os.path.join(ROOT, 'lib', 'tt', 'katalog.json')
+    open(p, 'w', encoding='utf-8').write(json.dumps(out, ensure_ascii=False, indent=1) + '\n')
+    print('lib/tt/katalog.json:', {v: len(x['items']) for v, x in out.items()})
+
+
 def live_page(path, rel):
     s = open(path, encoding='utf-8').read()
     if 'window.TT_CFG={' in s:
@@ -122,11 +155,15 @@ def live_page(path, rel):
     slug = parts[0]
     if parts == [slug, 'index.html'] and slug != 'grupa':        # cjenik gosta
         s = fixes(s, PAKET.GUEST, rel, slug)
+        s = links(s, slug, rel)
         s = rep(s, PAKET.GUEST_ANCHOR, PAKET.guest_script(), 1, rel + ' ocjena')
     elif parts == [slug, 'admin', 'index.html']:                  # uprava lokala
         s = fixes(s, PAKET.ADMIN, rel, slug)
     elif parts == ['grupa', 'index.html']:                         # pregled za direktore
         s = fixes(s, PAKET.GRUPA, rel, slug)
+    if 'TT.api = async function' in s:                             # poznat uređaj (lib/tt/guard.cjs)
+        for old, new in PAKET.DEVICE:
+            s = rep(s, old, new, 1, rel + ' uređaj')
     if 'class="btn wa block"' in s:
         s = rep(s, '</body>', WA_DESKTOP + '</body>', 1, rel + ' whatsapp')
     return s
@@ -185,3 +222,4 @@ if __name__ == '__main__':
     build_core()
     build_pages()
     build_report()
+    build_catalog()

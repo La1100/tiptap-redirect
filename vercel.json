@@ -35,6 +35,31 @@
       "source": "/charm-termin",
       "destination": "/studio-charm/rezervacija",
       "permanent": false
+    },
+    {
+      "source": "/q-club",
+      "destination": "/v/q-club",
+      "permanent": false
+    },
+    {
+      "source": "/kafanica",
+      "destination": "/v/kafanica",
+      "permanent": false
+    },
+    {
+      "source": "/bure-bar",
+      "destination": "/v/bure-bar",
+      "permanent": false
+    },
+    {
+      "source": "/brooklyn",
+      "destination": "/v/brooklyn",
+      "permanent": false
+    },
+    {
+      "source": "/bure",
+      "destination": "/v/bure-bar",
+      "permanent": false
     }
   ],
   "rewrites": [
@@ -118,6 +143,65 @@
     {
       "path": "/api/charm?a=avail",
       "schedule": "17 6 * * *"
+    },
+    {
+      "path": "/api/tt?job=clean",
+      "schedule": "41 5 * * *"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/v/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/v/:lokal/admin/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/v/:lokal/admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/v/grupa/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/v/grupa",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ]
 }
