@@ -131,7 +131,7 @@ dish('perklet-podolac', 'podolac', 'Perklet od podolca', 'Podolac beef perkelt',
      [930, 52, 60, 50], ['gluten', 'jaja', 'mleko'], 10, [W_FRANK, W_CAB], tags=['ljuto'], sig=1, story=POD_S, img=['ai-perklet-podolac'], ai=1)
 dish('odresci-podolac', 'podolac', 'Odresci u umaku od vina i suhih šljiva', 'Podolac steaks in wine and prune sauce', 'njoki', 'gnocchi', 12.00,
      [C('steak', 'Odresci od podolca', 'Podolac beef steaks', 200, 400, 'meso', i='odresci'), C('bbq', 'Umak od crnog vina i suhih šljiva', 'Red wine and prune sauce', 80, 120, 'sos', i='umak_sljive'), NJOKI()],
-     [840, 48, 82, 32], ['gluten', 'jaja', 'sumpor'], 20, [W_FRANK, W_MERLOT], story=POD_S)
+     [840, 48, 82, 32], ['gluten', 'jaja', 'sumpor'], 20, [W_FRANK, W_MERLOT], story=POD_S, img=['ai-odresci-podolac'], ai=1)
 dish('pecenje-podolac', 'podolac', 'Pečenje od podolca', 'Roast Podolac beef', 'pekarski krumpir s povrćem', 'roast potatoes with vegetables', 12.00,
      [C('steak', 'Pečenje od podolca', 'Roast Podolac beef', 220, 430, 'meso', i='pecenje'), C('potato_sp', 'Pekarski krumpir s povrćem', 'Roast potatoes with vegetables', 250, 300, 'prilog', 1, 'pek_povrce'),
       C('carrot', 'Mrkva', 'Carrot', 40, 16, 'povrce')], [750, 50, 52, 34], ['celer'], 15, [W_CAB, W_FRANK], story=POD_S)
@@ -195,7 +195,7 @@ dish('keciga', 'riba', 'Kečiga 1 kg', 'Sterlet, 1 kg', 'krumpir salata, pekarsk
      [1500, 110, 126, 60], ['riba'], 30, ['d:Chardonnay (Kalazić) 0,75', 'd:Traminac (Kalazić) 0,75'], tags=['deljenje'],
      story=('Dunavska kečiga na žaru, riba koja se rijetko nađe na jelovniku.', 'Grilled Danube sterlet, a fish you rarely find on a menu.'))
 dish('perkelt-riba', 'riba', 'Perkelt od miješane ribe', 'Mixed fish perkelt', 'domaća tjestenina sa sirom i slaninom', 'homemade noodles with cheese and bacon', 12.00,
-     [C('soup_dark', 'Perkelt od miješane ribe', 'Mixed fish stew', 300, 320, 'riba', i='perkelt_riba'), TJ_SIR()], [830, 44, 60, 42], ['riba', 'gluten', 'jaja', 'mleko'], 12, [W_GRAS, W_GRAS_L])
+     [C('soup_dark', 'Perkelt od miješane ribe', 'Mixed fish stew', 300, 320, 'riba', i='perkelt_riba'), TJ_SIR()], [830, 44, 60, 42], ['riba', 'gluten', 'jaja', 'mleko'], 12, [W_GRAS, W_GRAS_L], img=['ai-perkelt-riba'], ai=1)
 dish('riblja-plata', 'riba', 'Riblja plata »Citadela« za 2 osobe', 'Fish platter “Citadela” for two',
      'smuđ, som, šaran, Orly, čips od šarana, žablji kraci · krumpir salata, pekarski krumpir, tartar umak',
      'pike-perch, catfish, carp, Orly, carp crisps, frog legs · potato salad, roast potatoes, tartar sauce', 32.00,
