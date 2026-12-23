@@ -133,6 +133,13 @@ GUEST = [
     ("  <div class=\"stars\" aria-hidden=\"true\">${svg(UI.starF,22).repeat(5)}</div><p>${t('rateText')}</p>\n  <a class=\"bigbtn gold\" href=\"${esc(m.googleReview)}\" target=\"_blank\" rel=\"noopener\">${svg(UI.star,20)} ${t('rateBtn')}</a>",
      "  ${window.TTR?TTR.card(lang,m):`<div class=\"stars\" aria-hidden=\"true\">${svg(UI.starF,22).repeat(5)}</div><p>${t('rateText')}</p>\n  <a class=\"bigbtn gold\" href=\"${esc(m.googleReview)}\" target=\"_blank\" rel=\"noopener\">${svg(UI.star,20)} ${t('rateBtn')}</a>`}", 1),
 ]
+GUEST += [
+    # privatnost: poveznica u podnožju i uz polje za kontakt (/privatnost#lokali)
+    ("<p class=\"lg\">${t('legal')}</p>`;}",
+     "<p class=\"lg\">${t('legal')}</p><p class=\"lg\"><a href=\"${lang==='hr'?'/privatnost#lokali':'/privacy#venues'}\" target=\"_blank\" rel=\"noopener\" style=\"color:inherit\">${lang==='hr'?'Privatnost':'Privacy'}</a></p>`;}", 1),
+    ("fbContact:'Kontakt ako želite odgovor (neobavezno)'", "fbContact:'Kontakt ako želite odgovor (neobavezno, brišemo ga nakon 90 dana)'", 1),
+    ("fbContact:'Contact if you want a reply (optional)'", "fbContact:'Contact if you want a reply (optional, deleted after 90 days)'", 1),
+]
 GUEST_ANCHOR = "</script>\n<script>\n(function(){\n'use strict';\n/* ================= helpers ================= */"
 
 
@@ -219,4 +226,16 @@ GRUPA = [
      "[['📖 Digitalni cjenik','cijene, rasprodano i akcije mijenja voditelj sam'],['⭐ Ocjene i Google recenzije','gost ocjenjuje u cjeniku: 5★ vodi ravno na Google, slabija ocjena stiže voditelju i direktorima'],['🍾 Ponude za stol','gost odabere kombo ili 1AM Special i obavijesti osoblje — voditelj šalje konobara (Q Club, Kafanica, Bure Bar)'],['📄 Mjesečni izvještaj','otvaranja cjenika, ocjene, Google recenzije i ponude po lokalu — za ispis ili PDF'],['🔐 Voditelji i direktori','voditelj vidi svoj lokal, direktori sve — svatko svojim PIN-om']]", 1),
     ("Rezervacije, gosti, pozivi sa stolova i poruke gostiju iz sva četiri lokala — na jednom ekranu.",
      "Cjenik, ocjene gostiju, ponude sa stolova i poruke iz sva četiri lokala — na jednom ekranu.", 1),
+]
+
+# ---------------------------------------------------------------- prijava PIN-om: poznat uređaj
+# poslužitelj uz ispravan PIN izda oznaku uređaja; s njom gost na istom Wi-Fiju ne može zaključati voditelja
+DEVICE = [
+    ("    if (opt.admin) headers['x-admin-pin'] = opt.pin != null ? opt.pin : TT.pin(opt.root ? null : venue);",
+     "    if (opt.admin) headers['x-admin-pin'] = opt.pin != null ? opt.pin : TT.pin(opt.root ? null : venue);\n"
+     "    const devKey = 'tt_dev_' + (opt.root ? 'group' : venue);\n"
+     "    if (opt.admin && ls.get(devKey, '')) headers['x-tt-dev'] = ls.get(devKey, '');"),
+    ("      const j = await r.json().catch(() => ({ error: 'server' }));\n",
+     "      if (opt.admin && r.headers.get('x-tt-dev')) ls.set(devKey, r.headers.get('x-tt-dev'));\n"
+     "      const j = await r.json().catch(() => ({ error: 'server' }));\n"),
 ]

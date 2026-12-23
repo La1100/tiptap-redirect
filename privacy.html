@@ -57,7 +57,7 @@ footer a:hover{color:var(--paper)}
 <main>
   <article class="w">
     <h1>Privacy policy</h1>
-    <p class="upd">Last updated: 7 October 2026</p>
+    <p class="upd">Last updated: 22 December 2026</p>
     <p class="lead">In short: we collect only what we need to reply to you and to make the cards work. We do not sell data, show ads or track you with cookies.</p>
 
 <h2>1. Who is responsible</h2>
@@ -76,17 +76,28 @@ footer a:hover{color:var(--paper)}
 <h2>4. Cards and venue pages</h2>
 <p>When a guest taps a TipTap card or scans its QR code, our system redirects them to that venue’s page. This creates the technical logs described in section 2 and, where a venue uses analytics, a count of taps and clicks, with no data about guests.</p>
 <ul>
-<li><strong>Messages, complaints and orders</strong> (for example a gift voucher) that a guest sends from a venue page are sent by e-mail through FormSubmit to the venue, or to us where we receive messages for the venue. They are not stored on the page itself. Messages we receive for a venue are forwarded to it and kept for no longer than 12 months.</li>
+<li><strong>Messages, complaints and orders</strong> (for example a gift voucher) that a guest sends from a venue page, other than the digital menus described below, are sent by e-mail through FormSubmit to the venue, or to us where we receive messages for the venue. They are not stored on the page itself. Messages we receive for a venue are forwarded to it and kept for no longer than 12 months.</li>
 <li><strong>Anonymous messages</strong> require no name or login. Leaving contact details for a reply is optional.</li>
 <li><strong>Staff and vehicle ratings</strong> and work schedules are kept for the venue. Guests give ratings voluntarily and the ratings contain no data about them.</li>
 <li><strong>Google, Instagram, Facebook and maps:</strong> when you tap these buttons, you move to their sites, where their own privacy policies apply. Some venue pages may also load content from other services, such as a weather forecast.</li>
 </ul>
 <p>For the data guests send to a venue, and for data about the venue’s staff, the venue is the controller and TipTap processes it on the venue’s behalf as a processor.</p>
+<p id="venues"><strong>Digital menus in clubs, cafés and restaurants</strong></p>
+<p>You need no name, login or app to open a menu. When you use it, only the following is stored:</p>
+<ul>
+<li><strong>Counts:</strong> how many times the menu was opened, which drinks were viewed and which ratings were given. These are totals only and do not show who you are.</li>
+<li><strong>Ratings and messages to management:</strong> the rating, topic, message text, time and the table number if you opened the menu with the card on the table. You enter a phone number or e-mail only if you want a reply. Only the venue’s management and owners see them, and TipTap when maintaining the system. The legal basis is the venue’s legitimate interest in resolving complaints and improving its service (Art. 6(1)(f) GDPR).</li>
+<li><strong>Staff notifications:</strong> the table number, the chosen offer and the time, with no data about you.</li>
+<li><strong>Abuse protection:</strong> so that nobody can flood a venue with messages, we count submissions from the same network. We do not store the IP address in the database, only an encrypted fingerprint of it that changes every day.</li>
+<li><strong>Your browser:</strong> your chosen language, drinks list, table number and rating stay on your phone so the menu works. These are not tracking cookies and you can delete them in your browser settings.</li>
+</ul>
+<p><strong>How long we keep it:</strong> we delete the phone number or e-mail 90 days after the message, messages no later than 13 months after they were sent, and abuse-protection fingerprints after a few days. Deletion is automatic. If you want a message deleted sooner, contact the venue or us and say when you sent it.</p>
 
 <h2>5. Who receives data</h2>
 <p>We do not sell data or share it for advertising. We only use these services:</p>
 <ul>
 <li><strong>Vercel</strong> (USA): website hosting and card redirects.</li>
+<li><strong>Supabase</strong>: the database behind the digital menus. The data is held in the European Union (Stockholm, Sweden).</li>
 <li><strong>FormSubmit</strong>: sending forms by e-mail.</li>
 <li><strong>Google</strong>: our e-mail (Gmail) and the sheet that says where each card leads. The sheet contains no guest data.</li>
 </ul>

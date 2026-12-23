@@ -30,6 +30,7 @@
       topics: [['usluga', 'Usluga'], ['cekanje', 'Čekanje'], ['pice', 'Piće'], ['cistoca', 'Čistoća'], ['glazba', 'Glazba'], ['racun', 'Račun'], ['ostalo', 'Nešto drugo']],
       msg: 'Što se dogodilo? (neobavezno)', msgPh: 'npr. dugo smo čekali piće',
       tel: 'Vaš broj, ako želite da vas voditelj nazove', telPh: '09x xxx xxxx',
+      priv: 'Broj vidi samo uprava lokala i briše se nakon 90 dana. <a href="/privatnost#lokali" target="_blank" rel="noopener" style="color:inherit">Privatnost</a>',
       send: 'Pošaljite voditelju', sending: 'Šaljem…',
       or: 'ili', gBtn: 'Ocijenite nas na Googleu',
       sent: 'Hvala! Voditelj je dobio vašu poruku.', sentTel: t => `Može vas nazvati na ${t}.`, sentAnon: 'Poruka je anonimna.',
@@ -50,6 +51,7 @@
       topics: [['usluga', 'Service'], ['cekanje', 'Waiting'], ['pice', 'Drinks'], ['cistoca', 'Cleanliness'], ['glazba', 'Music'], ['racun', 'Bill'], ['ostalo', 'Something else']],
       msg: 'What happened? (optional)', msgPh: 'e.g. we waited a long time for drinks',
       tel: 'Your number, if you’d like the manager to call you', telPh: '+385 9x xxx xxxx',
+      priv: 'Only the venue’s management sees your number; it is deleted after 90 days. <a href="/privacy#venues" target="_blank" rel="noopener" style="color:inherit">Privacy</a>',
       send: 'Send to the manager', sending: 'Sending…',
       or: 'or', gBtn: 'Rate us on Google',
       sent: 'Thank you! The manager has your message.', sentTel: t => `They can call you at ${t}.`, sentAnon: 'Your message is anonymous.',
@@ -134,7 +136,7 @@
     const d = sheet(t.lowT, `${stars(n, false, true)}<p class="tt-sub c">${t.lowS}</p>
       <div id="ttrform"><span class="tt-lbl">${t.topic}</span><div class="tt-chips">${t.topics.map(([v, l]) => `<button type="button" class="tt-chip" data-tp="${v}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>
       <label class="tt-lbl" for="ttrm">${t.msg}</label><textarea class="tt-in" id="ttrm" rows="3" maxlength="600" placeholder="${esc(t.msgPh)}"></textarea>
-      <label class="tt-lbl" for="ttrp">${t.tel}</label><input class="tt-in" id="ttrp" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="${esc(t.telPh)}"></div>
+      <label class="tt-lbl" for="ttrp">${t.tel}</label><input class="tt-in" id="ttrp" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="${esc(t.telPh)}"><p class="ttr-hint">${t.priv}</p></div>
       <div id="ttrbox"><button type="button" class="tt-big gold" id="ttrsend">${t.send}</button></div>
       <div class="ttr-or"><span>${t.or}</span></div>
       <button type="button" class="tt-big" data-ttr-g>${STAR} ${t.gBtn}</button>`, 'low');
