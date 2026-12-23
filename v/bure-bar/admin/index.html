@@ -478,7 +478,7 @@ body.kiosk .content{max-width:1000px}
 <div class="nban" id="nban" role="alert"></div>
 
 <script>
-window.TT_CFG={"mode": "live", "venue": "bure", "slug": "bure-bar", "name": "Bure Bar", "address": "Franje Kuhača 1, 31000 Osijek", "phone": "+385 91 605 2339", "features": {"reservations": false, "preorder": false, "tableMode": true, "bill": false, "orders": false, "songs": false}, "page": "admin", "ev": {"hr": "DJ večer · dance, pop & hitovi", "en": "DJ night · dance, pop & hits", "from": "22:00"}, "fort": {"name": "uTvrđiranje petkom", "from": "22:00", "ig": "https://www.instagram.com/utvrdjiranje_petkom/", "tag": {"hr": "Svakog petka nova priča", "en": "A new story every Friday"}, "where": "Bure Bar · Kafanica · Q Club", "theme": {"hr": "Halloween u Bure Baru 🎃", "en": "Halloween at Bure Bar 🎃"}, "welcome": {"hr": "Bloody Screaming Orgasam", "en": "Bloody Screaming Orgasam"}, "dj": {"hr": "DJ Pedja · dance, pop i hitovi", "en": "DJ Pedja · dance, pop & hits"}}, "utv": {"name": "uTvrđiranje petkom", "ig": "https://www.instagram.com/utvrdjiranje_petkom/"}, "hot": {"cats": ["hot"], "group": "topli", "days": [5, 6], "until": "21:00"}};
+window.TT_CFG={"mode": "live", "venue": "bure", "slug": "bure-bar", "name": "Bure Bar", "address": "Franje Kuhača 1, 31000 Osijek", "phone": "+385 91 605 2339", "features": {"reservations": false, "preorder": false, "tableMode": true, "bill": false, "orders": false, "songs": false}, "page": "admin", "ev": {"hr": "DJ večer · dance, pop & hitovi", "en": "DJ night · dance, pop & hits", "from": "22:00"}, "fort": {"name": "uTvrđiranje petkom", "from": "22:00", "ig": "https://www.instagram.com/utvrdjiranje_petkom/", "tag": {"hr": "Svakog petka nova priča", "en": "A new story every Friday"}, "where": "Bure Bar · Kafanica · Q Club", "theme": {"hr": "", "en": ""}, "welcome": {"hr": "", "en": ""}, "dj": {"hr": "DJ večer · dance, pop & hitovi", "en": "DJ night · dance, pop & hits"}}, "utv": {"name": "uTvrđiranje petkom", "ig": "https://www.instagram.com/utvrdjiranje_petkom/"}, "hot": {"cats": ["hot"], "group": "topli", "days": [5, 6], "until": "21:00"}};
 (function () {
 "use strict";
 const __m = {};
@@ -1593,7 +1593,19 @@ async function adminFeedbackReadAll(store) {
    CJENIK: rasprodano, cijene, vrijeme akcije (mijenja se u adminu)
    ===================================================================== */
 const EMPTY_MENU = { soldOut: {}, price: {}, promo: null, updatedAt: null };
-async function getMenu(store) { return { ok: true, menu: await read(store, 'menu', EMPTY_MENU) }; }
+/** Najava večeri vrijedi do kraja vikenda (Bure Bar: do kraja petka), da stara tema ne ostane u cjeniku. */
+function tonightOver(x) {
+  if (!x.at) return false;
+  const n = bizNow().date, end = x.fort ? 6 : 1; let d = addDays(x.at, end === 1 ? 2 : 1);
+  while (weekday(d) !== end) d = addDays(d, 1);
+  return n >= d;
+}
+async function getMenu(store) {
+  const m = { ...await read(store, 'menu', EMPTY_MENU) }, y = bizNow().date;
+  if (m.tonight && tonightOver(m.tonight)) delete m.tonight;
+  if (m.special) m.special = Object.fromEntries(Object.entries(m.special).filter(([d]) => d >= y));
+  return { ok: true, menu: m };
+}
 async function adminSaveMenu(store, body) {
   const m = body.menu || {};
   const out = { soldOut: {}, price: {}, promo: null, updatedAt: isoNow() };
@@ -1610,6 +1622,15 @@ async function adminSaveMenu(store, body) {
   if (m.tonight && typeof m.tonight === 'object') {   // "Večeras nastupa" (bend, pjevačica, DJ) / Bure: "uTvrđiranje petkom" (tema, piće dobrodošlice, DJ) — gost vidi u cjeniku
     const txt = str(m.tonight.txt, 90).trim(), from = /^\d{2}:\d{2}$/.test(m.tonight.from || '') ? m.tonight.from : '', welcome = str(m.tonight.welcome, 60).trim(), dj = str(m.tonight.dj, 70).trim();
     if (txt || welcome || dj || (from && m.tonight.fort)) out.tonight = Object.assign({ txt, from }, welcome ? { welcome } : {}, dj ? { dj } : {}, m.tonight.fort ? { fort: 1 } : {});
+    if (out.tonight) {   // dan upisa: ostaje isti dok se tekst ne promijeni
+      const key = x => JSON.stringify([x.txt || '', x.from || '', x.welcome || '', x.dj || '']), old = (await read(store, 'menu', EMPTY_MENU)).tonight;
+      out.tonight.at = old && old.at && key(old) === key(out.tonight) ? old.at : bizNow().date;
+    }
+  }
+  if (m.special && typeof m.special === 'object') {   // posebno radno vrijeme (blagdani): { 'YYYY-MM-DD': { closed: 1 } | { from, to } }
+    const okT = s => /^([01]\d|2[0-4]):[0-5]\d$/.test(s || ''), sp = {}, y = bizNow().date;
+    for (const [d, x] of Object.entries(m.special).slice(0, 60)) if (isDate(d) && d >= y && x) { if (x.closed) sp[d] = { closed: 1 }; else if (okT(x.from) && okT(x.to)) sp[d] = { from: x.from, to: x.to }; }
+    if (Object.keys(sp).length) out.special = sp;
   }
   await store.setJSON('menu', out, null);
   return { ok: true, menu: out };
@@ -3814,6 +3835,27 @@ function mdoc(){S.menu=S.menu||{soldOut:{},price:{},promo:null};S.menu.soldOut=S
 function tOpts(sel){let h='';for(let m=0;m<1440;m+=15){const v=fmt(m);h+=`<option value="${v}" ${v===sel?'selected':''}>${v}</option>`;}if(!/^\d{2}:(00|15|30|45)$/.test(sel))h=`<option value="${sel}" selected>${sel}</option>`+h;return h;}
 function promoNow(){const m=mdoc();return m.promo&&!m.promo.off?m.promo:(m.promo&&m.promo.off?null:CAT.promo)}
 async function saveMenu(){clearTimeout(menuTimer);menuTimer=setTimeout(async()=>{try{const r=await api('/admin/menu',{menu:mdoc()});if(r&&r.menu)mdoc().updatedAt=r.menu.updatedAt;const s=$('#msaved');if(s){s.classList.add('on');setTimeout(()=>s.classList.remove('on'),1800)}toast('✓ Spremljeno — gosti vide promjenu odmah')}catch(e){toast(errMsg(e))}},350)}
+/* ---------- posebno radno vrijeme (blagdani): gost ga odmah vidi na vrhu cjenika i uz radno vrijeme ---------- */
+const HOLI=[['12-24','Badnjak'],['12-25','Božić'],['12-26','Sveti Stjepan'],['12-31','Stara godina'],['01-01','Nova godina'],['01-06','Sveta tri kralja']];
+function spCard(m){
+ const td=TT.biz().date,sp=m.special||{},L=Object.keys(sp).sort();
+ const next=HOLI.map(([k,n])=>{let d=td.slice(0,4)+'-'+k;if(d<td)d=(+td.slice(0,4)+1)+'-'+k;return [d,n]}).filter(([d])=>!sp[d]).sort((a,b)=>a[0]<b[0]?-1:1);
+ const lab=d=>`${(HOLI.find(h=>h[0]===d.slice(5))||[])[1]||DS[TT.wd(d)]} · ${+d.slice(8)}. ${+d.slice(5,7)}.`;
+ return `<div class="card" id="spCard"><b style="font-size:17px">Posebno radno vrijeme</b><p class="small" style="margin:4px 0 6px">Blagdani i dani kad radite drukčije. Gosti to odmah vide na vrhu cjenika.</p>
+  ${L.map(d=>{const x=sp[d];return `<div class="setrow" style="flex-wrap:wrap"><b style="flex:1;min-width:130px">${esc(lab(d))}</b><label style="display:flex;align-items:center;gap:8px"><span class="small">${x.closed?'Zatvoreno':'Otvoreno'}</span><input type="checkbox" class="tog" data-spo="${d}" ${x.closed?'':'checked'} aria-label="Otvoreno ${esc(lab(d))}"></label>
+   ${x.closed?'':`<span style="display:flex;gap:6px;align-items:center"><select data-spf="${d}" aria-label="Od" style="max-width:104px">${tOpts(x.from)}</select><span class="small">do</span><select data-spt="${d}" aria-label="Do" style="max-width:104px">${tOpts(x.to)}</select></span>`}<button class="btn sm" data-spx="${d}">Ukloni</button></div>`}).join('')}
+  <span class="lbl" style="margin-top:12px">Dodajte dan</span><div style="display:flex;flex-wrap:wrap;gap:8px">${next.map(([d,n])=>`<button class="chip sm" data-spa="${d}">${n} · ${+d.slice(8)}. ${+d.slice(5,7)}.</button>`).join('')}</div>
+  <div style="display:flex;gap:8px;margin-top:10px"><input type="date" id="spDate" min="${td}" aria-label="Drugi datum" style="flex:1;min-width:0"><button class="btn" id="spAdd">Dodaj</button></div></div>`;
+}
+function spWire(){
+ const m=mdoc(),done=()=>{saveMenu();renderMenu()},add=d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<TT.biz().date){toast('Odaberite datum od danas nadalje');return}m.special=m.special||{};m.special[d]=m.special[d]||{closed:1};done()};
+ $$('[data-spa]').forEach(b=>b.onclick=()=>add(b.dataset.spa));
+ $('#spAdd').onclick=()=>add($('#spDate').value);
+ $$('[data-spx]').forEach(b=>b.onclick=()=>{delete m.special[b.dataset.spx];done()});
+ $$('[data-spo]').forEach(c=>c.onchange=()=>{m.special[c.dataset.spo]=c.checked?{from:'08:00',to:'14:00'}:{closed:1};done()});
+ $$('[data-spf]').forEach(s=>s.onchange=()=>{m.special[s.dataset.spf].from=s.value;saveMenu()});
+ $$('[data-spt]').forEach(s=>s.onchange=()=>{m.special[s.dataset.spt].to=s.value;saveMenu()});
+}
 function renderMenu(){
   const box=$('#tab-menu');if(!S.menu){box.innerHTML='<div class="empty"><span class="spin"></span></div>';loadMenu().then(renderMenu);return}
   const m=mdoc(),p=promoNow(),base=CAT.promo;const q=menuQ.toLowerCase();
@@ -3823,14 +3865,15 @@ function renderMenu(){
   {const evd=V.ev||{},evo=m.tonight||{},F=V.fort;
    if(F)   // Bure Bar: "uTvrđiranje petkom" — tema večeri, piće dobrodošlice i DJ
    h+=`<div class="card ev-ed"><div style="display:flex;align-items:center;gap:12px"><span style="font-size:28px;line-height:1">🏰</span><div style="flex:1;min-width:0"><b style="font-size:17px">${esc(F.name)}</b><div class="small">Tema večeri, piće dobrodošlice i DJ — petkom gosti to vide na vrhu cjenika, a od ponedjeljka kao najavu za petak.</div></div></div>
-     <span class="lbl" style="margin-top:12px">Tema večeri</span><input type="text" id="evTxt" maxlength="90" autocomplete="off" value="${esc(evo.txt||'')}" placeholder="${esc(F.theme.hr)}">
-     <span class="lbl" style="margin-top:8px">Piće dobrodošlice</span><input type="text" id="evWel" maxlength="60" autocomplete="off" value="${esc(evo.welcome||'')}" placeholder="${esc(F.welcome.hr)}">
+     <span class="lbl" style="margin-top:12px">Tema večeri</span><input type="text" id="evTxt" maxlength="90" autocomplete="off" value="${esc(evo.txt||'')}" placeholder="npr. Večer hitova 2000-ih">
+     <span class="lbl" style="margin-top:8px">Piće dobrodošlice</span><input type="text" id="evWel" maxlength="60" autocomplete="off" value="${esc(evo.welcome||'')}" placeholder="npr. Aperol Spritz">
      <span class="lbl" style="margin-top:8px">DJ / glazba</span><input type="text" id="evDj" maxlength="70" autocomplete="off" value="${esc(evo.dj||'')}" placeholder="${esc(F.dj.hr)}">
-     <div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span class="lbl" style="margin:0">Od</span><select id="evFrom" style="max-width:120px">${tOpts(evo.from||F.from)}</select><span class="small" style="flex:1">Prazno polje = primjer iz demo cjenika.</span></div></div>`;
+     <div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span class="lbl" style="margin:0">Od</span><select id="evFrom" style="max-width:120px">${tOpts(evo.from||F.from)}</select><span class="small" style="flex:1">Prazno polje gosti ne vide. Upis vrijedi do kraja petka, zatim se sam makne.</span></div></div>`;
    else   // Večeras nastupa (bend, pjevač/ica, DJ)
    h+=`<div class="card ev-ed"><div style="display:flex;align-items:center;gap:12px"><span style="font-size:28px;line-height:1">🎤</span><div style="flex:1;min-width:0"><b style="font-size:17px">Večeras nastupa</b><div class="small">Bend, pjevači ili DJ — gosti to vide na vrhu cjenika.</div></div></div>
      <input type="text" id="evTxt" maxlength="90" autocomplete="off" value="${esc(evo.txt||'')}" placeholder="${esc(evd.hr||'npr. Naš večerašnji bend · pjevači i svirači')}" style="margin-top:12px">
-     <div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span class="lbl" style="margin:0">Od</span><select id="evFrom" style="max-width:120px"><option value="">—</option>${tOpts(evo.from||evd.from||'21:00')}</select><span class="small" style="flex:1">Prazno polje = zadani tekst.</span></div></div>`;}
+     <div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span class="lbl" style="margin:0">Od</span><select id="evFrom" style="max-width:120px"><option value="">—</option>${tOpts(evo.from||evd.from||'21:00')}</select><span class="small" style="flex:1">Prazno polje = zadani tekst. Upis vrijedi do kraja vikenda.</span></div></div>`;}
+  h+=spCard(m);
   if(base){const days=p?p.days:base.days;
     h+=`<div class="card promo-ed"><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span class="big">${esc(CAT.promo.badge||'Akcija')}</span><div style="flex:1;min-width:180px"><b style="font-size:17px">${esc(CAT.promo.title||'Akcija na boce')}</b><div class="small">${p?`${days.map(d=>DS[d]).join(', ')} · ${p.from} – ${p.to}`:'Akcija je isključena'}</div></div><label class="setrow" style="border:0;padding:0;gap:10px"><span class="small">Uključena</span><input type="checkbox" class="tog" id="pOn" ${p?'checked':''}></label></div>
       <div ${p?'':'hidden'} id="pEd"><span class="lbl">Dani</span><div class="daych">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-pd="${d}" aria-pressed="${days.includes(d)}">${DS[d]}</button>`).join('')}</div>
@@ -3845,6 +3888,7 @@ function renderMenu(){
   {const et=$('#evTxt'),ef=$('#evFrom'),ew=$('#evWel'),ed=$('#evDj'),F=V.fort;if(et){const upd=()=>{const mm=mdoc(),txt=et.value.trim(),welcome=ew?ew.value.trim():'',dj=ed?ed.value.trim():'';
     if(F){if(txt||welcome||dj||ef.value!==F.from)mm.tonight={txt,from:ef.value,welcome,dj,fort:1};else delete mm.tonight;}
     else if(txt)mm.tonight={txt,from:ef.value};else delete mm.tonight;saveMenu()};et.oninput=upd;ef.onchange=upd;if(ew)ew.oninput=upd;if(ed)ed.oninput=upd;}}
+  spWire();
   const mq=$('#mq');mq.oninput=()=>{menuQ=mq.value;const pos=mq.selectionStart;renderMenu();const n=$('#mq');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
   if(base){
     $('#pOn').onchange=e=>{const on=e.target.checked;m.promo=on?{days:base.days.slice(),from:base.from,to:base.to}:{off:true};saveMenu();renderMenu()};

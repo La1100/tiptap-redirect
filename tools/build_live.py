@@ -18,6 +18,7 @@ import json, os, re, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bht_paket as PAKET
+import bht_izgled as IZGLED
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEMO = os.path.join(ROOT, 'demo')
@@ -34,7 +35,7 @@ CORE_FIXES = [
      "  policy: { terms: true },   // jamstvo karticom (29 €) uključuje se kad lokal otvori Stripe", 2),
     ("    guarantee: { eur: 29, hours: 12 },   // jamstvo karticom: ništa se ne naplaćuje; besplatan otkaz do 12 h prije dolaska, inače 29 €",
      "    // jamstvo karticom (29 €) uključuje se kad lokal otvori Stripe", 1),
-] + PAKET.CORE
+] + PAKET.CORE + IZGLED.CORE
 
 
 # Gumb "Pošalji na WhatsApp" u adminu: na računalu ide izravno na WhatsApp Web
@@ -98,6 +99,7 @@ def live_cfg(s, rel):
     cfg = {'mode': 'live', **{k: v for k, v in cfg.items() if k != 'mode'}}
     if cfg.get('venue') in PAKET.FEATURES:
         cfg['features'] = PAKET.FEATURES[cfg['venue']]
+    cfg = IZGLED.config(cfg)
     return s[:i] + json.dumps(cfg, ensure_ascii=False) + s[end:]
 
 
@@ -112,7 +114,7 @@ def links(s, slug, rel):
     """Adrese pravog cjenika (/v/<lokal>), bez relativnih putanja: kartica smije voditi i na adresu bez kose crte."""
     base = f'https://tiptapreviews.com/v/{slug}'
     if slug == 'bure-bar':
-        s = rep(s, '<meta property="og:image" content="og-image.png">', f'<meta property="og:url" content="{base}">\n<meta property="og:image" content="{base}/og-image.png">', 1, rel + ' og')
+        s = rep(s, '<meta property="og:image" content="og-image.png">', f'<meta property="og:url" content="{base}">\n<meta property="og:image" content="{base}/og-image.jpg">', 1, rel + ' og')
         s = rep(s, '"meta": {"name": "Bure Bar", "url": ""', f'"meta": {{"name": "Bure Bar", "url": "{base}"', 1, rel + ' url')
     else:
         s = rep(s, f'https://tiptapreviews.com/{slug}/og-image.jpg', f'{base}/og-image.jpg', 1, rel + ' og')
@@ -155,10 +157,12 @@ def live_page(path, rel):
     slug = parts[0]
     if parts == [slug, 'index.html'] and slug != 'grupa':        # cjenik gosta
         s = fixes(s, PAKET.GUEST, rel, slug)
+        s = fixes(s, IZGLED.GUEST, rel, slug)
         s = links(s, slug, rel)
-        s = rep(s, PAKET.GUEST_ANCHOR, PAKET.guest_script(), 1, rel + ' ocjena')
+        s = rep(s, PAKET.GUEST_ANCHOR, PAKET.guest_script().replace('</script>\n<script>\n', '</script>\n<script>\n' + IZGLED.script(), 1), 1, rel + ' ocjena')
     elif parts == [slug, 'admin', 'index.html']:                  # uprava lokala
         s = fixes(s, PAKET.ADMIN, rel, slug)
+        s = fixes(s, IZGLED.ADMIN, rel, slug)
     elif parts == ['grupa', 'index.html']:                         # pregled za direktore
         s = fixes(s, PAKET.GRUPA, rel, slug)
     if 'TT.api = async function' in s:                             # poznat uređaj (lib/tt/guard.cjs)
@@ -192,6 +196,7 @@ def build_pages():
                     open(dst, 'w', encoding='utf-8').write(live_page(src, rel)); n += 1
                 else:
                     shutil.copy2(src, dst)
+    shutil.copy2(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'live', 'bure-og.jpg'), os.path.join(OUT, 'bure-bar', 'og-image.jpg'))
     shutil.copytree(os.path.join(DEMO, 'hi'), os.path.join(OUT, 'hi'))
     print('v/:', n, 'stranica,', st, 'preusmjeravanja (nije u paketu)')
 

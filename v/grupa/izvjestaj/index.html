@@ -1513,7 +1513,19 @@ async function adminFeedbackReadAll(store) {
    CJENIK: rasprodano, cijene, vrijeme akcije (mijenja se u adminu)
    ===================================================================== */
 const EMPTY_MENU = { soldOut: {}, price: {}, promo: null, updatedAt: null };
-async function getMenu(store) { return { ok: true, menu: await read(store, 'menu', EMPTY_MENU) }; }
+/** Najava večeri vrijedi do kraja vikenda (Bure Bar: do kraja petka), da stara tema ne ostane u cjeniku. */
+function tonightOver(x) {
+  if (!x.at) return false;
+  const n = bizNow().date, end = x.fort ? 6 : 1; let d = addDays(x.at, end === 1 ? 2 : 1);
+  while (weekday(d) !== end) d = addDays(d, 1);
+  return n >= d;
+}
+async function getMenu(store) {
+  const m = { ...await read(store, 'menu', EMPTY_MENU) }, y = bizNow().date;
+  if (m.tonight && tonightOver(m.tonight)) delete m.tonight;
+  if (m.special) m.special = Object.fromEntries(Object.entries(m.special).filter(([d]) => d >= y));
+  return { ok: true, menu: m };
+}
 async function adminSaveMenu(store, body) {
   const m = body.menu || {};
   const out = { soldOut: {}, price: {}, promo: null, updatedAt: isoNow() };
@@ -1530,6 +1542,15 @@ async function adminSaveMenu(store, body) {
   if (m.tonight && typeof m.tonight === 'object') {   // "Večeras nastupa" (bend, pjevačica, DJ) / Bure: "uTvrđiranje petkom" (tema, piće dobrodošlice, DJ) — gost vidi u cjeniku
     const txt = str(m.tonight.txt, 90).trim(), from = /^\d{2}:\d{2}$/.test(m.tonight.from || '') ? m.tonight.from : '', welcome = str(m.tonight.welcome, 60).trim(), dj = str(m.tonight.dj, 70).trim();
     if (txt || welcome || dj || (from && m.tonight.fort)) out.tonight = Object.assign({ txt, from }, welcome ? { welcome } : {}, dj ? { dj } : {}, m.tonight.fort ? { fort: 1 } : {});
+    if (out.tonight) {   // dan upisa: ostaje isti dok se tekst ne promijeni
+      const key = x => JSON.stringify([x.txt || '', x.from || '', x.welcome || '', x.dj || '']), old = (await read(store, 'menu', EMPTY_MENU)).tonight;
+      out.tonight.at = old && old.at && key(old) === key(out.tonight) ? old.at : bizNow().date;
+    }
+  }
+  if (m.special && typeof m.special === 'object') {   // posebno radno vrijeme (blagdani): { 'YYYY-MM-DD': { closed: 1 } | { from, to } }
+    const okT = s => /^([01]\d|2[0-4]):[0-5]\d$/.test(s || ''), sp = {}, y = bizNow().date;
+    for (const [d, x] of Object.entries(m.special).slice(0, 60)) if (isDate(d) && d >= y && x) { if (x.closed) sp[d] = { closed: 1 }; else if (okT(x.from) && okT(x.to)) sp[d] = { from: x.from, to: x.to }; }
+    if (Object.keys(sp).length) out.special = sp;
   }
   await store.setJSON('menu', out, null);
   return { ok: true, menu: out };

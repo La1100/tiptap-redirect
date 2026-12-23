@@ -1,0 +1,50 @@
+.ttd-ic{width:1.35em;height:1.35em;display:inline-block;vertical-align:-.3em;flex:none}
+/* traka stola */
+html .ttbar button .e{height:24px;display:grid;place-items:center;color:var(--gold2)}
+html .ttbar button .e .ttd-ic{width:23px;height:23px}
+html .ttbar button{font-size:12.5px;font-weight:700}
+html .ttbar .tno small{font-size:11px;letter-spacing:.08em;opacity:.85}
+html .ttst .p .ring{color:var(--gold2);line-height:0}
+html .ttst .p .ring .ttd-ic{width:20px;height:20px}
+/* zvjezdice: jasno je da se mogu dodirnuti */
+html button.ttr-s:not(.on){color:var(--gold2);border-color:rgba(255,255,255,.13)}
+html button.ttr-s:not(.on) svg path{fill:transparent;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;opacity:.8}
+html .rate::after{content:none}
+/* ponuda za stol: cijena i gumb uvijek vidljivi */
+html .tk-sheet .tk-pad{padding-bottom:0}
+html .tk-dock{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;gap:14px;margin:4px -18px 0;padding:22px 18px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--dock) 22px)}
+html .tk-dock span{flex:none;line-height:1}
+html .tk-dock span small{display:block;margin-bottom:5px;font-size:12px;font-weight:600;color:var(--muted)}
+html .tk-dock span b{font-family:var(--f-display);font-size:30px;font-weight:800;color:var(--gold2);font-variant-numeric:tabular-nums;white-space:nowrap}
+html .tk-dock .tt-big{flex:1;width:auto;min-width:0;min-height:58px;margin:0;padding:0 12px;font-size:16.5px;white-space:nowrap}
+html .tk-sheet .tk-fine:last-child{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+/* poruka na vrhu nikad šira od ekrana */
+html .toast{width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;white-space:normal;text-align:center;text-wrap:balance;line-height:1.35}
+/* najsitniji tekst */
+html .brand .sub,html .ct small{font-size:12px;letter-spacing:.08em}
+html .rate .eyebrow,html .tk-kick,html .tk-kick em{font-size:12px;letter-spacing:.12em}
+html .tk-kick em{color:var(--muted);letter-spacing:.06em}
+html .tk-stk small,html .tk-c-kafana .tk-stk small{font-size:10.5px;letter-spacing:.08em;font-weight:800}
+html .tk-tf small,html .nextg .nx small{font-size:12px;letter-spacing:.06em}
+html .badges .b,html .tk-pct,html .tile .tag,html .tile .kick{font-size:12px}
+html .ttfort small,html .ttfort .tag,html .ttfort .th em,html .ttfort .th2 em,html .ttfort .wel em{font-size:12px;letter-spacing:.08em}
+html .ttfort .dj{display:flex;align-items:center;gap:7px}
+html .ttf-card .tg,html .ttf-mh small{font-size:12px}
+html .ttf-mi small{font-size:12.5px}
+html .ttf-mh small,html .sec-h span{color:var(--muted)}
+/* prijelomi teksta: bez usamljene riječi u zadnjem retku */
+html .foot{color:var(--muted);font-size:13px}
+html .foot p,html .chead p,html .fbintro,html .ttr-hint,html .tt-sub,html .tk-tag,html .tk-fine,html .empty,html .ttf-sub,html .promo p{text-wrap:balance}
+html .card .desc,html .tk-sum{text-wrap:pretty}
+html .chead p span{display:block;margin-top:2px}
+html .foot .lg span{display:block;text-wrap:balance}
+.ttd-sp{margin:16px 0 4px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);font-size:14px;font-weight:800;color:var(--gold2)}
+/* jela u Kafanici: prva kartica poravnata s naslovom */
+html .ttf-rail{scroll-padding:0 18px}
+/* mali mobiteli */
+@media (max-width:350px){
+html body.tt-table .hero .openFav{display:none}
+html .tk-dock{gap:10px}html .tk-dock span b{font-size:25px}html .tk-dock .tt-big{font-size:15px;gap:7px}
+}
+@media (prefers-reduced-motion:reduce){html .ttst .p .ring{animation:none}}
+html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--dock:#141210}

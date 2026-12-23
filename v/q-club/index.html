@@ -710,7 +710,7 @@ html,body{overflow-x:clip}
       <label class="f" for="fbcontact" data-t="fbContact"></label>
       <input type="text" id="fbcontact" name="kontakt" maxlength="120" autocomplete="off">
       <div class="fbstatus" id="fbstatus" role="status" aria-live="polite"></div>
-      <button type="submit" class="bigbtn gold" id="fbsend">Pošalji anonimno</button>
+      <button type="submit" class="bigbtn gold" id="fbsend">Pošaljite anonimno</button>
     </form>
     <div class="fbdone" id="fbdone" hidden><div class="ok">✓</div><b data-t="fbOk"></b><span class="small" data-t="fbOkSub"></span><button class="bigbtn" data-close data-t="close">Zatvori</button></div>
   </div>
@@ -1894,7 +1894,19 @@ async function adminFeedbackReadAll(store) {
    CJENIK: rasprodano, cijene, vrijeme akcije (mijenja se u adminu)
    ===================================================================== */
 const EMPTY_MENU = { soldOut: {}, price: {}, promo: null, updatedAt: null };
-async function getMenu(store) { return { ok: true, menu: await read(store, 'menu', EMPTY_MENU) }; }
+/** Najava večeri vrijedi do kraja vikenda (Bure Bar: do kraja petka), da stara tema ne ostane u cjeniku. */
+function tonightOver(x) {
+  if (!x.at) return false;
+  const n = bizNow().date, end = x.fort ? 6 : 1; let d = addDays(x.at, end === 1 ? 2 : 1);
+  while (weekday(d) !== end) d = addDays(d, 1);
+  return n >= d;
+}
+async function getMenu(store) {
+  const m = { ...await read(store, 'menu', EMPTY_MENU) }, y = bizNow().date;
+  if (m.tonight && tonightOver(m.tonight)) delete m.tonight;
+  if (m.special) m.special = Object.fromEntries(Object.entries(m.special).filter(([d]) => d >= y));
+  return { ok: true, menu: m };
+}
 async function adminSaveMenu(store, body) {
   const m = body.menu || {};
   const out = { soldOut: {}, price: {}, promo: null, updatedAt: isoNow() };
@@ -1911,6 +1923,15 @@ async function adminSaveMenu(store, body) {
   if (m.tonight && typeof m.tonight === 'object') {   // "Večeras nastupa" (bend, pjevačica, DJ) / Bure: "uTvrđiranje petkom" (tema, piće dobrodošlice, DJ) — gost vidi u cjeniku
     const txt = str(m.tonight.txt, 90).trim(), from = /^\d{2}:\d{2}$/.test(m.tonight.from || '') ? m.tonight.from : '', welcome = str(m.tonight.welcome, 60).trim(), dj = str(m.tonight.dj, 70).trim();
     if (txt || welcome || dj || (from && m.tonight.fort)) out.tonight = Object.assign({ txt, from }, welcome ? { welcome } : {}, dj ? { dj } : {}, m.tonight.fort ? { fort: 1 } : {});
+    if (out.tonight) {   // dan upisa: ostaje isti dok se tekst ne promijeni
+      const key = x => JSON.stringify([x.txt || '', x.from || '', x.welcome || '', x.dj || '']), old = (await read(store, 'menu', EMPTY_MENU)).tonight;
+      out.tonight.at = old && old.at && key(old) === key(out.tonight) ? old.at : bizNow().date;
+    }
+  }
+  if (m.special && typeof m.special === 'object') {   // posebno radno vrijeme (blagdani): { 'YYYY-MM-DD': { closed: 1 } | { from, to } }
+    const okT = s => /^([01]\d|2[0-4]):[0-5]\d$/.test(s || ''), sp = {}, y = bizNow().date;
+    for (const [d, x] of Object.entries(m.special).slice(0, 60)) if (isDate(d) && d >= y && x) { if (x.closed) sp[d] = { closed: 1 }; else if (okT(x.from) && okT(x.to)) sp[d] = { from: x.from, to: x.to }; }
+    if (Object.keys(sp).length) out.special = sp;
   }
   await store.setJSON('menu', out, null);
   return { ok: true, menu: out };
@@ -3160,13 +3181,13 @@ window.TT_KFONT="@font-face{font-family:'TT Kafana';src:url(data:font/woff;base6
   const TX = {
     hr: {
       sec: 'Ponuda za stol', go: 'Pogledajte', sep: 'Pojedinačno', sepDeal: 'Pojedinačno, uz akciju na boce', save: 'Uštedite', reg: 'Redovna cijena',
-      call: '🔔 Obavijestite osoblje', callS: '🔔 Obavijestite osoblje — 1AM Special', callSub: 'Voditelj dobiva obavijest s brojem stola i šalje konobara s narudžbom. Plaća se pri posluživanju.', noTable: 'Naručite kod konobara.',
+      call: 'Obavijestite osoblje', callS: '🔔 Obavijestite osoblje — 1AM Special', callSub: 'Voditelj dobiva obavijest s brojem stola i šalje konobara s narudžbom. Plaća se pri posluživanju.', noTable: 'Naručite kod konobara.',
       so: 'Trenutno nema', soSub: 'Trenutno nije dostupno — pitajte konobara za zamjenu.', price: 'Kombo', priceS: '1AM cijena', reason: n => `Kombo: ${n}`, reasonS: n => `1AM Special: ${n}`,
       dep: 'Polazak', depV: 'odmah', seat: 'Stol', flight: 'Let', allNight: 'cijelu noć'
     },
     en: {
       sec: 'For your table', go: 'View', sep: 'Separately', sepDeal: 'Separately, with the bottle deal', save: 'You save', reg: 'Regular price',
-      call: '🔔 Notify the staff', callS: '🔔 Notify the staff — 1AM Special', callSub: 'The manager gets your table number and sends a waiter with your order. Paid when served.', noTable: 'Order from your waiter.',
+      call: 'Notify the staff', callS: '🔔 Notify the staff — 1AM Special', callSub: 'The manager gets your table number and sends a waiter with your order. Paid when served.', noTable: 'Order from your waiter.',
       so: 'Sold out', soSub: 'Not available right now — ask your waiter for an alternative.', price: 'Combo', priceS: '1AM price', reason: n => `Combo: ${n}`, reasonS: n => `1AM Special: ${n}`,
       dep: 'Departure', depV: 'now', seat: 'Table', flight: 'Flight', allNight: 'all night'
     }
@@ -3756,13 +3777,13 @@ window.TT_KFONT="@font-face{font-family:'TT Kafana';src:url(data:font/woff;base6
     const k = calc(c), t = X && X.table ? X.table() : '', sp = c.kind === 'special';
     const pad = d.querySelector('.tk-pad');
     let info = pad.querySelector('.tk-info'); if (!info) { info = document.createElement('div'); info.className = 'tk-info'; pad.appendChild(info); }
-    const btn = t ? `<button class="tt-big gold" data-kcall${k.so ? ' disabled' : ''}>${sp ? tx('callS') : tx('call')}</button><p class="tk-fine">${tx('callSub')}</p>` : `<p class="tk-fine">${tx('noTable')}</p>`;
+    const btn = t ? `<p class="tk-fine">${tx('callSub').replace('. ', '.<br>')}</p><div class="tk-dock"><span><small>${sp ? tx('priceS') : tx('price')}</small><b>${eur(k.price)}</b></span><button class="tt-big gold" data-kcall${k.so ? ' disabled' : ''}>${TTD.ic('bell')}${tx('call')}</button></div>` : `<p class="tk-fine">${tx('noTable')}</p>`;
     info.innerHTML = `${sp ? `<div class="tk-kick">${esc(L(c.kick))} <em>· ${esc(tx('allNight'))}</em></div>` : ''}<div class="tk-name">${esc(L(c.name))}</div><p class="tk-tag">${esc(L(c.tag))}</p>
       <div class="tk-list">${k.lines.map((l, i) => `<div class="tk-li"><span class="tk-th" data-i="${i}"></span><b class="n">${l.x.n}×</b><span class="nm">${esc(l.it && l.x.id ? M.nm(l.it) : l.x.name)}<small>${esc(l.x.vol)}${l.was ? ` · <s>${eur2(l.was)}</s> ${eur2(l.e)}` : ''}</small></span><span class="pr">${eur2(l.e * l.x.n)}</span></div>`).join('')}</div>
       <div class="tk-tot"><span>${sp ? tx('reg') : k.deal ? tx('sepDeal') : tx('sep')}</span><s>${eur2(k.sep)}</s></div>
       <div class="tk-tot big"><span>${sp ? tx('priceS') : `${tx('price')} ${esc(L(c.name))}`}</span><b>${eur(k.price)}</b></div>
       ${k.save >= 1 ? `<div class="tk-savebar">${tx('save')} <b>${eur(k.save)}</b></div>` : ''}
-      ${k.so ? `<div class="tt-sonote">⛔ ${tx('soSub')}</div>` : ''}${btn}`;
+      ${k.so ? `<div class="tt-sonote">${tx('soSub')}</div>` : ''}${btn}`;
     info.querySelectorAll('.tk-th').forEach(s => { const l = k.lines[+s.dataset.i], im = c.imgs[l.x.img]; if (!im) return; const img = new Image(); img.alt = ''; img.decoding = 'async'; img.src = im.src; s.appendChild(img); });
     const b = info.querySelector('[data-kcall]');
     if (b) b.onclick = () => { TT.buzz(10); M.hideSheet(); setTimeout(() => X.callSheet((sp ? tx('reasonS') : tx('reason'))(L(c.name))), 330); };
@@ -4033,7 +4054,7 @@ window.TT_KFONT="@font-face{font-family:'TT Kafana';src:url(data:font/woff;base6
       billT: 'Račun, molim', billS: t => `Stol ${t} · kako ćete platiti?`, card: '💳 Karticom', cash: '💶 Gotovinom',
       orderT: 'Narudžba za stol', orderEmpty: 'Dodirnite ♥ uz piće da ga dodate u narudžbu, a zatim je pošaljite izravno na šank.', browse: 'Otvorite cjenik', note: 'Napomena za šank (neobavezno)', notePh: 'npr. bez leda, s limunom…', send: 'Pošaljite narudžbu', total: 'Ukupno', so: 'Trenutno nema',
       songT: 'Pjesma po želji', songS: 'Vaša želja stiže bendu na tablet, s brojem stola.', sTitle: 'Pjesma', sArtist: 'Izvođač (neobavezno)', sDed: 'Posveta (neobavezno)', sDedPh: 'npr. Za Ivanin rođendan! 🎂', sBtn: '🎵 Pošaljite bendu', popular: 'Često tražene',
-      st: { call: ['🔔 Osoblje je obaviješteno', '👍 Konobar dolazi na vaš stol', '✓ Riješeno'], bill: ['🧾 Račun je zatražen', '👍 Konobar donosi račun', '✓ Riješeno'], order: ['🛒 Narudžba je poslana', '👍 Šank priprema narudžbu', '✓ Narudžba je stigla'], song: ['🎵 Bend je dobio vašu želju', '▶ Bend svira vašu pjesmu!', '✓ Odsvirano'] },
+      st: { call: ['🔔 Osoblje je obaviješteno', '✓ Konobar dolazi na vaš stol', '✓ Riješeno'], bill: ['🧾 Račun je zatražen', '👍 Konobar donosi račun', '✓ Riješeno'], order: ['🛒 Narudžba je poslana', '👍 Šank priprema narudžbu', '✓ Narudžba je stigla'], song: ['🎵 Bend je dobio vašu želju', '▶ Bend svira vašu pjesmu!', '✓ Odsvirano'] },
       sentToast: 'Poslano ✓', err: 'Slanje nije uspjelo. Pokušajte ponovno ili pozovite osoblje.', limit: 'Previše zahtjeva odjednom — osoblje je već obaviješteno.',
       spark: '✨ Boca stiže s prskalicom!', addFav: 'Dodajte u narudžbu', inFav: 'U narudžbi ✓', fav: 'Narudžba', added: 'Dodano u narudžbu', removed: 'Uklonjeno iz narudžbe', soDetail: 'Trenutno nema — pitajte konobara za zamjenu.'
     },
@@ -4043,7 +4064,7 @@ window.TT_KFONT="@font-face{font-family:'TT Kafana';src:url(data:font/woff;base6
       billT: 'The bill, please', billS: t => `Table ${t} · how will you pay?`, card: '💳 Card', cash: '💶 Cash',
       orderT: 'Order for table', orderEmpty: 'Tap ♥ on a drink to add it to your order, then send it straight to the bar.', browse: 'Open the menu', note: 'Note for the bar (optional)', notePh: 'e.g. no ice, with lemon…', send: 'Send order', total: 'Total', so: 'Sold out',
       songT: 'Song request', songS: 'Your request goes to the band’s tablet with your table number.', sTitle: 'Song', sArtist: 'Artist (optional)', sDed: 'Dedication (optional)', sDedPh: 'e.g. For Ivana’s birthday! 🎂', sBtn: '🎵 Send to the band', popular: 'Popular requests',
-      st: { call: ['🔔 The staff has been notified', '👍 A waiter is coming to your table', '✓ Done'], bill: ['🧾 Bill requested', '👍 Your bill is coming', '✓ Done'], order: ['🛒 Order sent', '👍 The bar is preparing it', '✓ Order delivered'], song: ['🎵 The band got your request', '▶ The band is playing your song!', '✓ Played'] },
+      st: { call: ['🔔 The staff has been notified', '✓ A waiter is coming to your table', '✓ Done'], bill: ['🧾 Bill requested', '👍 Your bill is coming', '✓ Done'], order: ['🛒 Order sent', '👍 The bar is preparing it', '✓ Order delivered'], song: ['🎵 The band got your request', '▶ The band is playing your song!', '✓ Played'] },
       sentToast: 'Sent ✓', err: 'Sending failed. Try again or ask the staff.', limit: 'Too many requests at once — staff are already notified.',
       spark: '✨ Your bottle comes with a sparkler!', addFav: 'Add to order', inFav: 'In your order ✓', fav: 'Order', added: 'Added to your order', removed: 'Removed from your order', soDetail: 'Sold out right now — ask the waiter for an alternative.'
     }
@@ -4061,7 +4082,7 @@ window.TT_KFONT="@font-face{font-family:'TT Kafana';src:url(data:font/woff;base6
   /* ---------- cjenik uživo: rasprodano / cijene / akcija ---------- */
   let OV = { soldOut: {}, price: {}, promo: null }; const ORIG = new Map();
   function applyOv(ov) {
-    OV = Object.assign({ soldOut: {}, price: {}, promo: null }, ov || {});
+    OV = Object.assign({ soldOut: {}, price: {}, promo: null }, ov || {}); TTD.sp = OV.special || {};
     M.ITEMS.forEach(it => {
       if (!ORIG.has(it.id)) ORIG.set(it.id, it.prices.map(p => p.eur));
       const o = ORIG.get(it.id), pv = OV.price[it.id] || {};
@@ -4098,7 +4119,7 @@ window.TT_KFONT="@font-face{font-family:'TT Kafana';src:url(data:font/woff;base6
     '<rect x="7" y="2" width="16" height="22" rx="8" fill="url(#ttmg)"/><path d="M9 8h12M9 12h12M9 16h12M9 20h12" stroke="#5a3a0c" stroke-width=".9" opacity=".6"/>' +
     '<path d="M4 16v3a11 11 0 0 0 22 0v-3" fill="none" stroke="url(#ttmg)" stroke-width="2.2" stroke-linecap="round"/><path d="M15 30v10M9 42h12" stroke="url(#ttmg)" stroke-width="2.4" stroke-linecap="round"/></svg>';
   TTX.evHTML = (ev, lg, eq, lab) => {
-    if (FORT) return fortHTML(ev, lg);
+    if (FORT) return TTD.friClosed() ? null : fortHTML(ev, lg);
     const chip = utvChip(lg);                     // Q Club, Kafanica: petkom neonska kartica "uTvrđiranje petkom"
     const o = OV && OV.tonight && OV.tonight.txt ? OV.tonight : null;
     if (!o && (!STAGE || !ev)) return chip ? chip + (ev ? `<span class="ev">${eq}<span>${esc(lab)}: ${esc(ev[lg] || ev.hr)}${ev.from ? ` · ${ev.from}` : ''}</span></span>` : '') : null;   // bez upisa: izvorna traka
@@ -4125,7 +4146,7 @@ window.TT_KFONT="@font-face{font-family:'TT Kafana';src:url(data:font/woff;base6
   const utvTitle = () => 'uTvrđiranje <span>petkom</span>';
   /* Kafanica i Q Club: petkom ista neonska kartica kao u Bure Baru (manja) — zajednički petak triju lokala u Tvrđi */
   function utvChip(lg) {
-    if (!UTV || FORT || TT.wd(TT.biz().date) !== 5) return '';
+    if (!UTV || FORT || TTD.friClosed() || TT.wd(TT.biz().date) !== 5) return '';
     const en = lg === 'en';
     return `<a class="ttfort sm utv" href="${esc(UTV.ig)}" target="_blank" rel="noopener" aria-label="uTvrđiranje petkom — Instagram"><div class="bd">${FORTICO}<div class="tx"><small><b></b>${en ? 'Tonight in Tvrđa' : 'Večeras u Tvrđi'}</small><strong>${utvTitle()}</strong><em class="tag">Bure Bar · Kafanica · Q Club</em></div><span class="go" aria-hidden="true">›</span></div></a>`;
   }
@@ -4148,13 +4169,13 @@ window.TT_KFONT="@font-face{font-family:'TT Kafana';src:url(data:font/woff;base6
     const theme = o.txt || L(FORT.theme), wel = o.welcome || L(FORT.welcome), dj = o.dj || L(FORT.dj), wi = wel ? welItem(wel) : null;
     const when = s.wd === 5 ? (s.live ? (en ? 'On now · until 02:00' : 'Upravo traje · do 02:00') : (en ? `Tonight from ${s.from}` : `Večeras od ${s.from}`)) : (en ? `This Friday from ${s.from}` : `Ovaj petak od ${s.from}`);
     if (s.wd !== 5) return `<div class="ttfort sm"><div class="bd">${FORTICO}<div class="tx"><small><b></b>${when}</small><strong>${utvTitle()}</strong>
-      ${theme ? `<span class="th2"><em>${en ? 'Theme' : 'Tema'}</em>${esc(theme)}</span>` : ''}${wel ? `<span class="th2">🥃 ${en ? 'Welcome drink' : 'Piće dobrodošlice'}: <b>${esc(wel)}</b></span>` : ''}</div></div></div>`;
+      ${theme ? `<span class="th2"><em>${en ? 'Theme' : 'Tema'}</em>${esc(theme)}</span>` : ''}${wel ? `<span class="th2">${TTD.ic('glass')} ${en ? 'Welcome drink' : 'Piće dobrodošlice'}: <b>${esc(wel)}</b></span>` : ''}</div></div></div>`;
     return `<div class="ttfort${s.live ? ' on' : ''}">
       <div class="bd">${FORTICO}<div class="tx"><small><b></b>${when}</small><strong>${utvTitle()}</strong><em class="tag">${esc(L(FORT.tag))}</em></div></div>
       ${theme ? `<div class="th"><em>${en ? 'Theme tonight' : 'Tema večeri'}</em><b>${esc(theme)}</b></div>` : ''}
-      ${wel ? `<${wi ? `button type="button" data-ttwel="${esc(wi.id)}"` : 'div'} class="wel"><span class="i">🥃</span><span class="t"><em>${en ? 'Welcome drink' : 'Piće dobrodošlice'}</em><b>${esc(wel)}</b></span>${wi ? '<span class="a">›</span>' : ''}</${wi ? 'button' : 'div'}>` : ''}
-      ${dj ? `<div class="dj">🎧 ${esc(dj)}</div>` : ''}
-      <div class="ft"><span>📍 ${esc(FORT.where || '')}</span>${FORT.ig ? `<a href="${esc(FORT.ig)}" target="_blank" rel="noopener">Instagram ›</a>` : ''}</div></div>`;
+      ${wel ? `<${wi ? `button type="button" data-ttwel="${esc(wi.id)}"` : 'div'} class="wel"><span class="i">${TTD.ic('glass')}</span><span class="t"><em>${en ? 'Welcome drink' : 'Piće dobrodošlice'}</em><b>${esc(wel)}</b></span>${wi ? '<span class="a">›</span>' : ''}</${wi ? 'button' : 'div'}>` : ''}
+      ${dj ? `<div class="dj">${TTD.ic('music')} ${esc(dj)}</div>` : ''}
+      <div class="ft"><span>${TTD.ic('pin')} ${esc(FORT.where || '')}</span>${FORT.ig ? `<a href="${esc(FORT.ig)}" target="_blank" rel="noopener">Instagram ›</a>` : ''}</div></div>`;
   }
   if (FORT) {
     document.addEventListener('click', e => { const b = e.target.closest('[data-ttwel]'); if (!b || !M) return; const it = M.BYID[b.dataset.ttwel]; if (it) { TT.buzz(8); hit({ t: 'fortwel', id: it.id }); M.openDetail(it); } });
@@ -4169,9 +4190,9 @@ window.TT_KFONT="@font-face{font-family:'TT Kafana';src:url(data:font/woff;base6
   const hotTx = (k, lg) => {
     const u = HOT.until, en = lg === 'en';
     return { badge: en ? `until ${u}` : `do ${u}`,
-      on: en ? `☕ On Fridays and Saturdays hot drinks are served until ${u}.` : `☕ Petkom i subotom topli napitci poslužuju se do ${u}.`,
-      off: en ? `☕ On Fridays and Saturdays hot drinks are served until ${u} — not available any more tonight.` : `☕ Petkom i subotom topli napitci poslužuju se do ${u} — večeras ih više nema.`,
-      detail: en ? `☕ On Fridays and Saturdays hot drinks are served until ${u} — ask the waiter for something else.` : `☕ Petkom i subotom topli napitci poslužuju se do ${u} — pitajte konobara za nešto drugo.` }[k];
+      on: en ? `On Fridays and Saturdays hot drinks are served until ${u}.` : `Petkom i subotom topli napitci poslužuju se do ${u}.`,
+      off: en ? `On Fridays and Saturdays hot drinks are served until ${u} — not available any more tonight.` : `Petkom i subotom topli napitci poslužuju se do ${u} — večeras ih više nema.`,
+      detail: en ? `On Fridays and Saturdays hot drinks are served until ${u} — ask the waiter for something else.` : `Petkom i subotom topli napitci poslužuju se do ${u} — pitajte konobara za nešto drugo.` }[k];
   };
   function hotMark(off) {
     const lg = M ? M.lang : 'hr', g = decodeURIComponent(location.hash.slice(1)) === HOT.group;
@@ -4346,8 +4367,8 @@ a.ttfort{display:block;text-decoration:none!important}
     document.body.classList.add('tt-table');
     const b = document.createElement('div'); b.id = 'ttbar'; b.className = 'ttbar';
     b.innerHTML = `<div class="ttst" id="ttst"></div><div class="in"><span class="tno"><small>${tx('table')}</small><b>${esc(TABLE)}</b></span>
-      ${BILL ? `<button data-tt="bill"><span class="e">🧾</span>${tx('bill')}</button>` : ''}<button data-tt="rate"><span class="e">⭐</span>${M && M.lang === 'en' ? 'Rate us' : 'Ocjena'}</button>
-      <button data-tt="list"><span class="e">❤️</span>${tx('list')}<i class="n" id="ttn"></i></button>${SONGS ? `<button data-tt="song"><span class="e">🎵</span>${tx('song')}</button>` : ''}</div>`;
+      ${BILL ? `<button data-tt="bill"><span class="e">🧾</span>${tx('bill')}</button>` : ''}<button data-tt="rate"><span class="e">${TTD.ic('star')}</span>${M && M.lang === 'en' ? 'Rate us' : 'Ocjena'}</button>
+      <button data-tt="list"><span class="e">${TTD.ic('heart')}</span>${tx('list')}<i class="n" id="ttn"></i></button>${SONGS ? `<button data-tt="song"><span class="e">🎵</span>${tx('song')}</button>` : ''}</div>`;
     document.body.appendChild(b);
     paintBar();
   }
@@ -4358,7 +4379,7 @@ a.ttfort{display:block;text-decoration:none!important}
     const L = TT.myLive().filter(x => x.v === V.venue && x.table === TABLE && (x.status === 'new' || (x.status === 'ack' && !(x.kind === 'song' && Date.now() - (x.ackAt || 0) > 8000)) || (x.status === 'done' && Date.now() - (x.doneAt || 0) < 5000))).slice(-2);
     const sig = L.map(x => x.id + x.status).join('|') + (M ? M.lang : ''); if (sig === lastSig) return; lastSig = sig;
     st.innerHTML = L.map(x => { const s = tx('st')[x.kind] || ['', '', '']; const i = x.status === 'new' ? 0 : x.status === 'ack' ? 1 : 2; const txt = s[i];
-      return `<div class="p ${x.status}">${x.status === 'new' ? `<span class="ring">${txt.slice(0, 2)}</span>${esc(txt.slice(2))}` : esc(txt)}<span class="t" data-at="${x.at}">${x.status === 'new' ? clock(x.at) : ''}</span></div>`; }).join('');
+      return `<div class="p ${x.status}">${x.status === 'new' ? `<span class="ring">${TTD.ic('bell')}</span>${esc(txt.slice(2).trim())}` : esc(txt)}<span class="t" data-at="${x.at}">${x.status === 'new' ? clock(x.at) : ''}</span></div>`; }).join('');
   }
   const clock = at => { const s = Math.max(0, Math.floor((Date.now() - at) / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   setInterval(() => document.querySelectorAll('.ttst .t[data-at]').forEach(e => { if (e.textContent) e.textContent = clock(+e.dataset.at); }), 1000);
@@ -4502,7 +4523,7 @@ a.ttfort{display:block;text-decoration:none!important}
     hit({ t: 'view', id: it.id, name: it.name });
     try { kcalRows(it, d); } catch (e) { }
     hiSwap(it, d);
-    if (it._so) { const p = d.querySelector('.pad'); if (p && !p.querySelector('.tt-sonote')) { const n = document.createElement('div'); n.className = 'tt-sonote'; n.textContent = '⛔ ' + tx('soDetail'); p.insertBefore(n, p.firstChild); } }
+    if (it._so) { const p = d.querySelector('.pad'); if (p && !p.querySelector('.tt-sonote')) { const n = document.createElement('div'); n.className = 'tt-sonote'; n.textContent = tx('soDetail'); p.insertBefore(n, p.firstChild); } }
     else if (HOT && hotOff() && hotSet().has(it.id)) { const p = d.querySelector('.pad'); if (p && !p.querySelector('.tt-sonote')) { const n = document.createElement('div'); n.className = 'tt-sonote tt-hotnote off'; n.textContent = hotTx('detail', M.lang); p.insertBefore(n, p.firstChild); } }
   };
   TTX.feedback = async fd => {
@@ -4562,6 +4583,131 @@ a.ttfort{display:block;text-decoration:none!important}
   };
 })();
 
+</script>
+<script>
+/* TipTap × BHT — dorade cjenika gosta (samo produkcija; ubacuje ih tools/build_live.py, zamjene su u tools/bht_izgled.py)
+   • TTD.ic        zlatne linijske ikone umjesto emojija
+   • TTD.special   posebno radno vrijeme (blagdani): voditelj ga upisuje u upravi → Cjenik
+   • TTD.fuzzy     tražilica koja oprašta tipfelere ("mohito" → Mojito)                      */
+(function () {
+  'use strict';
+  const P = {
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    heart: '<path d="M12 20s-7-4.4-9-9.2C1.6 7.4 3.8 4 7.2 4c2 0 3.4 1.1 4.8 2.8C13.4 5.1 14.8 4 16.8 4c3.4 0 5.6 3.4 4.2 6.8C19 15.6 12 20 12 20z"/>',
+    bell: '<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10z"/><path d="M10 20a2.2 2.2 0 0 0 4 0M12 4V2.5"/>',
+    glass: '<path d="M6 4h12l-1.5 16h-9z"/><path d="M6.8 11h10.4"/>',
+    music: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+    pin: '<path d="M12 21s-6-5.4-6-11a6 6 0 0 1 12 0c0 5.6-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>'
+  };
+  const ic = k => `<svg class="ttd-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k] || ''}</svg>`;
+
+  const DAY = { hr: ['nedjelja', 'ponedjeljak', 'utorak', 'srijeda', 'četvrtak', 'petak', 'subota'], en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] };
+  const U = ['nedjelju', 'ponedjeljak', 'utorak', 'srijedu', 'četvrtak', 'petak', 'subotu'];
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const NAMES = { '12-24': ['Badnjak', 'Christmas Eve'], '12-25': ['Božić', 'Christmas Day'], '12-26': ['Sveti Stjepan', 'St Stephen’s Day'], '12-31': ['Stara godina', 'New Year’s Eve'], '01-01': ['Nova godina', 'New Year’s Day'], '01-06': ['Sveta tri kralja', 'Epiphany'] };
+  const short = (d, en) => en ? `${+d.slice(8)} ${MON[+d.slice(5, 7) - 1]}` : `${+d.slice(8)}. ${+d.slice(5, 7)}.`;
+
+  const TTD = window.TTD = { ic, sp: {} };
+  /** Radno vrijeme za dan udaljen k dana: undefined = redovno, null = zatvoreno, ['HH:MM','HH:MM'] = posebno. */
+  TTD.special = k => { const x = TTD.sp[TT.addDays(TT.now().date, k)]; return !x ? undefined : x.closed ? null : [x.from, x.to]; };
+  /** Zatvoreno ovog petka? (najava "uTvrđiranje petkom" se tada ne prikazuje) */
+  TTD.friClosed = () => { const b = TT.biz(), w = TT.wd(b.date); if (w < 1 || w > 5) return false; const x = TTD.sp[TT.addDays(b.date, 5 - w)]; return !!(x && x.closed); };
+  /** " · otvaramo sutra u 22:00" iz stanja openState() */
+  TTD.when = (s, lg) => {
+    if (!s.at) return '';
+    const en = lg === 'en', k = s.day || 0, d = TT.addDays(TT.now().date, k), w = TT.wd(d);
+    if (!k) return en ? ` · opens at ${s.at}` : ` · otvaramo u ${s.at}`;
+    if (k === 1) return en ? ` · opens tomorrow at ${s.at}` : ` · otvaramo sutra u ${s.at}`;
+    if (k < 7) return en ? ` · opens ${DAY.en[w]} at ${s.at}` : ` · otvaramo u ${U[w]} u ${s.at}`;
+    return en ? ` · opens ${short(d, true)} at ${s.at}` : ` · otvaramo ${short(d)} u ${s.at}`;
+  };
+  /** Popis posebnih dana u kartici "Radno vrijeme" (iduća tri tjedna). */
+  TTD.hoursHTML = lg => {
+    const en = lg === 'en', now = TT.biz().date, end = TT.addDays(now, 21);
+    const L = Object.keys(TTD.sp).filter(d => d >= now && d <= end).sort(); if (!L.length) return '';
+    return `<h4 class="ttd-sp">${en ? 'Holiday hours' : 'Posebno radno vrijeme'}</h4><table class="hours">${L.map(d => {
+      const x = TTD.sp[d], n = NAMES[d.slice(5)];
+      return `<tr class="${d === now ? 'today' : ''}"><td>${n ? n[en ? 1 : 0] : DAY[en ? 'en' : 'hr'][TT.wd(d)]}, ${short(d, en)}</td><td>${x.closed ? (en ? 'closed' : 'zatvoreno') : `${x.from} – ${x.to}`}</td></tr>`;
+    }).join('')}</table>`;
+  };
+
+  /* udaljenost dviju riječi; prekida čim prijeđe dopušteno */
+  function dist(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let p = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const c = [i]; let lo = i;
+      for (let j = 1; j <= b.length; j++) { c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); lo = Math.min(lo, c[j]); }
+      if (lo > max) return max + 1;
+      p = c;
+    }
+    return p[b.length];
+  }
+  TTD.fuzzy = (items, toks) => {
+    if (!toks.length) return [];
+    const near = (h, k) => {
+      if (h.includes(k)) return true;
+      if (k.length < 4) return false;
+      const max = k.length > 6 ? 2 : 1;
+      return h.split(/[^a-z0-9]+/).some(w => w.length > 2 && w[0] === k[0] && (dist(k, w, max) <= max || dist(k, w.slice(0, k.length), max) <= max));
+    };
+    return items.filter(it => toks.every(k => near(it._h, k)));
+  };
+
+  const s = document.createElement('style'); s.id = 'ttd-css'; s.textContent = `
+.ttd-ic{width:1.35em;height:1.35em;display:inline-block;vertical-align:-.3em;flex:none}
+/* traka stola */
+html .ttbar button .e{height:24px;display:grid;place-items:center;color:var(--gold2)}
+html .ttbar button .e .ttd-ic{width:23px;height:23px}
+html .ttbar button{font-size:12.5px;font-weight:700}
+html .ttbar .tno small{font-size:11px;letter-spacing:.08em;opacity:.85}
+html .ttst .p .ring{color:var(--gold2);line-height:0}
+html .ttst .p .ring .ttd-ic{width:20px;height:20px}
+/* zvjezdice: jasno je da se mogu dodirnuti */
+html button.ttr-s:not(.on){color:var(--gold2);border-color:rgba(255,255,255,.13)}
+html button.ttr-s:not(.on) svg path{fill:transparent;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;opacity:.8}
+html .rate::after{content:none}
+/* ponuda za stol: cijena i gumb uvijek vidljivi */
+html .tk-sheet .tk-pad{padding-bottom:0}
+html .tk-dock{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;gap:14px;margin:4px -18px 0;padding:22px 18px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--dock) 22px)}
+html .tk-dock span{flex:none;line-height:1}
+html .tk-dock span small{display:block;margin-bottom:5px;font-size:12px;font-weight:600;color:var(--muted)}
+html .tk-dock span b{font-family:var(--f-display);font-size:30px;font-weight:800;color:var(--gold2);font-variant-numeric:tabular-nums;white-space:nowrap}
+html .tk-dock .tt-big{flex:1;width:auto;min-width:0;min-height:58px;margin:0;padding:0 12px;font-size:16.5px;white-space:nowrap}
+html .tk-sheet .tk-fine:last-child{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+/* poruka na vrhu nikad šira od ekrana */
+html .toast{width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;white-space:normal;text-align:center;text-wrap:balance;line-height:1.35}
+/* najsitniji tekst */
+html .brand .sub,html .ct small{font-size:12px;letter-spacing:.08em}
+html .rate .eyebrow,html .tk-kick,html .tk-kick em{font-size:12px;letter-spacing:.12em}
+html .tk-kick em{color:var(--muted);letter-spacing:.06em}
+html .tk-stk small,html .tk-c-kafana .tk-stk small{font-size:10.5px;letter-spacing:.08em;font-weight:800}
+html .tk-tf small,html .nextg .nx small{font-size:12px;letter-spacing:.06em}
+html .badges .b,html .tk-pct,html .tile .tag,html .tile .kick{font-size:12px}
+html .ttfort small,html .ttfort .tag,html .ttfort .th em,html .ttfort .th2 em,html .ttfort .wel em{font-size:12px;letter-spacing:.08em}
+html .ttfort .dj{display:flex;align-items:center;gap:7px}
+html .ttf-card .tg,html .ttf-mh small{font-size:12px}
+html .ttf-mi small{font-size:12.5px}
+html .ttf-mh small,html .sec-h span{color:var(--muted)}
+/* prijelomi teksta: bez usamljene riječi u zadnjem retku */
+html .foot{color:var(--muted);font-size:13px}
+html .foot p,html .chead p,html .fbintro,html .ttr-hint,html .tt-sub,html .tk-tag,html .tk-fine,html .empty,html .ttf-sub,html .promo p{text-wrap:balance}
+html .card .desc,html .tk-sum{text-wrap:pretty}
+html .chead p span{display:block;margin-top:2px}
+html .foot .lg span{display:block;text-wrap:balance}
+.ttd-sp{margin:16px 0 4px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);font-size:14px;font-weight:800;color:var(--gold2)}
+/* jela u Kafanici: prva kartica poravnata s naslovom */
+html .ttf-rail{scroll-padding:0 18px}
+/* mali mobiteli */
+@media (max-width:350px){
+html body.tt-table .hero .openFav{display:none}
+html .tk-dock{gap:10px}html .tk-dock span b{font-size:25px}html .tk-dock .tt-big{font-size:15px;gap:7px}
+}
+@media (prefers-reduced-motion:reduce){html .ttst .p .ring{animation:none}}
+html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--dock:#141210}
+`;
+  (document.head || document.documentElement).appendChild(s);
+})();
 </script>
 <script>
 /* TipTap × BHT — ocjena posjeta u digitalnom cjeniku (samo produkcija; ubacuje je tools/build_live.py)
@@ -4786,7 +4932,7 @@ const T={
   hours:'Radno vrijeme',find:'Gdje smo',algFoot:'Informacije o alergenima dostupne su kod osoblja.',legal:'Pijte odgovorno. Alkoholna pića ne uslužujemo osobama mlađim od 18 godina.',eur:'Sve cijene su u eurima (€).',
   items:n=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'stavka':(a>=2&&a<=4&&(b<12||b>14))?'stavke':'stavki')},close:'Zatvori',skip:'Dodirnite za preskakanje',
   qrTitle:'Digitalni cjenik',openNow:'Otvoreno',until:'do',closedNow:'Zatvoreno',opensAt:'otvaramo u',tonight:'Večeras',welcome:'Dobrodošli',enter:'Dodirnite za ulaz',book:'Rezervirajte stol',review:'Ostavite Google recenziju',anon:'Anonimna poruka upravi',web:'Web stranica',how:'Kako vam je bilo?',howSub:'Podijelite dojam na Googleu ili javite nešto izravno upravi — anonimno.',
-  fbTitle:'Poruka upravi',fbIntro:'Poruka ide izravno upravi lokala. Ne tražimo ime ni broj, potpuno je anonimno.',fbTopic:'Na što se odnosi?',fbMsg:'Što se dogodilo?',fbMsgPh:'Npr. dugo smo čekali piće za stolom kod šanka…',fbWhen:'Kada (neobavezno)',fbWhenPh:'npr. danas oko 22 h',fbContact:'Kontakt ako želite odgovor (neobavezno, brišemo ga nakon 90 dana)',fbContactPh:'e-mail ili broj',fbSend:'Pošalji anonimno',fbSending:'Šaljem…',fbOk:'Hvala! Poruka je poslana upravi.',fbOkSub:'Svaku poruku čitamo i trudimo se popraviti stvari.',fbErr:'Slanje nije uspjelo. Provjerite internetsku vezu i pokušajte ponovno ili se obratite osoblju.',fbShort:'Napišite barem nekoliko riječi.',
+  fbTitle:'Poruka upravi',fbIntro:'Poruka ide izravno upravi lokala. Ne tražimo ime ni broj, potpuno je anonimno.',fbTopic:'Na što se odnosi?',fbMsg:'Što se dogodilo?',fbMsgPh:'Npr. dugo smo čekali piće za stolom kod šanka…',fbWhen:'Kada (neobavezno)',fbWhenPh:'npr. danas oko 22 h',fbContact:'Kontakt ako želite odgovor (neobavezno, brišemo ga nakon 90 dana)',fbContactPh:'e-mail ili broj',fbSend:'Pošaljite anonimno',fbSending:'Šaljem…',fbOk:'Hvala! Poruka je poslana upravi.',fbOkSub:'Svaku poruku čitamo i trudimo se popraviti stvari.',fbErr:'Slanje nije uspjelo. Provjerite internetsku vezu i pokušajte ponovno ili se obratite osoblju.',fbShort:'Napišite barem nekoliko riječi.',
   topics:[['usluga','Usluga / osoblje'],['pice','Piće'],['cekanje','Čekanje'],['cistoca','Čistoća / WC'],['glazba','Glazba / atmosfera'],['racun','Cijene / račun'],['ostalo','Ostalo']],qrPrint:'Ispiši',qrSave:'Preuzmi SVG',qrBack:'Natrag na cjenik',qrHint:'Skenirajte za cjenik',
   regular:'redovno',dealAt:'u akciji',closedDay:'zatvoreno',promoNow:'Sada',today:'danas',tomorrow:'sutra',days:['nedjelja','ponedjeljak','utorak','srijeda','četvrtak','petak','subota'],dealHint:'Akcija na boce'},
  en:{menuTitle:'Menu',count:n=>n+(n===1?'\u00a0drink':'\u00a0drinks'),from:'from',open:'Open',back:'Back',next:'Next',allMenu:'Full menu',kickDay:'Today\u2019s pick',kickNight:'Tonight',promoTag:'Deal',rateEyebrow:'Your opinion',rateTitle:'How is your visit?',rateText:'Share your experience on Google. Every review means a lot to us.',rateBtn:'Rate us on Google',anonTitle:'Something not right?',anonText:'Tell the management directly and anonymously.',bookTitle:'Book a table',bookText:'Pick your table on the floor plan. We confirm on WhatsApp.',bookBtn:'Book online',orCall:'or call',directions:'Get directions',resultsN:n=>n+(n===1?' result':' results'),pourBadge:'Pour',sub:'Osijek',search:'E.g. mojito, gin, coffee…',filters:'Filters',fav:'My list',noRes:'Nothing matches',noResSub:'Try another word.',clear:'Clear',apply:'Show results',
@@ -4960,12 +5106,13 @@ function zg(){if(window.TT&&TT.clock){const n=TT.now();return {wd:TT.wd(n.date),
  const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Zagreb',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return {wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),min:+p.hour*60+ +p.minute}}
 const HOURS=(()=>{const a=[null,null,null,null,null,null,null];(MENU.meta.hours||[]).forEach(h=>{const m=/(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/.exec(h.t||'');(h.w||[]).forEach(d=>{a[d]=m?[m[1].padStart(5,'0'),m[2].padStart(5,'0')]:null;});});return a;})(); // 0=ned … iz MENU.meta.hours
 const tm=s=>{const [h,m]=s.split(':').map(Number);return h*60+m};
+const hOn=k=>{const s=TTD.special(k);return s===undefined?HOURS[(zg().wd+k+7)%7]:s};   // redovno ili posebno radno vrijeme
 function openState(){const z=zg();
  // jučerašnja smjena iza ponoći?
- const y=HOURS[(z.wd+6)%7];if(y){const c=tm(y[1]);if(c<=tm(y[0])&&z.min<c)return {open:true,until:y[1]};}
- const h=HOURS[z.wd];if(h){const o=tm(h[0]);let c=tm(h[1]);if(c<=o)c+=1440;if(z.min>=o&&z.min<c)return {open:true,until:h[1]==='24:00'?'24:00':h[1]};if(z.min<o)return {open:false,at:h[0]};}
- for(let i=1;i<8;i++){const n=HOURS[(z.wd+i)%7];if(n)return {open:false,at:n[0],day:i}}return {open:false};}
-function eventToday(){const z=zg();const wd=z.min<360?(z.wd+6)%7:z.wd;return (MENU.meta.events||[]).find(e=>e.days.includes(wd))}
+ const y=hOn(-1);if(y){const c=tm(y[1]);if(c<=tm(y[0])&&z.min<c)return {open:true,until:y[1]};}
+ const h=hOn(0);if(h){const o=tm(h[0]);let c=tm(h[1]);if(c<=o)c+=1440;if(z.min>=o&&z.min<c)return {open:true,until:h[1]==='24:00'?'24:00':h[1]};if(z.min<o)return {open:false,at:h[0]};}
+ for(let i=1;i<22;i++){const n=hOn(i);if(n)return {open:false,at:n[0],day:i}}return {open:false};}
+function eventToday(){const z=zg();if(hOn(z.min<360?-1:0)===null)return undefined;const wd=z.min<360?(z.wd+6)%7:z.wd;return (MENU.meta.events||[]).find(e=>e.days.includes(wd))}
 /* ================= akcija s vremenom (MENU.meta.promoWin) ================= */
 let PW=MENU.meta.promoWin||null;
 function promoState(){if(!PW)return null;const z=zg(),f=tm(PW.from),e=tm(PW.to);
@@ -4991,7 +5138,7 @@ function paintPromo(){const on=promoLive(),txt=promoStatus();const pl=$('#promoL
  $$('.tile .tag,.tile .ptag').forEach(el=>{el.classList.toggle('on',on);el.textContent=tagText();});}
 function renderTonight(){const el=$('#tonight');if(!el)return;const s=openState(),ev=eventToday();
  const eq='<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
- const when=s.at?(!s.day?` · ${t('opensAt')} ${s.at}`:lang==='hr'?` · otvaramo ${s.day===1?'sutra':'u '+['nedjelju','ponedjeljak','utorak','srijedu','četvrtak','petak','subotu'][(zg().wd+s.day)%7]} u ${s.at}`:` · opens ${s.day===1?'tomorrow':t('days')[(zg().wd+s.day)%7]} at ${s.at}`):'';
+ const when=TTD?TTD.when(s,lang):s.at?(!s.day?` · ${t('opensAt')} ${s.at}`:lang==='hr'?` · otvaramo ${s.day===1?'sutra':'u '+['nedjelju','ponedjeljak','utorak','srijedu','četvrtak','petak','subotu'][(zg().wd+s.day)%7]} u ${s.at}`:` · opens ${s.day===1?'tomorrow':t('days')[(zg().wd+s.day)%7]} at ${s.at}`):'';
  let h=s.open?`<span class="live on"><b></b>${t('openNow')} ${t('until')} ${s.until==='24:00'&&lang==='en'?'midnight':s.until}</span>`:`<span class="live"><b></b>${t('closedNow')}${when}</span>`;
  {const x=window.TTX&&TTX.evHTML?TTX.evHTML(ev,lang,eq,t('tonight')):null;if(x)h+=x;else if(ev)h+=`<span class="ev">${eq}<span>${t('tonight')}: ${esc(ev[lang]||ev.hr)}${ev.from?` · ${ev.from}`:''}</span></span>`;}
  if(DEMO){const z=zg();h=`<span class="live demo">⏱ Demo · ${t('days')[z.wd]} ${String(Math.floor(z.min/60)).padStart(2,'0')}:${String(z.min%60).padStart(2,'0')}</span>`+h;}
@@ -5057,21 +5204,22 @@ function renderBook(){const m=MENU.meta;if(m.booking===false){$('#bookc').hidden
   ${m.reservationUrl?`<a class="bigbtn gold" href="${esc(m.reservationUrl)}">${t('bookBtn')} ${svg(UI.chev,18)}</a>
   <div class="alt">${t('orCall')} <a href="tel:${esc(m.phone.replace(/\s/g,''))}">${esc(m.phone)}</a></div>`:`<a class="bigbtn gold" href="tel:${esc(m.phone.replace(/\s/g,''))}">${svg(UI.phone,20)} ${esc(m.phone)}</a>`}`;}
 function renderInfo(){const m=MENU.meta,z=zg(),y=HOURS[(z.wd+6)%7],wd=y&&tm(y[1])<=tm(y[0])&&z.min<tm(y[1])?(z.wd+6)%7:z.wd;
- $('#info').innerHTML=`<div class="ib"><h3>${t('hours')}</h3><table class="hours">${m.hours.map(h=>`<tr class="${(h.w||[]).includes(wd)?'today':''}"><td>${esc(L(h.d))}</td><td>${esc(/^\s*[—–-]\s*$/.test(h.t)?t('closedDay'):h.t)}</td></tr>`).join('')}</table></div>
+ $('#info').innerHTML=`<div class="ib"><h3>${t('hours')}</h3><table class="hours">${m.hours.map(h=>`<tr class="${(h.w||[]).includes(wd)?'today':''}"><td>${esc(L(h.d))}</td><td>${esc(/^\s*[—–-]\s*$/.test(h.t)?t('closedDay'):h.t)}</td></tr>`).join('')}</table>${TTD.hoursHTML(lang)}</div>
   <div class="ib"><h3>${t('find')}</h3>
    <a class="ln" href="https://maps.google.com/?q=${encodeURIComponent(m.mapsQuery)}" target="_blank" rel="noopener">${svg(UI.pin,22)}<span>${esc(m.address)}<small>${t('directions')}</small></span></a>
    <a class="ln" href="tel:${esc(m.phone.replace(/\s/g,''))}">${svg(UI.phone,22)}<span>${esc(m.phone)}<small>${esc(L(m.reservation))}</small></span></a>
    <div class="soc-row">${m.instagram?`<a href="https://instagram.com/${esc(m.instagram)}" target="_blank" rel="noopener">${svg(UI.ig,20)} Instagram</a>`:''}${m.website?`<a href="${esc(m.website)}" target="_blank" rel="noopener">${svg(UI.globe,20)} ${t('web')}</a>`:''}</div></div>`;}
 function renderFoot(){
- $('#foot').innerHTML=`<svg viewBox="0 0 220 160" aria-hidden="true">${LOGO}</svg><p>${esc(MENU.meta.fullName||MENU.meta.name)} · ${esc(MENU.meta.address)}</p><p>${t('eur')} ${t('algFoot')}</p><p class="lg">${t('legal')}</p><p class="lg"><a href="${lang==='hr'?'/privatnost#lokali':'/privacy#venues'}" target="_blank" rel="noopener" style="color:inherit">${lang==='hr'?'Privatnost':'Privacy'}</a></p>`;}
+ $('#foot').innerHTML=`<svg viewBox="0 0 220 160" aria-hidden="true">${LOGO}</svg><p>${esc(MENU.meta.fullName||MENU.meta.name)} · ${esc(MENU.meta.address)}</p><p>${t('eur')}</p><p>${t('algFoot')}</p><p class="lg">${t('legal').split('. ').map((x,i,a)=>`<span>${x}${i<a.length-1?'.':''}</span>`).join('')}</p><p class="lg"><a href="${lang==='hr'?'/privatnost#lokali':'/privacy#venues'}" target="_blank" rel="noopener" style="color:inherit">${lang==='hr'?'Privatnost':'Privacy'}</a></p>`;}
 function runSearch(){const q=$('#q').value.trim(),res=$('#results'),tl=$('#tiles');$('.search').classList.toggle('has',!!q);
  if(!q){res.hidden=true;res.innerHTML='';tl.hidden=false;return}
  const toks=words(q).trim().split(' ').filter(Boolean),has=(f,k)=>f.includes(' '+k);
  let hits=ITEMS.filter(it=>visibleItem(it)&&toks.every(k=>has(it._h,k)));
  if(!hits.length)hits=ITEMS.filter(it=>visibleItem(it)&&toks.every(k=>has(it._h,k)||has(it._d,k)));
+ let near=false;if(!hits.length){hits=TTD.fuzzy(ITEMS.filter(visibleItem),toks);near=hits.length>0;}
  tl.hidden=true;res.hidden=false;
  if(!hits.length){res.innerHTML=`<div class="empty"><b>${t('noRes')}</b>${t('noResSub')}</div>`;return}
- let h=`<div class="res-n">${t('resultsN')(hits.length)}</div>`;
+ let h=`<div class="res-n">${near?(lang==='hr'?'Jeste li mislili na ovo?':'Did you mean one of these?'):t('resultsN')(hits.length)}</div>`;
  MENU.categories.forEach(c=>{const its=hits.filter(i=>i.cat===c);if(!its.length)return;const g=GROUP_OF[c.id];
   h+=`<div class="res-h">${esc(g&&g.cats.length>1&&L(g.name)!==L(c.name)?`${L(g.name)} · ${L(c.name)}`:L(c.name))}</div><div class="list">${its.map(card).join('')}</div>`;});
  res.innerHTML=h;}
@@ -5087,7 +5235,7 @@ function renderCat(g){if(!g)return;
  $('#catTitle').textContent=L(g.name);
  $('#subnav').hidden=!multi;
  $('#chips').innerHTML=multi?cats.map(c=>`<button class="chip" data-sec="${c.id}">${esc(L(c.name))}</button>`).join(''):'';
- let h=`<header class="chead" style="--tc:${g.tint}"><div class="imgs">${imgsHTML(g.img,5)}</div><div class="tx"><h1>${esc(L(g.name))}</h1><p>${esc(L(g.sub))} · ${t('count')(all.length)}</p></div></header>`;
+ let h=`<header class="chead" style="--tc:${g.tint}"><div class="imgs">${imgsHTML(g.img,5)}</div><div class="tx"><h1>${esc(L(g.name))}</h1><p>${esc(L(g.sub))}<span>${t('count')(all.length)}</span></p></div></header>`;
  if(promoOf(g))h+=promoBox(L(MENU.meta.promo));
  h+=cats.map(c=>{const its=c.items.filter(visibleItem);if(!its.length)return '';
   return `<section class="cat" id="s-${c.id}" data-cat="${c.id}">${multi?`<div class="cat-h"><h2>${esc(L(c.name))}</h2><span>${t('count')(its.length)}</span></div>`:''}<div class="list">${its.map(card).join('')}</div></section>`;}).join('');

@@ -1,0 +1,140 @@
+"""TipTap × BHT — dorade izgleda i sadržaja prije postavljanja kartica (23. 12. 2026.).
+
+Isti oblik kao tools/bht_paket.py: (staro, novo, broj pojavljivanja ili {lokal: broj}).
+  GUEST  cjenik gosta      (uz tools/live/izgled.js i izgled.css)
+  ADMIN  uprava lokala     (kartica "Posebno radno vrijeme")
+  CORE   server + stranice (spremanje posebnih dana; najava večeri sama istekne)
+Demo ostaje kakav jest.
+"""
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TABLES = {'q-club': 1, 'kafanica': 1, 'bure-bar': 1}   # lokali s ponudama za stol
+OTHERS = {'q-club': 1, 'kafanica': 1, 'brooklyn': 1}   # noviji predložak cjenika (Bure Bar ima stariji)
+OTHERS_2 = {k: 2 for k in OTHERS}
+
+
+def script():
+    js = open(os.path.join(HERE, 'live', 'izgled.js'), encoding='utf-8').read()
+    css = open(os.path.join(HERE, 'live', 'izgled.css'), encoding='utf-8').read()
+    return js.replace('/*CSS*/', '\n' + css) + '</script>\n<script>\n'
+
+
+def config(cfg):
+    """"uTvrđiranje petkom": tema, piće i DJ iz dema (Halloween) nisu stalni; na pravom cjeniku stoji samo ono što voditelj upiše."""
+    if 'fort' in cfg:
+        ev = cfg.get('ev') or {}
+        cfg['fort'] = {**cfg['fort'], 'theme': {'hr': '', 'en': ''}, 'welcome': {'hr': '', 'en': ''}, 'dj': {'hr': ev.get('hr', ''), 'en': ev.get('en', '')}}
+    return cfg
+
+
+CORE = [
+    ("async function getMenu(store) { return { ok: true, menu: await read(store, 'menu', EMPTY_MENU) }; }",
+     "/** Najava večeri vrijedi do kraja vikenda (Bure Bar: do kraja petka), da stara tema ne ostane u cjeniku. */\n"
+     "function tonightOver(x) {\n"
+     "  if (!x.at) return false;\n"
+     "  const n = bizNow().date, end = x.fort ? 6 : 1; let d = addDays(x.at, end === 1 ? 2 : 1);\n"
+     "  while (weekday(d) !== end) d = addDays(d, 1);\n"
+     "  return n >= d;\n"
+     "}\n"
+     "async function getMenu(store) {\n"
+     "  const m = { ...await read(store, 'menu', EMPTY_MENU) }, y = bizNow().date;\n"
+     "  if (m.tonight && tonightOver(m.tonight)) delete m.tonight;\n"
+     "  if (m.special) m.special = Object.fromEntries(Object.entries(m.special).filter(([d]) => d >= y));\n"
+     "  return { ok: true, menu: m };\n"
+     "}", 1),
+    ("m.tonight.fort ? { fort: 1 } : {});\n  }\n",
+     "m.tonight.fort ? { fort: 1 } : {});\n"
+     "    if (out.tonight) {   // dan upisa: ostaje isti dok se tekst ne promijeni\n"
+     "      const key = x => JSON.stringify([x.txt || '', x.from || '', x.welcome || '', x.dj || '']), old = (await read(store, 'menu', EMPTY_MENU)).tonight;\n"
+     "      out.tonight.at = old && old.at && key(old) === key(out.tonight) ? old.at : bizNow().date;\n"
+     "    }\n"
+     "  }\n"
+     "  if (m.special && typeof m.special === 'object') {   // posebno radno vrijeme (blagdani): { 'YYYY-MM-DD': { closed: 1 } | { from, to } }\n"
+     "    const okT = s => /^([01]\\d|2[0-4]):[0-5]\\d$/.test(s || ''), sp = {}, y = bizNow().date;\n"
+     "    for (const [d, x] of Object.entries(m.special).slice(0, 60)) if (isDate(d) && d >= y && x) { if (x.closed) sp[d] = { closed: 1 }; else if (okT(x.from) && okT(x.to)) sp[d] = { from: x.from, to: x.to }; }\n"
+     "    if (Object.keys(sp).length) out.special = sp;\n"
+     "  }\n", 1),
+]
+
+GUEST = [
+    # posebno radno vrijeme
+    ("    OV = Object.assign({ soldOut: {}, price: {}, promo: null }, ov || {});",
+     "    OV = Object.assign({ soldOut: {}, price: {}, promo: null }, ov || {}); TTD.sp = OV.special || {};", 1),
+    ("function openState(){const z=zg();",
+     "const hOn=k=>{const s=TTD.special(k);return s===undefined?HOURS[(zg().wd+k+7)%7]:s};   // redovno ili posebno radno vrijeme\nfunction openState(){const z=zg();", 1),
+    ("const y=HOURS[(z.wd+6)%7];if(y){const c=tm(y[1]);", "const y=hOn(-1);if(y){const c=tm(y[1]);", 1),
+    ("const h=HOURS[z.wd];if(h){", "const h=hOn(0);if(h){", 1),
+    ("for(let i=1;i<8;i++){const n=HOURS[(z.wd+i)%7];", "for(let i=1;i<22;i++){const n=hOn(i);", 1),
+    ("function eventToday(){const z=zg();", "function eventToday(){const z=zg();if(hOn(z.min<360?-1:0)===null)return undefined;", 1),
+    ("const when=s.at?(", "const when=TTD?TTD.when(s,lang):s.at?(", OTHERS),
+    ("${t('closedNow')}${s.at&&!s.day?` · ${t('opensAt')} ${s.at}`:''}", "${t('closedNow')}${TTD.when(s,lang)}", {'bure-bar': 1}),
+    (".join('')}</table></div>", ".join('')}</table>${TTD.hoursHTML(lang)}</div>", 1),
+    ("    if (FORT) return fortHTML(ev, lg);", "    if (FORT) return TTD.friClosed() ? null : fortHTML(ev, lg);", 1),
+    ("if (!UTV || FORT ||", "if (!UTV || FORT || TTD.friClosed() ||", 1),
+    # emoji → ikone u boji lokala
+    ('<span class="e">❤️</span>', "<span class=\"e\">${TTD.ic('heart')}</span>", 1),
+    ('<span class="e">⭐</span>', "<span class=\"e\">${TTD.ic('star')}</span>", 1),
+    ("<span class=\"ring\">${txt.slice(0, 2)}</span>${esc(txt.slice(2))}", "<span class=\"ring\">${TTD.ic('bell')}</span>${esc(txt.slice(2).trim())}", 1),
+    ("'👍 Konobar dolazi na vaš stol'", "'✓ Konobar dolazi na vaš stol'", 1),
+    ("'👍 A waiter is coming to your table'", "'✓ A waiter is coming to your table'", 1),
+    ("🥃 ${en", "${TTD.ic('glass')} ${en", 1),
+    ('<span class="i">🥃</span>', "<span class=\"i\">${TTD.ic('glass')}</span>", 1),
+    ("🎧 ${", "${TTD.ic('music')} ${", 1),
+    ("📍 ${", "${TTD.ic('pin')} ${", 1),
+    ("`☕ ", "`", 6),
+    ("'⛔ ' + ", "", 1),
+    ("⛔ ${tx('soSub')}", "${tx('soSub')}", TABLES),
+    # ponuda za stol: ukupna cijena i jedan gumb uvijek vidljivi na dnu
+    ("const btn = t ? `<button class=\"tt-big gold\" data-kcall${k.so ? ' disabled' : ''}>${sp ? tx('callS') : tx('call')}</button><p class=\"tk-fine\">${tx('callSub')}</p>` : `<p class=\"tk-fine\">${tx('noTable')}</p>`;",
+     "const btn = t ? `<p class=\"tk-fine\">${tx('callSub').replace('. ', '.<br>')}</p><div class=\"tk-dock\"><span><small>${sp ? tx('priceS') : tx('price')}</small><b>${eur(k.price)}</b></span><button class=\"tt-big gold\" data-kcall${k.so ? ' disabled' : ''}>${TTD.ic('bell')}${tx('call')}</button></div>` : `<p class=\"tk-fine\">${tx('noTable')}</p>`;", TABLES),
+    ("call: '🔔 Obavijestite osoblje', callS:", "call: 'Obavijestite osoblje', callS:", TABLES),
+    ("call: '🔔 Notify the staff', callS:", "call: 'Notify the staff', callS:", TABLES),
+    # tražilica oprašta tipfelere
+    ("toks.every(k=>has(it._h,k)||has(it._d,k)));", "toks.every(k=>has(it._h,k)||has(it._d,k)));\n let near=false;if(!hits.length){hits=TTD.fuzzy(ITEMS.filter(visibleItem),toks);near=hits.length>0;}", OTHERS),
+    ("const toks=fold(q).split(/\\s+/).filter(Boolean),hits=ITEMS.filter(it=>visibleItem(it)&&toks.every(k=>it._h.includes(k)));",
+     "const toks=fold(q).split(/\\s+/).filter(Boolean);let hits=ITEMS.filter(it=>visibleItem(it)&&toks.every(k=>it._h.includes(k)));\n let near=false;if(!hits.length){hits=TTD.fuzzy(ITEMS.filter(visibleItem),toks);near=hits.length>0;}", {'bure-bar': 1}),
+    ("<div class=\"res-n\">${t('resultsN')(hits.length)}</div>", "<div class=\"res-n\">${near?(lang==='hr'?'Jeste li mislili na ovo?':'Did you mean one of these?'):t('resultsN')(hits.length)}</div>", 1),
+    # svaka rečenica u svom retku; broj pića ispod opisa kategorije
+    ("<p>${t('eur')} ${t('algFoot')}</p>", "<p>${t('eur')}</p><p>${t('algFoot')}</p>", 1),
+    ("<p class=\"lg\">${t('legal')}</p>", "<p class=\"lg\">${t('legal').split('. ').map((x,i,a)=>`<span>${x}${i<a.length-1?'.':''}</span>`).join('')}</p>", 1),
+    ("<p>${esc(L(g.sub))} · ${t('count')(all.length)}</p>", "<p>${esc(L(g.sub))}<span>${t('count')(all.length)}</span></p>", 1),
+    # tekstovi
+    ("Pošalji anonimno", "Pošaljite anonimno", OTHERS_2),
+    ('"Rezervirajte stol online ili telefonom."', '"Dodatne informacije"', {'bure-bar': 1}),
+    ('"Book a table online or by phone."', '"More information"', {'bure-bar': 1}),
+]
+
+ADMIN_SPECIAL = r"""/* ---------- posebno radno vrijeme (blagdani): gost ga odmah vidi na vrhu cjenika i uz radno vrijeme ---------- */
+const HOLI=[['12-24','Badnjak'],['12-25','Božić'],['12-26','Sveti Stjepan'],['12-31','Stara godina'],['01-01','Nova godina'],['01-06','Sveta tri kralja']];
+function spCard(m){
+ const td=TT.biz().date,sp=m.special||{},L=Object.keys(sp).sort();
+ const next=HOLI.map(([k,n])=>{let d=td.slice(0,4)+'-'+k;if(d<td)d=(+td.slice(0,4)+1)+'-'+k;return [d,n]}).filter(([d])=>!sp[d]).sort((a,b)=>a[0]<b[0]?-1:1);
+ const lab=d=>`${(HOLI.find(h=>h[0]===d.slice(5))||[])[1]||DS[TT.wd(d)]} · ${+d.slice(8)}. ${+d.slice(5,7)}.`;
+ return `<div class="card" id="spCard"><b style="font-size:17px">Posebno radno vrijeme</b><p class="small" style="margin:4px 0 6px">Blagdani i dani kad radite drukčije. Gosti to odmah vide na vrhu cjenika.</p>
+  ${L.map(d=>{const x=sp[d];return `<div class="setrow" style="flex-wrap:wrap"><b style="flex:1;min-width:130px">${esc(lab(d))}</b><label style="display:flex;align-items:center;gap:8px"><span class="small">${x.closed?'Zatvoreno':'Otvoreno'}</span><input type="checkbox" class="tog" data-spo="${d}" ${x.closed?'':'checked'} aria-label="Otvoreno ${esc(lab(d))}"></label>
+   ${x.closed?'':`<span style="display:flex;gap:6px;align-items:center"><select data-spf="${d}" aria-label="Od" style="max-width:104px">${tOpts(x.from)}</select><span class="small">do</span><select data-spt="${d}" aria-label="Do" style="max-width:104px">${tOpts(x.to)}</select></span>`}<button class="btn sm" data-spx="${d}">Ukloni</button></div>`}).join('')}
+  <span class="lbl" style="margin-top:12px">Dodajte dan</span><div style="display:flex;flex-wrap:wrap;gap:8px">${next.map(([d,n])=>`<button class="chip sm" data-spa="${d}">${n} · ${+d.slice(8)}. ${+d.slice(5,7)}.</button>`).join('')}</div>
+  <div style="display:flex;gap:8px;margin-top:10px"><input type="date" id="spDate" min="${td}" aria-label="Drugi datum" style="flex:1;min-width:0"><button class="btn" id="spAdd">Dodaj</button></div></div>`;
+}
+function spWire(){
+ const m=mdoc(),done=()=>{saveMenu();renderMenu()},add=d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d<TT.biz().date){toast('Odaberite datum od danas nadalje');return}m.special=m.special||{};m.special[d]=m.special[d]||{closed:1};done()};
+ $$('[data-spa]').forEach(b=>b.onclick=()=>add(b.dataset.spa));
+ $('#spAdd').onclick=()=>add($('#spDate').value);
+ $$('[data-spx]').forEach(b=>b.onclick=()=>{delete m.special[b.dataset.spx];done()});
+ $$('[data-spo]').forEach(c=>c.onchange=()=>{m.special[c.dataset.spo]=c.checked?{from:'08:00',to:'14:00'}:{closed:1};done()});
+ $$('[data-spf]').forEach(s=>s.onchange=()=>{m.special[s.dataset.spf].from=s.value;saveMenu()});
+ $$('[data-spt]').forEach(s=>s.onchange=()=>{m.special[s.dataset.spt].to=s.value;saveMenu()});
+}
+function renderMenu(){
+"""
+
+ADMIN = [
+    ("function renderMenu(){\n", ADMIN_SPECIAL, 1),
+    ("  if(base){const days=p?p.days:base.days;", "  h+=spCard(m);\n  if(base){const days=p?p.days:base.days;", 1),
+    ("  const mq=$('#mq');mq.oninput=", "  spWire();\n  const mq=$('#mq');mq.oninput=", 1),
+    ('placeholder="${esc(F.theme.hr)}"', 'placeholder="npr. Večer hitova 2000-ih"', 1),
+    ('placeholder="${esc(F.welcome.hr)}"', 'placeholder="npr. Aperol Spritz"', 1),
+    ("Prazno polje = primjer iz demo cjenika.", "Prazno polje gosti ne vide. Upis vrijedi do kraja petka, zatim se sam makne.", 1),
+    ("Prazno polje = zadani tekst.", "Prazno polje = zadani tekst. Upis vrijedi do kraja vikenda.", 1),
+]
