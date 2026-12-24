@@ -3839,7 +3839,7 @@ html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--
    Ako mobitel nema WebGL ili se datoteka ne učita, ostaju dosadašnji crteži. */
 (function () {
   'use strict';
-  const SRC = '../bar/bar3d.0414d43bdd.js', RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SRC = '../bar/bar3d.74058e8311.js', RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ok = (() => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return false; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; } })();
   if (!ok || (navigator.connection && navigator.connection.saveData)) return;
   let mod = null, dead = false; const ACT = new Set();
