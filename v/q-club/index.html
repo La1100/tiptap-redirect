@@ -4716,7 +4716,7 @@ html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--
    Ako mobitel nema WebGL ili se datoteka ne učita, ostaju dosadašnji crteži. */
 (function () {
   'use strict';
-  const SRC = '../bar/bar3d.5b5aa6b161.js', RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SRC = '../bar/bar3d.0414d43bdd.js', RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ok = (() => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return false; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; } })();
   if (!ok || (navigator.connection && navigator.connection.saveData)) return;
   let mod = null, dead = false; const ACT = new Set();
@@ -4728,6 +4728,7 @@ html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--
 .stage.b3-on{background:none}
 .stage.b3-on .tap{right:44px;left:12px;font-size:12px;letter-spacing:.03em}
 .stage.b3-on:not(.b3-end) .tap{opacity:0;animation:none}
+@media (max-width:359px){.stage.b3-on.ex .tap{display:none}}
 .stage.b3-on .glass{display:none}
 .stage .links,.stage .orb,.stage .tap{z-index:2}
 .hero-ico.b3-on{display:block;position:relative;height:330px;background:none;overflow:hidden;touch-action:pan-y;cursor:pointer}

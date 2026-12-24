@@ -14,6 +14,7 @@
 .stage.b3-on{background:none}
 .stage.b3-on .tap{right:44px;left:12px;font-size:12px;letter-spacing:.03em}
 .stage.b3-on:not(.b3-end) .tap{opacity:0;animation:none}
+@media (max-width:359px){.stage.b3-on.ex .tap{display:none}}
 .stage.b3-on .glass{display:none}
 .stage .links,.stage .orb,.stage .tap{z-index:2}
 .hero-ico.b3-on{display:block;position:relative;height:330px;background:none;overflow:hidden;touch-action:pan-y;cursor:pointer}
