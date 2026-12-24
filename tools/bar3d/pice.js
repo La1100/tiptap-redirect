@@ -1,5 +1,6 @@
 /* TipTap × BHT — priprema pića: svaka scena je popis koraka (led, točenje, tučak, plamen, ukras…) složen u vremensku crtu. */
 import { T, V3, PI, TAU, clamp, lerp, seg, smooth, outCubic, outBack, inOut, bounce, rng, U, v3c, NL, lit, metalMat, glow, shadowMat, photoMat, flameMat, smokeMat, foamMat, Dots, GLASS, radiusAt, bottomOf, buildGlass, Liquid, MAKE, lathe, liquidMat } from './jezgra.js';
+import { Prica } from './guske.js';
 
 const far = () => new Array(NL).fill(99);
 /** boje i granice slojeva (od dna) → stanje tekućine */
@@ -150,6 +151,9 @@ export class Drink {
     } } });
     if (kind === 'burst') { this.flashAt = t1; this.ops.push({ t0: t1, d: .5, fn: p => { if (p > 0 && p < 1) this.flash = Math.max(this.flash, (1 - p) * .55); } }); }
   }
+
+  /** Grey Goose: mjesec, jato i guska koja obleti bocu */
+  op_guske() { const t1 = this.at, G = this.G, p = this.prica = new Prica(this.world, { moon: [1.7, 7.7, 2.5], c: [-.4, -.4], r: 3.6, y0: 4.9, y1: 8.4, s: .74, fs: .25, t0: t1 - .9, tf: .1, burst: [t1 + .1, 1.5, G.h + .6, .6], land: [3.6, 1.6], lt: t1 + .3, W: 10, top: 10.5, ps: .72 }); this.ops.push({ t0: 0, d: .01, fn: (_, t) => p.draw(t, 1 - this.e) }); this.at += 3.6; }
 
   /* ---------- jedan kadar ---------- */
   draw(t, e = 0, yaw = 0, camera, aspect) {
