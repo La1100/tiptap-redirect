@@ -6,6 +6,7 @@ Isti oblik kao tools/bht_paket.py: (staro, novo, broj pojavljivanja ili {lokal: 
   CORE   server + stranice (spremanje posebnih dana; najava večeri sama istekne)
 Demo ostaje kakav jest.
 """
+import hashlib
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -17,7 +18,14 @@ OTHERS_2 = {k: 2 for k in OTHERS}
 def script():
     js = open(os.path.join(HERE, 'live', 'izgled.js'), encoding='utf-8').read()
     css = open(os.path.join(HERE, 'live', 'izgled.css'), encoding='utf-8').read()
-    return js.replace('/*CSS*/', '\n' + css) + '</script>\n<script>\n'
+    bar = open(os.path.join(HERE, 'live', 'bar3d.js'), encoding='utf-8').read().replace('__BAR3D__', '../bar/' + bar3d()[0])
+    return js.replace('/*CSS*/', '\n' + css) + '</script>\n<script>\n' + bar + '</script>\n<script>\n'
+
+
+def bar3d():
+    """3D bar (izvor: tools/bar3d, `npm run build`) → v/bar/bar3d.<hash>.js, zajednički za sva 4 cjenika."""
+    b = open(os.path.join(HERE, 'live', 'bar3d.bundle.js'), 'rb').read()
+    return 'bar3d.' + hashlib.sha256(b).hexdigest()[:10] + '.js', b
 
 
 def config(cfg):
@@ -58,6 +66,13 @@ CORE = [
 ]
 
 GUEST = [
+    # 3D bar: priprema svakog pića i ponude za stol
+    ("if(window.TTX&&TTX.view)TTX.view(it,d);", "if(window.TTX&&TTX.view)TTX.view(it,d);if(window.TTB)TTB.view(it,d,{I,L,amt,fold,lang,explode,open:()=>openSheet===d&&!!d._b3it&&d._b3it===it,mark:d._b3it=it});", 1),
+    ("st.addEventListener('click',()=>{explode(st,", "st.addEventListener('click',()=>{if(st._b3&&st._b3.swallow)return;explode(st,", 1),
+    ("if(openSheet===d)explode(st,true);", "if(openSheet===d&&!st._b3)explode(st,true);", 1),
+    ("function explode(st,on){st.classList.toggle('ex',on);", "function explode(st,on){st.classList.toggle('ex',on);if(st._b3)st._b3.explode(on);", 1),
+    ("  function hiSwap(it, d) {", "  if (HI) TTX.hi = hiChunk;\n  function hiSwap(it, d) {", 1),
+    ("    return api;\n  }\n  /* split-flap", "    if (window.TTB) TTB.combo(api, c, el);\n    return api;\n  }\n  /* split-flap", TABLES),
     # posebno radno vrijeme
     ("    OV = Object.assign({ soldOut: {}, price: {}, promo: null }, ov || {});",
      "    OV = Object.assign({ soldOut: {}, price: {}, promo: null }, ov || {}); TTD.sp = OV.special || {};", 1),

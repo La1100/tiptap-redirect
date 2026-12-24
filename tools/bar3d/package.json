@@ -1,0 +1,7 @@
+{
+  "name": "tiptap-bar3d",
+  "private": true,
+  "description": "3D bar za cjenike: npm install && npm run build, pa python3 tools/build_live.py",
+  "scripts": { "build": "esbuild ulaz.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=../live/bar3d.bundle.js" },
+  "devDependencies": { "esbuild": "0.28.2", "three": "0.170.0" }
+}

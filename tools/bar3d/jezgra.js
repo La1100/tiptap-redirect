@@ -1,0 +1,255 @@
+/* TipTap × BHT — 3D bar: svjetla, materijali, čaše, tekućine i ukrasi.
+   Sve je funkcija vremena (bez nakupljanja stanja), pa se scena može zaustaviti, ponoviti i snimiti. */
+import * as T from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+
+export { T };
+export const V3 = T.Vector3, PI = Math.PI, TAU = PI * 2;
+export const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const seg = (t, a, b) => clamp((t - a) / (b - a));
+export const smooth = x => x * x * (3 - 2 * x);
+export const outCubic = x => 1 - Math.pow(1 - x, 3);
+export const inOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+export const outBack = x => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
+export const bounce = x => { const n = 7.5625, d = 2.75; return x < 1 / d ? n * x * x : x < 2 / d ? n * (x -= 1.5 / d) * x + .75 : x < 2.5 / d ? n * (x -= 2.25 / d) * x + .9375 : n * (x -= 2.625 / d) * x + .984375; };
+export function rng(seed) { let s = (seed * 7919 + 13) >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); }
+export const col = c => new T.Color(c);
+const v3c = c => { const k = new T.Color(c).convertLinearToSRGB(); return new V3(k.r, k.g, k.b); };   // sve boje su u sRGB prostoru, bez pretvorbe na izlazu
+
+/* ---------- okolina (softboxovi i svjetla bara) — zajednička svim materijalima ---------- */
+export const U = { uT: { value: 0 }, uA: { value: v3c('#ffb45e') }, uB: { value: v3c('#5a78ff') }, uKey: { value: 1 }, uFlash: { value: 0 }, uFire: { value: new T.Vector4(0, 0, 0, 0) } };
+export function mood(a, b) { U.uA.value.copy(v3c(a)); U.uB.value.copy(v3c(b)); }
+const ENV = `
+uniform float uT,uKey,uFlash;uniform vec3 uA,uB;uniform vec4 uFire;
+float box(vec2 p,vec2 c,vec2 s,float f){vec2 d=abs(p-c)-s;return smoothstep(f,-f,max(d.x,d.y));}
+vec3 env(vec3 d){
+ float az=atan(d.x,d.z),el=d.y;
+ vec3 c=mix(vec3(.018,.016,.02),vec3(.07,.065,.075),smoothstep(-.6,.9,el));
+ c+=uA*.20*exp(-pow((az-1.9)*1.1,2.))*smoothstep(-.7,.3,el);
+ c+=uB*.22*exp(-pow((az+2.1)*1.1,2.))*smoothstep(-.7,.3,el);
+ c+=vec3(1.,.97,.92)*1.25*uKey*box(vec2(az,el),vec2(-1.02,.28),vec2(.24,.5),.07);
+ c+=vec3(1.,.95,.88)*.85*uKey*box(vec2(az,el),vec2(1.22,.22),vec2(.09,.56),.05);
+ c+=mix(vec3(1.),uA,.4)*.8*uKey*smoothstep(.8,.97,el);
+ c+=uA*.55*box(vec2(az,el),vec2(2.75,.05),vec2(.3,.22),.16)+uB*.55*box(vec2(az,el),vec2(-2.8,.0),vec2(.3,.2),.16);
+ float bk=0.;for(int i=0;i<5;i++){float f=float(i);vec2 q=vec2(az-(-2.4+f*1.15),(el-(.1+.22*sin(f*2.3)))*1.4);bk+=smoothstep(.13,.09,length(q));}
+ c+=mix(uA,uB,smoothstep(-.9,.9,az))*bk*.3;
+ c+=vec3(1.,.72,.35)*uFire.w*pow(max(dot(d,normalize(uFire.xyz+vec3(0.,.001,0.))),0.),6.);
+ return c*(1.+uFlash);
+}
+float h31(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){return ns(p)*.55+ns(p*2.1+3.1)*.28+ns(p*4.3+7.7)*.17;}
+`;
+const VERT = `varying vec3 vN,vW,vL;varying vec2 vUv;void main(){vUv=uv;vL=position;vec4 p=vec4(position,1.);vec3 n=normal;
+#ifdef USE_INSTANCING
+p=instanceMatrix*p;n=mat3(instanceMatrix)*n;
+#endif
+vec4 w=modelMatrix*p;vW=w.xyz;vN=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*w;}`;
+const HEAD = 'precision highp float;varying vec3 vN,vW,vL;varying vec2 vUv;' + ENV;
+function mat(frag, uni = {}, o = {}) {
+  return new T.ShaderMaterial(Object.assign({ vertexShader: VERT, fragmentShader: HEAD + frag, uniforms: Object.assign({}, U, uni), transparent: true, premultipliedAlpha: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneMinusSrcAlphaFactor, depthWrite: false }, o));
+}
+/** staklo: tamni rubovi, sjajni odsjaji, proziran centar */
+export function glassMat(side = T.FrontSide, tint = '#eef4ff', frost = 0) {
+  return mat(`uniform vec3 uTint;uniform float uO,uFrost,uK;void main(){vec3 V=normalize(cameraPosition-vW),N=normalize(vN);if(!gl_FrontFacing)N=-N;
+  float nv=abs(dot(N,V)),F=pow(1.-nv,2.6);vec3 r=env(reflect(-V,N));vec3 rr=env(refract(-V,N,.92));
+  vec3 c=r*(.13+F*.95)*uK+rr*F*.35+uTint*(F*.16);float a=F*.42;
+  if(uFrost>0.){float f=uFrost*(.45+.55*fbm(vW*5.))*smoothstep(0.,1.,.35+nv);c+=vec3(.62,.7,.78)*f*.5;a+=f*.45;}
+  gl_FragColor=vec4(c*uTint,clamp(a,0.,1.))*uO;}`, { uTint: { value: v3c(tint) }, uO: { value: 1 }, uFrost: { value: frost }, uK: { value: side === T.BackSide ? .55 : 1 } }, { side });
+}
+/** tekućina: slojevi boje po visini, vrtloženje, svjetlo kroz čašu */
+export const NL = 5;
+export function liquidMat(side = T.FrontSide) {
+  return mat(`uniform vec3 uC[${NL}];uniform float uP[${NL}];uniform float uSoft,uSwirl,uCloud,uAl,uO,uGlow;varying float vY,vTop;
+  vec3 lay(float y){vec3 c=uC[0];for(int i=1;i<${NL};i++)c=mix(c,uC[i],smoothstep(uP[i]-uSoft,uP[i]+uSoft,y));return c;}
+  void main(){vec3 V=normalize(cameraPosition-vW),N=normalize(vN);if(!gl_FrontFacing)N=-N;
+  float n=fbm(vec3(vW.x*1.1,vW.y*.55-uT*.55,vW.z*1.1+uT*.35))-.5;
+  vec3 b=lay(vY+n*uSwirl);float nv=abs(dot(N,V)),F=pow(1.-nv,3.);
+  vec3 rf=env(refract(-V,N,.75)),rl=env(reflect(-V,N));float lm=dot(rf,vec3(.33));
+  vec3 thin=b*b*.42+b*(.30+lm*1.25);vec3 milky=b*(.62+.38*max(dot(N,normalize(vec3(-.55,.55,.65))),0.)+lm*.25);
+  vec3 c=mix(thin,milky,uCloud);c*=mix(1.,.62,F*(1.-uCloud*.6));c+=b*uGlow*(.35+.65*nv);
+  if(vTop>.5){c=mix(b*(.55+lm*.9),b*.95,uCloud)+rl*.22;}
+  c+=rl*(.05+F*.75);float a=mix(uAl,1.,max(uCloud*.92,F*.7));
+  gl_FragColor=vec4(c*a,a)*uO;}`, {
+    uC: { value: Array.from({ length: NL }, () => new V3()) }, uP: { value: new Array(NL).fill(99) }, uSoft: { value: .4 }, uSwirl: { value: 0 }, uCloud: { value: 0 }, uAl: { value: .8 }, uO: { value: 1 }, uGlow: { value: 0 }, uWave: { value: 0 }
+  }, { side, vertexShader: `attribute float aY,aTop;uniform float uT,uWave;varying vec3 vN,vW,vL;varying vec2 vUv;varying float vY,vTop;void main(){vUv=uv;vL=position;vec3 p=position;vY=aY;vTop=step(1.5,aTop);
+   p.y+=step(.5,aTop)*uWave*(sin(p.x*2.6+uT*11.)*.5+cos(p.z*3.1-uT*9.)*.5);vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}` });
+}
+export const iceMat = () => mat(`uniform float uO;uniform vec3 uTint;void main(){vec3 V=normalize(cameraPosition-vW),N=normalize(vN);if(!gl_FrontFacing)N=-N;
+  float w=fbm(vL*3.2+vW*.15);N=normalize(N+(vec3(ns(vL*4.),ns(vL*4.+9.),ns(vL*4.+17.))-.5)*.38);
+  float nv=abs(dot(N,V)),F=pow(1.-nv,2.);vec3 rf=env(refract(-V,N,.7)),rl=env(reflect(-V,N));
+  float cr=smoothstep(.62,.7,fbm(vL*2.4+4.));vec3 c=rf*.62+rl*(.12+F*.85)+vec3(.72,.82,.92)*(F*.42+cr*.16+.05);
+  float a=clamp(.24+F*.5+cr*.18,0.,1.);gl_FragColor=vec4(c*uTint,a)*uO;}`, { uO: { value: 1 }, uTint: { value: new V3(1, 1, 1) } });
+/** neprozirni i poluprozirni predmeti: voće, listići, drvo, papir */
+export function lit(o = {}) {
+  return mat(`uniform vec3 uBase;uniform sampler2D uMap;uniform float uHas,uGloss,uTr,uO,uCut,uBump;void main(){vec4 m=uHas>.5?texture2D(uMap,vUv):vec4(1.);if(m.a<uCut)discard;
+  vec3 V=normalize(cameraPosition-vW),N=normalize(vN);if(!gl_FrontFacing)N=-N;
+  if(uBump>0.)N=normalize(N+(vec3(ns(vL*26.),ns(vL*26.+9.),ns(vL*26.+17.))-.5)*uBump);
+  float k=max(dot(N,normalize(vec3(-.55,.6,.6))),0.),bk=max(dot(-N,normalize(vec3(.4,.3,-.8))),0.);vec3 b=uBase*m.rgb;
+  vec3 c=b*(.34+.78*k+uTr*(.25+.5*bk))+uA*b*.12;float F=pow(1.-abs(dot(N,V)),3.);c+=env(reflect(-V,N))*(uGloss*(.10+F*.6));
+  c+=b*vec3(1.,.6,.25)*uFire.w*.25;gl_FragColor=vec4(c*(1.+uFlash*.4),1.)*uO;}`, {
+    uBase: { value: v3c(o.color || '#ffffff') }, uMap: { value: o.map || null }, uHas: { value: o.map ? 1 : 0 }, uGloss: { value: o.gloss == null ? .35 : o.gloss }, uTr: { value: o.trans || 0 }, uO: { value: 1 }, uCut: { value: o.cut || 0 }, uBump: { value: o.bump || 0 }
+  }, { side: T.DoubleSide, depthWrite: true });
+}
+export const metalMat = (tint = '#ffffff', brush = 0, dark = .0) => mat(`uniform vec3 uTint;uniform float uBr,uDk,uO;void main(){vec3 V=normalize(cameraPosition-vW),N=normalize(vN);if(!gl_FrontFacing)N=-N;
+  float g=(ns(vec3(atan(vL.x,vL.z)*2.,vL.y*22.,1.))-.5)*uBr*.5;N=normalize(N+vec3(0.,g,0.));float F=pow(1.-abs(dot(N,V)),4.);vec3 r=env(reflect(-V,N));
+  vec3 q=reflect(-V,N);float qa=atan(q.x,q.z),sk=smoothstep(-.9,.7,q.y)*.20+.62*exp(-pow((qa+1.05)*2.2,2.))+.34*exp(-pow((qa-1.25)*3.2,2.))+.16*exp(-pow((qa-.15)*1.3,2.))+.22*exp(-pow((abs(qa)-2.5)*2.,2.));sk*=.72+.28*smoothstep(-1.,.2,q.y);vec3 c=uTint*(r*1.1+.05+sk*(1.+.35*uA+.35*uB))+r*F*.5;c*=1.-uDk*smoothstep(0.,1.,1.-N.y*.5-.5);gl_FragColor=vec4(c,1.)*uO;}`, { uTint: { value: v3c(tint) }, uBr: { value: brush }, uDk: { value: dark }, uO: { value: 1 } }, { side: T.DoubleSide, depthWrite: true });
+export const foamMat = (c = '#fff4dc') => mat(`uniform vec3 uBase;uniform float uO;void main(){vec3 V=normalize(cameraPosition-vW);vec3 q=vW*7.;vec3 N=normalize(vN+(vec3(ns(q),ns(q+9.),ns(q+17.))-.5)*.34);
+  float k=max(dot(N,normalize(vec3(-.5,.7,.55))),0.);float h=smoothstep(.70,.8,ns(vW*15.));vec3 c=uBase*(.86+.26*k)-h*.03;gl_FragColor=vec4(c,1.)*uO;}`, { uBase: { value: v3c(c) }, uO: { value: 1 } }, { depthWrite: true });
+/** svjetleći sprite (sjaj, bokeh, kaustika) */
+const RAD = 'float r=clamp(length(vUv-.5)*2.,0.,1.),q=1.-r,a=(q*q*(3.-2.*q)*.45+q*q*q*q*.55+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.012*step(r,.98))*uO;a=max(a,0.);';
+export function glow(c, o = 1) { return mat(`uniform vec3 uBase;uniform float uO;void main(){${RAD}vec3 c=uBase*a;gl_FragColor=vec4(c,max(c.r,max(c.g,c.b))*.55);}`, { uBase: { value: v3c(c) }, uO: { value: o } }, { side: T.DoubleSide }); }
+export function shadowMat(o = .6) { return mat(`uniform float uO;void main(){${RAD}gl_FragColor=vec4(0.,0.,0.,a);}`, { uO: { value: o } }); }
+export function photoMat(tex) { return mat(`uniform sampler2D uMap;uniform float uO,uSh,uCap;void main(){vec4 m=texture2D(uMap,vUv);if(m.a<.01||vUv.y>1.-uCap)discard;vec3 c=m.rgb*(.94+uFlash*.35);c*=mix(1.,smoothstep(-.05,.35,vUv.y),uSh);float e=smoothstep(.0,.5,vUv.x)*smoothstep(1.,.5,vUv.x);c+=uA*.10*(1.-e)*m.a+uB*.08*(1.-e)*step(.5,1.-vUv.x);c+=m.rgb*vec3(1.,.62,.28)*uFire.w*.35;gl_FragColor=vec4(c*m.a,m.a)*uO;}`, { uMap: { value: tex }, uO: { value: 1 }, uSh: { value: 0 }, uCap: { value: 0 } }, { side: T.DoubleSide, depthWrite: true }); }
+/** plamen (B-52, naranča): boje od plave prema narančastoj */
+export const flameMat = () => mat(`uniform float uO,uSeed;void main(){vec2 p=vUv*2.-1.;p.y=vUv.y;float n=fbm(vec3(p.x*2.2,p.y*2.6-uT*3.2,uSeed));p.x+=(n-.5)*.75*p.y;float w=.52*(1.-pow(p.y,1.4))*smoothstep(-.02,.16,p.y);
+  float d=smoothstep(w,w*.25,abs(p.x));float k=d*smoothstep(1.,.45,p.y+n*.28);vec3 c=mix(vec3(.16,.32,1.)*.8,vec3(1.,.50,.10),smoothstep(.04,.34,p.y));c=mix(c,vec3(1.,.93,.62),pow(k,2.4)*smoothstep(.02,.3,p.y));gl_FragColor=vec4(c*k,k*.15)*uO;}`, { uO: { value: 1 }, uSeed: { value: 0 } }, { side: T.DoubleSide });
+export const smokeMat = (c = '#ffffff') => mat(`uniform float uO,uSeed;uniform vec3 uBase;void main(){vec2 p=vUv*2.-1.;float r=length(p*vec2(1.,.9));float n=fbm(vec3(p*1.5+vec2(0.,-uT*.35),uSeed+uT*.12));float a=smoothstep(1.,.1,r)*smoothstep(.36,.75,n)*uO;gl_FragColor=vec4(uBase*a,a*.7);}`, { uO: { value: 1 }, uSeed: { value: 0 }, uBase: { value: v3c(c) } }, { side: T.DoubleSide });
+
+/* ---------- čestice ---------- */
+export class Dots extends T.Points {
+  constructor(n, add = true) {
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('aC', new T.BufferAttribute(new Float32Array(n * 4), 4)); g.setAttribute('aS', new T.BufferAttribute(new Float32Array(n), 1));
+    super(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, premultipliedAlpha: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneMinusSrcAlphaFactor, uniforms: { uPx: { value: 1 }, uRing: { value: 0 } },
+      vertexShader: 'attribute vec4 aC;attribute float aS;uniform float uPx;varying vec4 vC;void main(){vC=aC;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=max(aS*uPx/-m.z,aC.a>0.?1.:0.);}',
+      fragmentShader: `precision highp float;varying vec4 vC;uniform float uRing;void main(){float r=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,${add ? '.0' : '.6'},r);if(uRing>.5)a=smoothstep(1.,.82,r)*(.18+smoothstep(.55,.95,r)*.8)+smoothstep(.3,.0,length(gl_PointCoord-vec2(.35,.32)))*.8;a*=vC.a;if(a<.004)discard;gl_FragColor=vec4(vC.rgb*a,${add ? '0.' : 'a'});}` }));
+    this.n = n; this.frustumCulled = false; this.i = 0;
+  }
+  begin() { this.i = 0; return this; }
+  put(x, y, z, s, r, g, b, a) { const i = this.i++; if (i >= this.n) return; const A = this.geometry.attributes; A.position.setXYZ(i, x, y, z); A.aC.setXYZW(i, r, g, b, a); A.aS.setX(i, s); }
+  end() { const A = this.geometry.attributes; for (let i = this.i; i < this.n; i++) { A.aC.setW(i, 0); A.aS.setX(i, 0); } A.position.needsUpdate = A.aC.needsUpdate = A.aS.needsUpdate = true; }
+}
+
+/* ---------- čaše: unutarnji i vanjski obris [r, y] ---------- */
+const curve = (pts, n) => { const c = new T.SplineCurve(pts.map(p => new T.Vector2(p[0], p[1]))); return c.getPoints(n); };
+const stem = (bowlY, foot, r = .13) => [[0, 0], [foot, 0], [foot + .02, .06], [foot * .6, .17], [r * 1.9, .42], [r, .9], [r, bowlY - .7], [r * 1.9, bowlY - .12]];
+export const GLASS = {
+  highball: { out: [[0, 0], [1.42, 0], [1.5, .12], [1.62, 7.6]], inn: [[1.52, 7.6], [1.40, .95], [1.15, .72], [0, .7]], h: 7.6 },
+  rocks: { out: [[0, 0], [1.86, 0], [1.98, .16], [2.16, 4.7]], inn: [[2.04, 4.7], [1.86, 1.15], [1.55, .9], [0, .88]], h: 4.7 },
+  shot: { out: [[0, 0], [.92, 0], [.99, .1], [1.30, 3.7]], inn: [[1.20, 3.7], [.90, 1.02], [.72, .86], [0, .84]], h: 3.7 },
+  martini: { out: [...stem(4.6, 2.0), [3.2, 7.75]], inn: [[3.12, 7.75], [.22, 4.78], [.08, 4.70], [0, 4.69]], h: 7.75, stem: 1 },
+  wine: { out: [...stem(3.9, 1.95), ...curve([[.5, 3.9], [1.7, 4.5], [2.22, 5.7], [2.06, 7.2], [1.72, 8.6]], 22).map(p => [p.x, p.y])], inn: curve([[1.65, 8.6], [1.99, 7.2], [2.14, 5.72], [1.62, 4.62], [.5, 4.1], [0, 4.05]], 26).map(p => [p.x, p.y]), h: 8.6, stem: 1 },
+  flute: { out: [...stem(3.6, 1.6, .11), ...curve([[.3, 3.65], [.72, 4.6], [.98, 6.4], [.86, 9.2]], 20).map(p => [p.x, p.y])], inn: curve([[.80, 9.2], [.92, 6.4], [.65, 4.66], [.2, 3.95], [0, 3.9]], 22).map(p => [p.x, p.y]), h: 9.2, stem: 1 },
+  hurricane: { out: [[0, 0], [1.5, 0], [1.52, .08], [.9, .3], [.42, .62], ...curve([[.42, .75], [1.05, 1.5], [1.42, 2.7], [1.18, 4.3], [1.32, 5.8], [1.78, 7.6]], 26).map(p => [p.x, p.y])], inn: curve([[1.69, 7.6], [1.23, 5.8], [1.09, 4.3], [1.33, 2.75], [.95, 1.62], [.35, 1.08], [0, 1.04]], 30).map(p => [p.x, p.y]), h: 7.6 },
+  copa: { out: [...stem(3.4, 2.0), ...curve([[.5, 3.4], [1.9, 3.95], [2.62, 5.2], [2.36, 7.1]], 20).map(p => [p.x, p.y])], inn: curve([[2.28, 7.1], [2.54, 5.22], [1.82, 4.08], [.5, 3.6], [0, 3.55]], 24).map(p => [p.x, p.y]), h: 7.1, stem: 1 },
+  snifter: { out: [...stem(1.9, 1.7), ...curve([[.5, 1.9], [1.9, 2.5], [2.32, 3.7], [1.8, 5.2], [1.45, 5.9]], 22).map(p => [p.x, p.y])], inn: curve([[1.38, 5.9], [1.72, 5.2], [2.23, 3.72], [1.82, 2.62], [.5, 2.1], [0, 2.05]], 24).map(p => [p.x, p.y]), h: 5.9, stem: 1 },
+  cordial: { out: [...stem(2.6, 1.3, .1), ...curve([[.3, 2.65], [.95, 3.2], [1.12, 4.2], [1.1, 5.2]], 14).map(p => [p.x, p.y])], inn: curve([[1.04, 5.2], [1.06, 4.2], [.88, 3.28], [.3, 2.86], [0, 2.82]], 16).map(p => [p.x, p.y]), h: 5.2, stem: 1 },
+  cokanj: { out: [[0, 0], [1.0, 0], ...curve([[1.12, .08], [1.42, .9], [1.3, 1.9], [.52, 3.0], [.40, 3.9], [.44, 4.9], [.62, 5.3]], 30).map(p => [p.x, p.y])], inn: curve([[.54, 5.3], [.36, 4.9], [.32, 3.9], [.44, 3.02], [1.2, 1.9], [1.32, .95], [.95, .3], [0, .22]], 34).map(p => [p.x, p.y]), h: 5.3 },
+  mug: { out: [[0, 0], [1.6, 0], [1.68, .14], [1.76, 6.0]], inn: [[1.64, 6.0], [1.56, .85], [1.3, .62], [0, .6]], h: 6, handle: [1.72, 3.1, 1.45, .2] },
+  pint: { out: [[0, 0], [1.42, 0], [1.5, .12], [1.98, 8.0]], inn: [[1.88, 8.0], [1.42, .85], [1.2, .62], [0, .6]], h: 8 },
+  cup: { out: [[0, .3], [1.0, .3], [1.1, .42], ...curve([[1.15, .5], [1.95, 1.3], [2.3, 2.9]], 14).map(p => [p.x, p.y])], inn: curve([[2.16, 2.9], [1.82, 1.4], [1.0, .62], [0, .58]], 18).map(p => [p.x, p.y]), h: 2.9, ceramic: 1, handle: [2.74, 1.9, .66, .17] },
+  small: { out: [[0, .25], [.75, .25], [.85, .35], ...curve([[.9, .42], [1.4, 1.1], [1.55, 2.5]], 14).map(p => [p.x, p.y])], inn: curve([[1.43, 2.5], [1.28, 1.2], [.75, .55], [0, .5]], 18).map(p => [p.x, p.y]), h: 2.5, ceramic: 1, handle: [1.86, 1.45, .5, .14] }
+};
+export function radiusAt(G, y) { const p = G.inn; for (let i = 0; i < p.length - 1; i++) if (y <= p[i][1] && y >= p[i + 1][1]) { const d = p[i][1] - p[i + 1][1]; return d < 1e-4 ? p[i][0] : lerp(p[i + 1][0], p[i][0], (y - p[i + 1][1]) / d); } return y > p[0][1] ? p[0][0] : 0; }
+export const bottomOf = G => G.inn[G.inn.length - 1][1];
+export function lathe(pts, m, n = 64) { return new T.Mesh(new T.LatheGeometry(pts.map(p => new T.Vector2(Math.max(0, p[0]), p[1])), n), m); }
+/** cijela čaša: stražnje plohe → (sadržaj) → prednje plohe */
+export function buildGlass(name, o = {}) {
+  const G = GLASS[name], back = new T.Group(), front = new T.Group(), rim = G.out[G.out.length - 1];
+  if (G.ceramic) {
+    const m = lit({ color: o.cup || '#f4efe6', gloss: .55 }); back.add(lathe([...G.out, ...G.inn], m));
+    const sa = lathe([[0, .02], [1.6, 0], [3.0, .2], [3.35, .38], [3.32, .46], [2.9, .3], [1.5, .12], [0, .12]], m); sa.scale.setScalar(G.h / 2.9); back.add(sa);
+    const h = new T.Mesh(new T.TorusGeometry(G.handle[2], G.handle[3], 12, 32), m); h.position.set(G.handle[0], G.handle[1], 0); back.add(h);
+    back.children.forEach(c => c.renderOrder = 1); return { G, back, front, mats: [m] };
+  }
+  const mb = glassMat(T.BackSide, o.tint, o.frost), mf = glassMat(T.FrontSide, o.tint, o.frost), rm = glassMat(T.DoubleSide, o.tint, 0); rm.uniforms.uK.value = 1.5;
+  const O = lathe(G.out, mb), I = lathe(G.inn, mb); O.renderOrder = 1; I.renderOrder = 2; back.add(O, I);
+  const O2 = lathe(G.out, mf), I2 = lathe(G.inn, mf); I2.renderOrder = 20; O2.renderOrder = 21; front.add(I2, O2);
+  const r = (rim[0] + G.inn[0][0]) / 2, R = new T.Mesh(new T.TorusGeometry(r, (rim[0] - G.inn[0][0]) / 2 + .012, 10, 80), rm); R.rotation.x = PI / 2; R.position.y = G.h; R.renderOrder = 22; front.add(R);
+  if (G.handle) for (const [m, k, g] of [[mb, 1, back], [mf, 21, front]]) { const h = new T.Mesh(new T.TorusGeometry(G.handle[2], G.handle[3], 14, 48), m); h.scale.set(.85, 1.05, 1); h.position.set(G.handle[0], G.handle[1], 0); h.renderOrder = k; g.add(h); }
+  return { G, back, front, mats: [mb, mf, rm] };
+}
+
+/* ---------- tekućina u čaši ---------- */
+const NA = 48, NH = 26, NC = 5;
+function liquidGeo() {
+  const g = new T.BufferGeometry(), nv = (NA + 1) * (NH + 1) + 2 * (NA + 1) * (NC + 1), idx = [];
+  for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2], ['aY', 1], ['aTop', 1]]) g.setAttribute(k, new T.BufferAttribute(new Float32Array(nv * n), n));
+  const quad = (o, rows, flip) => { for (let j = 0; j < rows; j++) for (let i = 0; i < NA; i++) { const a = o + j * (NA + 1) + i, b = a + 1, c = a + NA + 1, d = c + 1; flip ? idx.push(a, c, b, b, c, d) : idx.push(a, b, c, b, d, c); } };
+  quad(0, NH, false); quad((NA + 1) * (NH + 1), NC, true); quad((NA + 1) * (NH + 1) + (NA + 1) * (NC + 1), NC, false); g.setIndex(idx); return g;
+}
+function fillGeo(g, G, y0, y1, gap = .02) {
+  const A = g.attributes, P = A.position.array, N = A.normal.array, Y = A.aY.array, TP = A.aTop.array; let k = 0;
+  const put = (x, y, z, nx, ny, nz, t) => { P[k * 3] = x; P[k * 3 + 1] = y; P[k * 3 + 2] = z; N[k * 3] = nx; N[k * 3 + 1] = ny; N[k * 3 + 2] = nz; Y[k] = y; TP[k] = t; k++; };
+  for (let j = 0; j <= NH; j++) { const y = lerp(y0, y1, j / NH), r = Math.max(0, radiusAt(G, y) - gap), e = .03, sl = (radiusAt(G, y + e) - radiusAt(G, Math.max(bottomOf(G), y - e))) / (2 * e), l = Math.hypot(1, sl);
+    for (let i = 0; i <= NA; i++) { const a = i / NA * TAU, s = Math.sin(a), c = Math.cos(a); put(s * r, y, c * r, s / l, -sl / l, c / l, j === NH ? 1 : 0); } }
+  for (const [y, s, t] of [[y1, 1, 2], [y0, -1, 0]]) { const R = Math.max(0, radiusAt(G, y) - gap); for (let j = 0; j <= NC; j++) { const r = R * j / NC; for (let i = 0; i <= NA; i++) { const a = i / NA * TAU; put(Math.sin(a) * r, y, Math.cos(a) * r, 0, s, 0, t); } } }
+  A.position.needsUpdate = A.normal.needsUpdate = A.aY.needsUpdate = A.aTop.needsUpdate = true;
+}
+export class Liquid {
+  constructor(G, fc) {
+    this.G = G; this.g = new T.Group(); this.b0 = bottomOf(G) + .01; this.mb = liquidMat(T.BackSide); this.mf = liquidMat(T.FrontSide); this.mf.uniforms = Object.assign({}, this.mb.uniforms, { uAl: { value: .5 } });
+    this.parts = []; for (let i = 0; i < 4; i++) { const g = liquidGeo(), a = new T.Mesh(g, this.mb), b = new T.Mesh(g, this.mf); a.renderOrder = 5; b.renderOrder = 14; a.frustumCulled = b.frustumCulled = false; this.g.add(a, b); this.parts.push([a, b, g]); }
+    this.foam = new T.Mesh(liquidGeo(), foamMat(fc)); this.foam.renderOrder = 15; this.foam.frustumCulled = false; this.g.add(this.foam);
+  }
+  /** s: { lv, c:[hex→Vector3], p:[y], soft, swirl, cloud, al, glow, foam, wave } ; e: rastavljanje 0..1 */
+  set(s, e = 0) {
+    const u = this.mb.uniforms, top = s.lv, on = top > this.b0 + .015;
+    for (let i = 0; i < NL; i++) { u.uC.value[i].copy(s.c[i]); u.uP.value[i] = s.p[i]; }
+    u.uSoft.value = s.soft; u.uSwirl.value = s.swirl; u.uCloud.value = s.cloud; u.uAl.value = Math.min(1, s.al + .15); this.mf.uniforms.uAl.value = s.al * .55; u.uGlow.value = s.glow; u.uWave.value = s.wave;
+    const cuts = [this.b0], n = e > 0 ? Math.max(2, s.n) : 1;
+    if (n > 1) { for (let i = 1; i < n; i++) cuts.push(s.n > 1 ? s.p[i] : lerp(this.b0, top, i / n)); } cuts.push(top);
+    this.parts.forEach(([a, b, g], i) => { a.visible = b.visible = on && i < n; if (!a.visible) return; fillGeo(g, this.G, cuts[i], cuts[i + 1]); a.position.y = b.position.y = e * (i - (n - 1) / 2 + .3) * .85; });
+    const f = this.foam; f.visible = on && s.foam > .02 && e < .02; if (f.visible) fillGeo(f.geometry, this.G, top - .02, Math.min(this.G.h + .1, top + s.foam), .015);
+    f.position.y = 0;
+  }
+}
+
+/* ---------- ukrasi ---------- */
+const cache = {};
+function tex(key, w, h, draw) { if (cache[key]) return cache[key]; const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.NoColorSpace; t.anisotropy = 4; return cache[key] = t; }
+const CIT = { lime: ['#4f8f1e', '#eaf5c9', '#b5d95a', '#8fbf32', 9], lemon: ['#f0c419', '#fff8dc', '#fbe66a', '#f2cf2e', 9], orange: ['#f08a12', '#ffeccb', '#ffb03a', '#f58a12', 10], pink: ['#e8734a', '#ffe9dc', '#f98a72', '#e9553f', 10] };
+function citTex(k) {
+  const [rind, pith, a, b, n] = CIT[k];
+  return tex('cit' + k, 256, 256, (x) => {
+    x.translate(128, 128); x.fillStyle = rind; x.beginPath(); x.arc(0, 0, 128, 0, 7); x.fill(); x.fillStyle = pith; x.beginPath(); x.arc(0, 0, 117, 0, 7); x.fill();
+    const R = rng(k.length + 3);
+    for (let i = 0; i < n; i++) { const t0 = i / n * TAU + .045, t1 = (i + 1) / n * TAU - .045, m = (t0 + t1) / 2; x.save(); x.beginPath(); x.moveTo(Math.cos(m) * 11, Math.sin(m) * 11); x.lineTo(Math.cos(t0) * 98, Math.sin(t0) * 98); x.quadraticCurveTo(Math.cos(m) * 116, Math.sin(m) * 116, Math.cos(t1) * 98, Math.sin(t1) * 98); x.closePath(); x.lineJoin = 'round';
+      const g = x.createRadialGradient(0, 0, 8, 0, 0, 108); g.addColorStop(0, a); g.addColorStop(.6, a); g.addColorStop(1, b); x.fillStyle = g; x.fill(); x.clip();
+      for (let j = 0; j < 46; j++) { const r = 20 + R() * 84, q = lerp(t0, t1, R()), l = 7 + R() * 13; x.strokeStyle = R() > .5 ? 'rgba(255,255,255,.34)' : 'rgba(150,90,0,.10)'; x.lineWidth = 1.6 + R() * 2; x.lineCap = 'round'; x.beginPath(); x.moveTo(Math.cos(q) * r, Math.sin(q) * r); x.lineTo(Math.cos(q) * (r + l), Math.sin(q) * (r + l)); x.stroke(); } x.restore(); }
+  });
+}
+const pick = (g, order = 9) => { g.traverse(o => { if (o.isMesh) o.renderOrder = order; }); return g; };
+export const MAKE = {
+  /** kolut citrusa (stoji okomito, u ravnini XY) */
+  wheel(k = 'lime', r = 1.05, half = false) {
+    const g = new T.Group(), a0 = 0, al = half ? PI : TAU, rind = lit({ color: CIT[k][0], gloss: .5, bump: .5 }), face = lit({ map: citTex(k), gloss: .55, trans: .55 });
+    const e = new T.CylinderGeometry(r, r, .2, 48, 1, true, a0, al); const m = new T.Mesh(e, rind); m.rotation.x = PI / 2; if (half) m.rotation.set(PI / 2, 0, 0); g.add(m);
+    for (const s of [1, -1]) { const c = new T.Mesh(new T.CircleGeometry(r, 48, half ? -PI / 2 : 0, al), face); c.position.z = s * .1; if (half) c.rotation.z = 0; g.add(c); }
+    if (half) { const w = new T.Mesh(new T.PlaneGeometry(.2, r * 2), lit({ color: CIT[k][2], gloss: .5, trans: .4 })); w.rotation.y = PI / 2; g.add(w); m.rotation.set(PI / 2, 0, 0); }
+    return pick(g);
+  },
+  /** kriška (četvrtina) */
+  wedge(k = 'lime', r = .85) {
+    const g = new T.Group(), rind = lit({ color: CIT[k][0], gloss: .5, bump: .5 }), s = new T.Mesh(new T.SphereGeometry(r, 24, 16, 0, PI / 2.6, .12, PI - .24), rind); g.add(s);
+    for (const a of [0, PI / 2.6]) { const c = new T.Mesh(new T.CircleGeometry(r * .985, 28, -PI / 2, PI), lit({ map: citTex(k), gloss: .5, trans: .5 })); const q = new T.Group(); q.add(c); c.rotation.y = PI; q.rotation.y = a; g.add(q); }
+    g.children[0].geometry.computeVertexNormals(); return pick(g);
+  },
+  leaf(s = 1, c = '#3f9d46') {
+    const t = tex('leaf' + c, 128, 192, (x, w, h) => { x.beginPath(); x.moveTo(64, 188); x.bezierCurveTo(-8, 140, 8, 40, 64, 4); x.bezierCurveTo(120, 40, 136, 140, 64, 188); const g = x.createLinearGradient(0, 0, 128, 0); g.addColorStop(0, '#fff'); g.addColorStop(.49, '#cfe8c4'); g.addColorStop(.51, '#9ec795'); g.addColorStop(1, '#e8ffe0'); x.fillStyle = g; x.fill(); x.clip(); x.strokeStyle = 'rgba(20,70,25,.55)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(64, 188); x.lineTo(64, 8); for (let i = 0; i < 7; i++) { const y = 165 - i * 22; x.moveTo(64, y); x.quadraticCurveTo(92, y - 8, 118, y - 30); x.moveTo(64, y); x.quadraticCurveTo(36, y - 8, 10, y - 30); } x.stroke(); });
+    const g = new T.PlaneGeometry(.95 * s, 1.45 * s, 8, 10); g.translate(0, .72 * s, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / s, y = p.getY(i) / s; p.setZ(i, (Math.abs(x) * .42 - Math.pow(y, 2) * .16 + Math.sin(x * 14 + y * 9) * .022) * s); } g.computeVertexNormals();
+    return pick(new T.Mesh(g, lit({ color: c, map: t, cut: .5, gloss: .38, trans: .7 })));
+  },
+  sprig(s = 1) { const g = new T.Group(), R = rng(4); const st = new T.Mesh(new T.CylinderGeometry(.05, .06, 1.7, 8), lit({ color: '#5a8a3c' })); st.position.y = -.4; g.add(st); for (let i = 0; i < 9; i++) { const l = this.leaf(.62 + (i < 5 ? .42 : 0) * (1 - i * .05), i % 2 ? '#3f9d46' : '#57b653'); l.position.y = i < 5 ? .1 : .45; l.rotation.set(-(i < 5 ? 1.0 : .45) + R() * .2, i * 2.4, 0, 'YXZ'); g.add(l); } g.scale.setScalar(s); return pick(g); },
+  cherry(c = '#c8102e') { const g = new T.Group(), b = new T.SphereGeometry(.52, 32, 24), p = b.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, z); if (y > .2) p.setY(i, y - Math.max(0, .26 - r) * .7); } b.computeVertexNormals(); g.add(new T.Mesh(b, lit({ color: c, gloss: 1.5, trans: .3 }))); const cu = new T.CatmullRomCurve3([new V3(0, .32, 0), new V3(.08, .9, 0), new V3(.42, 1.6, .1)]); g.add(new T.Mesh(new T.TubeGeometry(cu, 16, .035, 8), lit({ color: '#6b7a2a' }))); return pick(g); },
+  olive() { const g = new T.Group(), b = new T.Mesh(new T.SphereGeometry(.42, 28, 20), lit({ color: '#8f9a2e', gloss: .9, trans: .2 })); b.scale.set(1.28, 1, 1); g.add(b); const p = new T.Mesh(new T.SphereGeometry(.16, 14, 10), lit({ color: '#d8361e', gloss: .8 })); p.position.x = .46; g.add(p); return pick(g); },
+  pick(n = 2, l = 4.6) { const g = new T.Group(), s = new T.Mesh(new T.CylinderGeometry(.04, .04, l, 8), metalMat('#ffe2a0')); s.rotation.z = PI / 2; g.add(s); const k = new T.Mesh(new T.SphereGeometry(.13, 16, 12), metalMat('#ffd98a')); k.position.x = l / 2; g.add(k); for (let i = 0; i < n; i++) { const o = this.olive(); o.position.x = -l * .22 + i * 1.12; o.rotation.x = i; g.add(o); } return pick(g); },
+  pineapple() { const g = new T.Group(), t = tex('pine', 256, 256, x => { const q = x.createRadialGradient(128, 250, 10, 128, 250, 250); q.addColorStop(0, '#fff6b8'); q.addColorStop(.6, '#ffe14e'); q.addColorStop(1, '#f2b81e'); x.fillStyle = q; x.fillRect(0, 0, 256, 256); x.strokeStyle = 'rgba(205,140,10,.38)'; x.lineWidth = 3; for (let i = -9; i < 10; i++) { x.beginPath(); x.moveTo(128, 262); x.lineTo(128 + i * 26, 0); x.stroke(); } });
+    const sh = new T.Shape(); sh.moveTo(0, -1.15); sh.lineTo(Math.cos(PI / 2 - .5) * 2.05, -1.15 + Math.sin(PI / 2 - .5) * 2.05); sh.absarc(0, -1.15, 2.05, PI / 2 - .5, PI / 2 + .5, false); sh.closePath(); const e = new T.ExtrudeGeometry(sh, { depth: .28, bevelEnabled: true, bevelSize: .04, bevelThickness: .04, bevelSegments: 2, curveSegments: 14 }); e.translate(0, 0, -.14); const u = e.attributes.uv, p = e.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, p.getX(i) / 2.1 + .5, (p.getY(i) + 1.15) / 2.1);
+    g.add(new T.Mesh(e, lit({ map: t, gloss: .55, trans: .5 }))); const rk = new T.Mesh(new T.CylinderGeometry(2.1, 2.1, .4, 18, 1, true, PI - .52, 1.04), lit({ color: '#a8762a', bump: 1.3, gloss: .2 })); rk.rotation.x = PI / 2; rk.position.y = -1.15; g.add(rk);
+    for (let i = 0; i < 6; i++) { const l = this.leaf(1, i % 2 ? '#3f8f3c' : '#6cb04a'); l.scale.set(.42, 1.35 + (i % 3) * .3, 1); l.position.set((i - 2.5) * .15, .82, (i % 2) * .16 - .08); l.rotation.set(-.25 + (i % 3) * .16, 0, -(i - 2.5) * .2); g.add(l); } return pick(g); },
+  umbrella(a = '#ff4f7a', b = '#ffd04a') { const g = new T.Group(), t = tex('umb' + a + b, 256, 64, x => { for (let i = 0; i < 12; i++) { x.fillStyle = i % 2 ? a : b; x.fillRect(i * 256 / 12, 0, 22, 64); } x.fillStyle = 'rgba(255,255,255,.6)'; x.fillRect(0, 48, 256, 5); x.fillStyle = 'rgba(0,0,0,.18)'; for (let i = 0; i < 12; i++) x.fillRect(i * 256 / 12, 0, 1.6, 64); }); const c = new T.Mesh(new T.ConeGeometry(1.35, .62, 12, 1, true), lit({ map: t, gloss: .1, trans: .8 })); c.position.y = 1.5; g.add(c); const s = new T.Mesh(new T.CylinderGeometry(.035, .035, 3.6, 8), lit({ color: '#e8cf9e' })); s.position.y = .1; g.add(s); const k = new T.Mesh(new T.SphereGeometry(.08, 10, 8), lit({ color: b })); k.position.y = 1.86; g.add(k); return pick(g); },
+  straw(c = '#f4efe6', l = 9, c2) { const t = c2 && tex('str' + c + c2, 32, 256, (x) => { x.fillStyle = c; x.fillRect(0, 0, 32, 256); x.fillStyle = c2; for (let i = -1; i < 9; i++) { x.beginPath(); x.moveTo(0, i * 32); x.lineTo(32, i * 32 + 32); x.lineTo(32, i * 32 + 48); x.lineTo(0, i * 32 + 16); x.fill(); } }); return pick(new T.Mesh(new T.CylinderGeometry(.12, .12, l, 16, 1, true), lit({ color: t ? '#ffffff' : c, map: t, gloss: .4 }))); },
+  twist(k = 'lemon', s = 1) { const pts = [], n = 60; const g = new T.BufferGeometry(), P = [], I = [], UV = []; for (let i = 0; i <= n; i++) { const t = i / n, a = t * 4.4 * PI, r = .34 + t * .1, y = (t - .5) * 2.3, w = .2 * Math.sin(PI * clamp(t, .06, .94)); P.push(Math.cos(a) * r, y + w, Math.sin(a) * r, Math.cos(a) * r * .92, y - w, Math.sin(a) * r * .92); UV.push(t, 1, t, 0); if (i < n) { const o = i * 2; I.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } } g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeVertexNormals(); const m = new T.Mesh(g, lit({ color: CIT[k][0], gloss: .6, bump: .35, trans: .4 })); m.scale.setScalar(s); return pick(m); },
+  chilli() { const g = new T.Group(), cu = new T.CatmullRomCurve3([new V3(0, 1.3, 0), new V3(.16, .5, 0), new V3(.02, -.5, 0), new V3(-.5, -1.35, 0)]), e = new T.TubeGeometry(cu, 40, .27, 16), p = e.attributes.position, fr = 17; for (let i = 0; i < p.count; i++) { const ring = Math.floor(i / fr), t = ring / 40, c = cu.getPointAt(t), k = Math.pow(1 - t, .6) * (t < .06 ? .75 + t * 4 : 1); p.setXYZ(i, c.x + (p.getX(i) - c.x) * k, c.y + (p.getY(i) - c.y) * k, c.z + (p.getZ(i) - c.z) * k); } e.computeVertexNormals(); g.add(new T.Mesh(e, lit({ color: '#d3141c', gloss: 1.4 }))); const s = new T.Mesh(new T.CylinderGeometry(.06, .2, .5, 10), lit({ color: '#4c8a32' })); s.position.set(-.03, 1.5, 0); g.add(s); return pick(g); },
+  cinnamon() { const m = lit({ color: '#8a4f26', bump: 1.1, gloss: .15 }), g = new T.Group(); for (const x of [-.13, .13]) { const c = new T.Mesh(new T.CylinderGeometry(.15, .15, 5.2, 14, 1, true, x < 0 ? .4 : -2.7, 5.4), m); c.position.x = x; g.add(c); } return pick(g); },
+  bean() { const b = new T.SphereGeometry(.24, 18, 14), p = b.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setY(i, y > 0 ? y * .75 - Math.max(0, .07 - Math.abs(p.getZ(i))) * 1.1 : y * .5); p.setX(i, x * 1.4); } b.computeVertexNormals(); return pick(new T.Mesh(b, lit({ color: '#4a2716', gloss: .7 }))); },
+  cream() { const pts = [], g = new T.Group(), m = lit({ color: '#fffaf0', gloss: .25, trans: .3 }); for (let k = 0; k < 3; k++) { const e = new T.TorusGeometry(1.15 - k * .4, .42 - k * .06, 14, 60), p = e.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)), s = 1 + Math.sin(a * 9 + k * 2) * .045; p.setXYZ(i, p.getX(i) * s, p.getY(i) * s, p.getZ(i) + Math.sin(a) * .06); } e.computeVertexNormals(); const t = new T.Mesh(e, m); t.rotation.x = PI / 2; t.position.y = k * .5; g.add(t); } const c = new T.Mesh(new T.ConeGeometry(.42, .85, 20), m); c.position.y = 1.55; g.add(c); return pick(g); },
+  cube(s = 1) { const m = new T.Mesh(new RoundedBoxGeometry(s, s * .92, s, 3, s * .16), iceMat()); return pick(m, 8); },
+  shaker() { const m = metalMat('#f2ede4', .12), g = new T.Group(); g.add(lathe([[0, 0], [1.25, 0], [1.35, .15], [1.75, 4.6], [1.78, 4.7]], m), lathe([[1.8, 4.6], [1.72, 5.2], [1.15, 6.0], [1.05, 6.15]], m), lathe([[1.1, 6.1], [1.08, 6.9], [.9, 7.15], [0, 7.2]], m)); return pick(g, 25); },
+  muddler() { const m = lit({ color: '#9a6234', gloss: .35, bump: .4 }); return pick(lathe([[0, 0], [.62, .02], [.68, .2], [.62, 1.1], [.36, 1.9], [.3, 6], [.42, 7.6], [.38, 8.2], [0, 8.3]], m, 32), 9); },
+  spoon() { const g = new T.Group(), m = metalMat('#f4f0e8'), b = new T.Mesh(new T.SphereGeometry(.7, 26, 14, 0, TAU, PI * .52, PI * .48), m); b.scale.set(1, .42, .72); g.add(b); const h = new T.Mesh(new T.CylinderGeometry(.06, .06, 8, 10), m); h.position.set(4.4, 1.3, 0); h.rotation.z = -PI / 2 + .33; g.add(h); return pick(g, 23); }
+};
+export { v3c, tex };

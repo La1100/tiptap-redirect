@@ -197,6 +197,9 @@ def build_pages():
                 else:
                     shutil.copy2(src, dst)
     shutil.copy2(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'live', 'bure-og.jpg'), os.path.join(OUT, 'bure-bar', 'og-image.jpg'))
+    name, bundle = IZGLED.bar3d()
+    os.makedirs(os.path.join(OUT, 'bar'))
+    open(os.path.join(OUT, 'bar', name), 'wb').write(bundle)
     shutil.copytree(os.path.join(DEMO, 'hi'), os.path.join(OUT, 'hi'))
     print('v/:', n, 'stranica,', st, 'preusmjeravanja (nije u paketu)')
 
