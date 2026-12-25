@@ -212,7 +212,7 @@ GRUPA = [
     ("const KIND={call:['🔔','zove konobara'],", "const KIND={call:['🍾','ponuda za stol'],", 1),
     ("${k[1]}${x.kind==='order'?' · '+money(x.total):''}", "${x.kind==='call'&&x.note?esc(x.note):k[1]}${x.kind==='order'?' · '+money(x.total):''}", 1),
     ("pl(v.live.open,'zove sada','zovu sada','zove sada')", "pl(v.live.open,'čeka konobara','čekaju konobara','čeka konobara')", 1),
-    ("<b id=\"clk\"></b></span></div>", "<b id=\"clk\"></b></span><a href=\"/v/grupa/izvjestaj/\" style=\"font-size:13px;font-weight:800;text-decoration:none;color:#16120a;background:var(--gold2);border-radius:11px;padding:9px 12px;white-space:nowrap\">📄 Mjesečni izvještaj</a></div>", 1),
+    ("<b id=\"clk\"></b></span></div>", "<b id=\"clk\"></b></span><a href=\"/v/grupa/izvjestaj/\" style=\"font-size:13px;font-weight:800;text-decoration:none;color:#16120a;background:var(--gold2);border-radius:11px;padding:9px 12px;white-space:nowrap\">Mjesečni izvještaj</a></div>", 1),
     ("let D=null;\n", GRUPA_HELPERS, 1),
     ("$('#kp').innerHTML=[[R_,", "$('#kp').innerHTML=(!V.some(REZ)?KP2(V,sum,openNow,U_):[[R_,", 1),
     ("pročitanih poruka'),U_>0]]\n    .map(([b,s,h])=>", "pročitanih poruka'),U_>0]])\n    .map(([b,s,h])=>", 1),
@@ -223,7 +223,7 @@ GRUPA = [
     ("· ${esc(TOP[f.topic]||f.topic)} ·", "· ${f.stars?`<span style=\"color:var(--gold2,#f2c872)\">${'★'.repeat(f.stars)}<span style=\"opacity:.28\">${'★'.repeat(5-f.stars)}</span></span> ${f.stars}/5 · `:''}${esc(TOP[f.topic]||f.topic)} ·", 1),
     ("'bez rezervacija · '+dayLbl", "dayLbl", 1),
     ("[['📖 Digitalni cjenik','cijene, rasprodano i akcije mijenja voditelj sam'],['📅 Rezervacije s tlocrtom','gost bira stol i jamči karticom — hostesa skenira ulaznicu, voditelj odmah zna tko je stigao'],['🔔 Poziv konobara','gost zove konobara jednim dodirom — vidi se brzina reakcije'],['⭐ Recenzije i poruke','Google recenzije + anonimne poruke voditelju i direktorima'],['🔐 Voditelji i direktori','voditelj vidi svoj lokal, direktori sve — svatko svojim PIN-om']]",
-     "[['📖 Digitalni cjenik','cijene, rasprodano i akcije mijenja voditelj sam'],['⭐ Ocjene i Google recenzije','gost ocjenjuje u cjeniku: 5★ vodi ravno na Google, slabija ocjena stiže voditelju i direktorima'],['🍾 Ponude za stol','gost odabere kombo ili 1AM Special i obavijesti osoblje — voditelj šalje konobara (Q Club, Kafanica, Bure Bar)'],['📄 Mjesečni izvještaj','otvaranja cjenika, ocjene, Google recenzije i ponude po lokalu — za ispis ili PDF'],['🔐 Voditelji i direktori','voditelj vidi svoj lokal, direktori sve — svatko svojim PIN-om']]", 1),
+     "[['📖 Digitalni cjenik','cijene, rasprodano i akcije mijenja voditelj sam'],['⭐ Ocjene i Google recenzije','gost ocjenjuje u cjeniku: 5★ vodi ravno na Google, slabija ocjena stiže voditelju i direktorima'],['🍾 Ponude za stol','gost odabere kombo ili 1AM Special i obavijesti osoblje — voditelj šalje konobara (Q Club, Kafanica, Bure Bar)'],['Mjesečni izvještaj','otvaranja cjenika, ocjene, Google recenzije i ponude po lokalu — za ispis ili PDF'],['🔐 Voditelji i direktori','voditelj vidi svoj lokal, direktori sve — svatko svojim PIN-om']]", 1),
     ("Rezervacije, gosti, pozivi sa stolova i poruke gostiju iz sva četiri lokala — na jednom ekranu.",
      "Cjenik, ocjene gostiju, ponude sa stolova i poruke iz sva četiri lokala — na jednom ekranu.", 1),
 ]

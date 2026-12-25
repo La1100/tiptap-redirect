@@ -66,6 +66,13 @@ CORE = [
 ]
 
 GUEST = [
+    ('"id": "heineken-draft", "name": "Heineken (točeno)"', '"id": "heineken-draft", "name": "Heineken (točeno)", "nameEn": "Heineken (draught)"', {'bure-bar': 1}),
+    ('"id": "heineken-toceno", "name": "Heineken (točeno)"', '"id": "heineken-toceno", "name": "Heineken (točeno)", "nameEn": "Heineken (draught)"', {'brooklyn': 2}),
+    # traka stola: promjena jezika odmah mijenja i natpise na njoj
+    ("    document.body.appendChild(b);\n    paintBar();\n  }\n  let lastSig = null;", "    document.body.appendChild(b); b._l = M && M.lang;\n    paintBar();\n  }\n  let lastSig = null;\n  new MutationObserver(() => { const b = document.getElementById('ttbar'); if (b && M && b._l !== M.lang) { b.remove(); lastSig = null; bar(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });", 1),
+    # engleski: decimalna točka i u ponudama za stol i kod točenog piva
+    ("<small>${esc(l.x.vol)}", "<small>${esc(M.lang === 'en' ? String(l.x.vol).replace(',', '.') : l.x.vol)}", {'q-club': 1, 'kafanica': 1, 'bure-bar': 1}),
+    ('aria-pressed="${k===size}">${l}</button>', 'aria-pressed="${k===size}">${lang===\'en\'?l.replace(\',\',\'.\'):l}</button>', {'bure-bar': 1, 'brooklyn': 1}),
     # čaše koje lokali stvarno imaju (Larijeve slike, 25. 12.): visoka kristalna na nozi i niska kristalna
     ("const GL={\n", "const CASA={mojito:'tall','tom-collins':'tall','mango-fusion':'tall','mai-tai':'rocks','finlandia-caipiroska':'rocks','la-terra-spritz':'wine',limunada:'amer'};\nconst GL={\n amer:{o:'M24 66 L30 146 H90 L96 66',c:'M26.2 68 L31.6 139 H88.4 L93.8 68 Z',x:'<path d=\"M31 140 H89\" stroke-width=\"6\" />',t:76,b:139,gx:92,gy:66},\n tall:{o:'M26 16 V66 C26 82 40 88 60 89 C80 88 94 82 94 66 V16',c:'M28.4 18 V66 C28.4 80 42 85.6 60 86.6 C78 85.6 91.6 80 91.6 66 V18 Z',x:'<path d=\"M57 89 L55 140 M63 89 L65 140 M36 148 C43 141 77 141 84 148 Z\"/><path d=\"M29 54 L52 84 M44 54 L70 85 M60 54 L38 82 M60 54 L82 82 M76 54 L50 85 M91 54 L68 84 M60 26 V50 M50 36 L57 48 M70 36 L63 48\" stroke-width=\"1.2\" opacity=\".55\"/>',t:28,b:86,gx:91,gy:16},\n", 1),
     (" ITEMS.push(it);BYID[it.id]=it;", " if(it.recipe&&CASA[it.id])it.recipe.glass=CASA[it.id];ITEMS.push(it);BYID[it.id]=it;", 1),
@@ -130,6 +137,8 @@ GUEST = [
     ("Pošalji anonimno", "Pošaljite anonimno", OTHERS_2),
     ('"Rezervirajte stol online ili telefonom."', '"Dodatne informacije"', {'bure-bar': 1}),
     ('"Book a table online or by phone."', '"More information"', {'bure-bar': 1}),
+    # tražilica: najprije početak riječi ("jack" ne smije naći "ledenjačke"), tek onda bilo gdje
+    ("let hits=ITEMS.filter(it=>visibleItem(it)&&toks.every(k=>it._h.includes(k)));", "const wd=toks.map(k=>new RegExp('(^|[^a-z0-9])'+k.replace(/[^a-z0-9]/g,'\\\\$&')));let hits=ITEMS.filter(it=>visibleItem(it)&&wd.every(r=>r.test(it._h)));if(!hits.length)hits=ITEMS.filter(it=>visibleItem(it)&&toks.every(k=>it._h.includes(k)));", {'bure-bar': 1}),
 ]
 
 ADMIN_SPECIAL = r"""/* ---------- posebno radno vrijeme (blagdani): gost ga odmah vidi na vrhu cjenika i uz radno vrijeme ---------- */
@@ -157,6 +166,9 @@ function renderMenu(){
 """
 
 ADMIN = [
+    # čisti gumbi i naslovi bez emojija
+    ('id="saveCfg">💾 Spremi', 'id="saveCfg">Spremi', 1),
+    ('<span style="font-size:28px;line-height:1">🏰</span>', '', {'q-club': 0, 'kafanica': 0, 'bure-bar': 1, 'brooklyn': 0}),
     ("function renderMenu(){\n", ADMIN_SPECIAL, 1),
     ("  if(base){const days=p?p.days:base.days;", "  h+=spCard(m);\n  if(base){const days=p?p.days:base.days;", 1),
     ("  const mq=$('#mq');mq.oninput=", "  spWire();\n  const mq=$('#mq');mq.oninput=", 1),

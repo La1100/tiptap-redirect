@@ -5,7 +5,8 @@
   'use strict';
   const SRC = '__BAR3D__', RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ok = (() => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return false; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; } })();
-  if (!ok || (navigator.connection && navigator.connection.saveData)) return;
+  const net = navigator.connection || {};
+  if (!ok || net.saveData || /2g/.test(net.effectiveType || '') || (navigator.deviceMemory || 4) < 1) return;   // štednja podataka, jako spora veza ili jako slab mobitel: ostaju crteži
   let mod = null, dead = false; const ACT = new Set();
   const load = () => mod || (mod = import(SRC).then(m => { m.onLost(() => { dead = true; [...ACT].forEach(s => s.fail()); }); return m; }).catch(e => { mod = null; throw e; }));
   const st = document.createElement('style'); st.textContent = `
@@ -90,16 +91,16 @@
     /** ponuda za stol: 3D kibla preko postojeće pozadine i sata */
     combo(api, c, el) {
       if (dead) return; const sp = c.kind === 'special', fx = el.querySelector('.tk-fx'); [...el.children].slice([...el.children].indexOf(el.querySelector('.tk-front')) + 1).forEach(x => { if (x !== fx) x.classList.add('b3-old'); }); let s = null, want = 0;
-      const mk = () => { if (s || dead) return; s = new Stage(el, m => m.kiblaIz(c), {}); s.t = want; }; const o = { play: api.play, pop: api.pop, vis: api.vis, stop: api.stop };
+      const mk = () => { if (s || dead) return; s = new Stage(el, m => (window.TTSL ? TTSL.ready : Promise.resolve()).then(() => m.kiblaIz(c)), {}); s.t = want; }; const o = { play: api.play, pop: api.pop, vis: api.vis, stop: api.stop };
       api.play = () => { o.play(); want = 0; if (s) s.seek(0); }; api.pop = () => { o.pop(); if (s && sp) s.seek(1.55); else want = 1.55; };
       api.vis = v => { if (v) mk(); o.vis(v); if (s) s.sheet = !!el.closest('.sheet'); }; api.stop = () => { o.stop(); if (s) { s.stop(); s = null; } };
     }
   };
   /** oštra fotografija ako postoji (../hi), inače sličica iz cjenika */
   function photo(it, d) {
-    const im = d.querySelector('.hero-ico img'), H = window.TT_HI, e = H && H.m && H.m[it.id], base = im ? im.src : null; if (!e || !window.TTX || !TTX.hi) return base;
-    const hi = TTX.hi(e[0]).then(o => (o && o[e[1]]) || base).catch(() => base); let kasni = 0;
-    hi.then(u => { if (kasni && u !== base) { const s = cur; if (s && s.ready) s.ready.then(() => { if (cur === s && s.o && !dead) s.m.novaSlika(s.o, u).then(() => kick()); }); } });
+    const im = d.querySelector('.hero-ico img'), H = window.TT_HI, e = H && H.m && H.m[it.id], b0 = im ? im.getAttribute('src') : null, base = b0 && window.TTSL ? TTSL.url(b0) : b0; if (!e || !window.TTX || !TTX.hi) return base;
+    let bv = null; Promise.resolve(base).then(v => { bv = v; }); const hi = TTX.hi(e[0]).then(o => (o && o[e[1]]) || base).catch(() => base); let kasni = 0;
+    hi.then(u => { if (kasni && u !== bv) { const s = cur; if (s && s.ready) s.ready.then(() => { if (cur === s && s.o && !dead) s.m.novaSlika(s.o, u).then(() => kick()); }); } });
     return Promise.race([hi, new Promise(r => setTimeout(() => { kasni = 1; r(base); }, 2500))]);
   }
   addEventListener('load', () => setTimeout(() => (window.requestIdleCallback || setTimeout)(() => load().catch(() => { })), 1200));

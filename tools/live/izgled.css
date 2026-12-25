@@ -40,9 +40,23 @@ html .chead p span{display:block;margin-top:2px}
 html .foot .lg span{display:block;text-wrap:balance}
 .ttd-sp{margin:16px 0 4px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);font-size:14px;font-weight:800;color:var(--gold2)}
 /* jela u Kafanici: prva kartica poravnata s naslovom */
-html .ttf-rail{scroll-padding:0 18px}
+html .ttf-rail{margin:0 -16px;padding-left:16px;padding-right:16px;scroll-padding:0 16px}
+/* oznake i dodirne površine */
+html .list>*{min-width:0}
+html .ttfort.utv .tag{font-size:11px}
+html .tt-sob,html .tile .tt-hotb{font-size:12px;letter-spacing:.03em}
+html .lang button{height:40px}
+html .seg button{height:42px}
+html .ttfort .ft a{position:relative}html .ttfort .ft a::after{content:"";position:absolute;left:-10px;right:-10px;top:50%;height:44px;transform:translateY(-50%)}
 /* mali mobiteli */
+@media (max-width:389px){
+html .brand .sub{letter-spacing:.01em}
+html .stage.ex .tap{display:none}
+html .card.tt-so .row1{flex-wrap:wrap;row-gap:5px}html .card.tt-so .name{flex:1 0 58%}html .card.tt-so .tt-sob{margin-left:0;order:3}
+html #tiles .tile:not(.feat):not(.wide) .tag{height:auto;min-height:24px;padding:4px 8px;line-height:1.2;white-space:normal}
+}
 @media (max-width:350px){
+html .soc-row a{gap:6px;font-size:13px;letter-spacing:-.01em}html .soc-row a svg{width:18px;height:18px}
 html body.tt-table .hero .openFav{display:none}
 html .tk-dock{gap:10px}html .tk-dock span b{font-size:25px}html .tk-dock .tt-big{font-size:15px;gap:7px}
 }

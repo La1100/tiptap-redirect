@@ -1,0 +1,6 @@
+/* zamjene za preglednike bez overflow:clip (iOS prije 16) i aspect-ratio (iOS prije 15) */
+@supports not (overflow:clip){html{overflow-x:hidden}}
+@supports not (aspect-ratio:1){.tk-scene{height:0!important;padding-top:90%}.tk-bk::before,.tk-cand::before{content:"";display:block;padding-top:100%}}
+/* prijava u upravu: bez trake i suvišnog pomicanja na vrhu */
+.login{margin-top:0!important;padding-top:14vh!important}
+.pc{min-height:40px}.mbar small,.side .sb small{font-size:11px!important}

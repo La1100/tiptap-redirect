@@ -19,6 +19,7 @@ import base64, hashlib, json, os, re, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bht_paket as PAKET
 import bht_izgled as IZGLED
+import lagano as LAGANO
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEMO = os.path.join(ROOT, 'demo')
@@ -163,6 +164,7 @@ def live_page(path, rel):
     elif parts == [slug, 'admin', 'index.html']:                  # uprava lokala
         s = fixes(s, PAKET.ADMIN, rel, slug)
         s = fixes(s, IZGLED.ADMIN, rel, slug)
+        s = rep(s, "url('../kat/", f"url('/v/{slug}/kat/", 1, rel + ' slike zona')
     elif parts == ['grupa', 'index.html']:                         # pregled za direktore
         s = fixes(s, PAKET.GRUPA, rel, slug)
     if 'TT.api = async function' in s:                             # poznat uređaj (lib/tt/guard.cjs)
@@ -189,7 +191,7 @@ def build_pages():
                 if sub in PAKET.STUBS:   # rezervacije, hostesa, garderoba: nisu u paketu → preusmjeravanje
                     if f == 'index.html':
                         os.makedirs(os.path.dirname(dst), exist_ok=True)
-                        open(dst, 'w', encoding='utf-8').write(PAKET.stub(PAKET.STUBS[sub])); st += 1
+                        open(dst, 'w', encoding='utf-8').write(PAKET.stub(PAKET.STUBS[sub].replace('../', f'/v/{rel.split(os.sep)[0]}/'))); st += 1
                     continue
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 if f.endswith('.html'):
@@ -260,3 +262,4 @@ if __name__ == '__main__':
     build_photos()
     build_report()
     build_catalog()
+    LAGANO.run(OUT, ('q-club', 'kafanica', 'bure-bar', 'brooklyn'))
