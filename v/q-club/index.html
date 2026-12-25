@@ -4717,7 +4717,7 @@ html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--
    Ako mobitel nema WebGL ili se datoteka ne učita, ostaju dosadašnji crteži. */
 (function () {
   'use strict';
-  const SRC = '/v/bar/bar3d.a9647f7623.js', RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SRC = '/v/bar/bar3d.01e36fe595.js', RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ok = (() => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return false; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; } })();
   if (!ok || (navigator.connection && navigator.connection.saveData)) return;
   let mod = null, dead = false; const ACT = new Set();
@@ -5031,7 +5031,7 @@ const T={
   strength:'Jačina',profile:'Profil okusa',glass:'Čaša',ingredients:'Sastojci',taste:'Okus',lovers:'Tko će ovo voljeti',prices:'Cijene',addFav:'Dodajte na moju listu',inFav:'Na mojoj listi ✓',
   approx:'Okvirni recept — točan omjer i sastojci mogu se razlikovati. Pitajte šankera.',askStaff:'Pitajte osoblje',profileNA:'Profil okusa uskoro.',priceCheck:'cijena u provjeri',
   pf:['Slatko','Kiselo','Gorko','Voćno','Kremasto'],units:{glass:'čaša',bottle:'boca',draft:'točeno',cup:'šalica',can:'limenka',serving:''},
-  glasses:{martini:'Koktel čaša',shot:'Shot čaša',rocks:'Niska kristalna čaša',tall:'Kristalna čaša na nozi',highball:'Visoka čaša',hurricane:'Hurricane',wine:'Vinska čaša',flute:'Flûte',mug:'Staklena šalica',cup:'Šalica',pint:'Pivska čaša'},
+  glasses:{martini:'Koktel čaša',shot:'Shot čaša',rocks:'Niska kristalna čaša',tall:'Kristalna čaša na nozi',amer:'Niska čaša',highball:'Visoka čaša',hurricane:'Hurricane',wine:'Vinska čaša',flute:'Flûte',mug:'Staklena šalica',cup:'Šalica',pint:'Pivska čaša'},
   str:['Blago','Srednje','Jako'],fNoAlc:'Samo bez alkohola',fVegan:'Samo vegan',fStrength:'Jačina',fBase:'Vrsta alkohola',fAlg:'Izbjegavam alergene',fAlgNote:'Odnosi se na koktele, spritzeve i shotove. Kokteli koji sadrže označeni alergen se skrivaju, a oni s nepotvrđenim alergenima ostaju zatamnjeni.',
   veganNote:'Vegan oznake još nisu potvrđene.',favEmpty:'Lista je prazna. Dodirnite ♥ uz piće da ga dodate, a zatim listu pokažite konobaru.',showWaiter:'Pokažite konobaru',normalView:'Normalni prikaz',clearAll:'Obrišite sve',added:'Dodano na moju listu',removed:'Uklonjeno s liste',
   hours:'Radno vrijeme',find:'Gdje smo',algFoot:'Informacije o alergenima dostupne su kod osoblja.',legal:'Pijte odgovorno. Alkoholna pića ne uslužujemo osobama mlađim od 18 godina.',eur:'Sve cijene su u eurima (€).',
@@ -5046,7 +5046,7 @@ const T={
   strength:'Strength',profile:'Flavour profile',glass:'Glass',ingredients:'Ingredients',taste:'Taste',lovers:'Who it’s for',prices:'Prices',addFav:'Add to my list',inFav:'On my list ✓',
   approx:'Indicative recipe — exact ratios and ingredients may vary. Ask the bartender.',askStaff:'Ask the staff',profileNA:'Flavour profile coming soon.',priceCheck:'price being checked',
   pf:['Sweet','Sour','Bitter','Fruity','Creamy'],units:{glass:'glass',bottle:'bottle',draft:'draught',cup:'cup',can:'can',serving:''},
-  glasses:{martini:'Cocktail glass',shot:'Shot glass',rocks:'Crystal tumbler',tall:'Crystal stemmed glass',highball:'Highball',hurricane:'Hurricane',wine:'Wine glass',flute:'Flute',mug:'Glass mug',cup:'Cup',pint:'Beer glass'},
+  glasses:{martini:'Cocktail glass',shot:'Shot glass',rocks:'Crystal tumbler',tall:'Crystal stemmed glass',amer:'Short glass',highball:'Highball',hurricane:'Hurricane',wine:'Wine glass',flute:'Flute',mug:'Glass mug',cup:'Cup',pint:'Beer glass'},
   str:['Light','Medium','Strong'],fNoAlc:'Alcohol-free only',fVegan:'Vegan only',fStrength:'Strength',fBase:'Spirit type',fAlg:'I avoid allergens',fAlgNote:'Applies to cocktails, spritzes and shots. Cocktails containing a selected allergen are hidden; those with unconfirmed allergens stay dimmed.',
   veganNote:'Vegan labels are not confirmed yet.',favEmpty:'Your list is empty. Tap ♥ on a drink to add it — then show it to the waiter.',showWaiter:'Show the waiter',normalView:'Normal view',clearAll:'Clear all',added:'Added to my list',removed:'Removed from list',
   hours:'Opening hours',find:'Find us',algFoot:'Allergen information is available from our staff.',legal:'Drink responsibly. We do not serve alcohol to anyone under 18.',eur:'All prices are in euros (€).',
@@ -5120,8 +5120,9 @@ const UI={
 };
 
 /* ================= glass drawings ================= */
-const CASA={highball:'tall',hurricane:'tall',wine:'tall'};
+const CASA={mojito:'tall','tom-collins':'tall','mango-fusion':'tall','mai-tai':'rocks','finlandia-caipiroska':'rocks','la-terra-spritz':'wine',limunada:'amer'};
 const GL={
+ amer:{o:'M24 66 L30 146 H90 L96 66',c:'M26.2 68 L31.6 139 H88.4 L93.8 68 Z',x:'<path d="M31 140 H89" stroke-width="6" />',t:76,b:139,gx:92,gy:66},
  tall:{o:'M26 16 V66 C26 82 40 88 60 89 C80 88 94 82 94 66 V16',c:'M28.4 18 V66 C28.4 80 42 85.6 60 86.6 C78 85.6 91.6 80 91.6 66 V18 Z',x:'<path d="M57 89 L55 140 M63 89 L65 140 M36 148 C43 141 77 141 84 148 Z"/><path d="M29 54 L52 84 M44 54 L70 85 M60 54 L38 82 M60 54 L82 82 M76 54 L50 85 M91 54 L68 84 M60 26 V50 M50 36 L57 48 M70 36 L63 48" stroke-width="1.2" opacity=".55"/>',t:28,b:86,gx:91,gy:16},
  martini:{o:'M24 22 L60 78 L96 22',c:'M27 24 L60 75 L93 24 Z',x:'<path d="M60 78 V142 M40 147 C47 141 73 141 80 147 Z"/>',t:30,b:75,gx:92,gy:22},
  shot:{o:'M38 60 L44 146 H76 L82 60',c:'M40.2 62 L45.6 139 H74.4 L79.8 62 Z',x:'<path d="M45 139 H75" stroke-width="5"/>',t:66,b:139,gx:78,gy:60},
@@ -5187,7 +5188,7 @@ MENU.categories.forEach(c=>c.items.forEach(it=>{
  it.cat=c;it.alcohol=it.alcohol!==undefined?it.alcohol:!!c.alcohol;it.base=it.base||c.base||null;
  it.strength=it.strength!==undefined?it.strength:(it.alcohol?(c.strength!=null?c.strength:null):0);
  if(it.allergens===undefined)it.allergens=null;it.tags=it.tags||[];it.check=it.check||[];
- if(it.recipe&&CASA[it.recipe.glass])it.recipe.glass=CASA[it.recipe.glass];ITEMS.push(it);BYID[it.id]=it;
+ if(it.recipe&&CASA[it.id])it.recipe.glass=CASA[it.id];ITEMS.push(it);BYID[it.id]=it;
 }));
 /* pretraga: riječi se traže od početka riječi; prvo u nazivu, kategoriji, vrsti i sastojcima, a tek ako tu nema ničega i u opisu */
 const SYN=[[/\bwhiske?y\b|\bviski\b|\bbourbon\b/,'viski whisky whiskey'],[/\btequila\b|\btekila\b/,'tekila tequila'],[/\bwilliams\b|\bviljamovk/,'viljamovka kruska'],

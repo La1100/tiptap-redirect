@@ -4,10 +4,13 @@ const all = r => r.ings.map((_, i) => i);
 const at = (r, k) => { const i = r.ings.findIndex(x => x[0] === k || x[0].startsWith(k)); return i < 0 ? 0 : i; };
 const but = (r, ...ks) => r.ings.map((x, i) => [x[0], i]).filter(([k]) => !ks.some(q => k.startsWith(q))).map(x => x[1]);
 
-/** Lariov raspored čaša (25. 12.): gin i kokteli visoka kristalna na nozi, martini kristalna martini čaša, tekila i shotovi mala čašica,
+/** Lariov raspored čaša (25. 12.): gin visoka kristalna na nozi, martini kristalna martini čaša, tekila i shotovi mala čašica,
     pivo visoka pivska (0,5 / 0,25), vino i pjenušac svoje; sve ostalo amerikanka, a premium žestoka niska kristalna. */
 export const PREMIUM = /gentleman|jack.*single barrel|black label|black barrel|chivas|grey goose|belvedere|old pilot|hennessy/;
-export const CASA = { tall: 'visoka', highball: 'visoka', hurricane: 'visoka', copa: 'visoka', wine: 'visoka', rocks: 'niska', snifter: 'niska', cordial: 'niska' };
+const CASA = { tall: 'visoka', copa: 'visoka', rocks: 'niska', amer: 'amerikanka', snifter: 'niska', cordial: 'niska' };
+/** kokteli: Lario prepušta izbor (25. 12.), pa svaki dobiva čašu u kojoj najbolje izgleda; isti popis je u tools/bht_izgled.py */
+const KOKTEL_CASA = { mojito: 'visoka', 'tom-collins': 'visoka', 'mango-fusion': 'visoka', 'mai-tai': 'niska', 'finlandia-caipiroska': 'niska', 'la-terra-spritz': 'wine', limunada: 'amerikanka' };
+export const casa = (id, g) => KOKTEL_CASA[id] || CASA[g] || g;
 export const KOKTELI = {
   mojito: r => ({ mood: ['#7fd46a', '#2f8f6a'], liq: { cloud: .18, soft: .9, fizz: .9 }, ops: [['drop', 'wedge', 3], ['rain', '#ffffff', 80, .8], ['drop', 'leaf', 7], ['muddle', 3, '#cfe39a'], ['ice', 'cubes'], ['pour', at(r, 'rum') || 0, .45, { stream: '#f3ead2' }], ['pour', at(r, 'soda'), 1, { fizz: 1, foam: .22, settle: 0, stream: '#eaf6fa' }], ['garnish', 'straw', { c: '#2f8f4a' }], ['garnish', 'mint', { hold: .4 }], ['garnish', 'lime'], ['fx', 'burst', { c: '#c8ffb0' }], ['fx', 'dust', { c: '#a8f08a', n: 26 }]] }),
   'long-island': r => ({ mood: ['#d9803a', '#c33b2e'], liq: { fizz: .8, soft: 1.3, cloud: .05 }, ops: [['ice', 'cubes'], ['pour', but(r, 'cola', 'lemon'), .5, { dur: 1.9, color: '#e9d9a4' }], ['pour', at(r, 'lemon'), .6, { color: '#efe08a', stream: '#f7efb0', dur: .7 }], ['pour', at(r, 'cola'), 1, { stream: '#5a2a10', foam: .35, settle: .03, fizz: 1, swirl: 1.9, dur: 1.3 }], ['garnish', 'straw', { c: '#1c1614' }], ['garnish', 'lemon'], ['fx', 'burst', { c: '#ffca7a' }]] }),
