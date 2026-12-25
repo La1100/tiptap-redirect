@@ -3840,7 +3840,7 @@ html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--
    Ako mobitel nema WebGL ili se datoteka ne učita, ostaju dosadašnji crteži. */
 (function () {
   'use strict';
-  const SRC = '/v/bar/bar3d.257e999e7f.js', RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SRC = '/v/bar/bar3d.a9647f7623.js', RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ok = (() => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return false; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; } })();
   if (!ok || (navigator.connection && navigator.connection.saveData)) return;
   let mod = null, dead = false; const ACT = new Set();
@@ -3857,6 +3857,10 @@ html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--
 .stage .links,.stage .orb,.stage .tap{z-index:2}
 .hero-ico.b3-on{display:block;position:relative;height:330px;background:none;overflow:hidden;touch-action:pan-y;cursor:pointer}
 .hero-ico.b3-on>:not(.b3-cv):not(.b3-re){display:none}
+
+.b3-pipa{position:relative;height:380px;touch-action:pan-y}
+.b3-pipa.b3-on+.pourbox{display:none}
+.b3-pipa{margin-bottom:-380px;visibility:hidden}.b3-pipa.b3-on{margin-bottom:6px;visibility:visible}
 .b3-cap{position:absolute;z-index:3;left:14px;top:12px;max-width:46%;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;text-shadow:0 1px 8px #000,0 0 2px #000}
 .b3-cap.on{opacity:1;transform:none}
 .b3-cap b{display:block;font-size:16px;line-height:1.2;font-weight:700}
@@ -3901,10 +3905,16 @@ html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--
   function drag(el, s) { let x0 = null, y0 = 0; el.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = s.yawT; s.moved = 0; }); el.addEventListener('pointermove', e => { if (x0 == null) return; const d = e.clientX - x0; if (Math.abs(d) > 6) s.moved = 1; s.yawT = y0 + d / 130; }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(n, () => { if (x0 != null) { x0 = null; s.yawT = Math.round(s.yawT / (Math.PI * 2)) * Math.PI * 2; } }); }
   const RE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg>';
   let cur = null;
+  /* točeno pivo: 3D pipa umjesto crteža; gumbi 0,25 / 0,5 i "ponovi" ostaju isti */
+  function pipa(it, d, h) {
+    const box = d.querySelector('.pourbox'); if (!box) return; const w = document.createElement('div'); w.className = 'b3-pipa'; let mo = null;
+    const mk = () => { if (cur) cur.stop(); w.textContent = ''; w.classList.remove('b3-on', 'b3-end'); const size = box.dataset.size; if (!w.parentNode) box.parentNode.insertBefore(w, box); const s = cur = new Stage(w, m => m.piceIz(it, { ingredients: h.I, L: h.L, amt: h.amt, fold: h.fold, size }, null), { fail() { if (mo) mo.disconnect(); w.remove(); } }); drag(w, s); w.dataset.size = size; };
+    mk(); mo = new MutationObserver(() => { if (dead || !cur || cur.host !== w || cur.failed) return; if (w.dataset.size === box.dataset.size && cur.o) cur.seek(0); else mk(); }); mo.observe(box, { childList: true });
+  }
   window.TTB = {
     /** detalj pića; za recepte vraća sceni kontrolu "Rastavi" */
     view(it, d, h) {
-      if (cur) { cur.stop(); cur = null; } if (dead || it.pour) return; const R = !!it.recipe, el = d.querySelector(R ? '#stage' : '.hero-ico'); if (!el) return;
+      if (cur) { cur.stop(); cur = null; } if (dead) return; if (it.pour) { pipa(it, d, h); return; } const R = !!it.recipe, el = d.querySelector(R ? '#stage' : '.hero-ico'); if (!el) return;
       const src = R ? null : photo(it, d), lang = h.lang; const s = cur = new Stage(el, async m => m.piceIz(it, { ingredients: h.I, L: h.L, amt: h.amt, fold: h.fold }, await src), {
         before: R ? el.firstChild : null, fail() { if (R) { el._b3 = null; if (h.open()) h.explode(el, true); } }, end() { if (R && h.open() && !s.touched) setTimeout(() => { if (h.open() && s.ended && !s.touched && !s.gone) h.explode(el, true); }, RM ? 0 : 1300); }
       }); drag(el, s);
@@ -4144,7 +4154,7 @@ const T={
   strength:'Jačina',profile:'Profil okusa',glass:'Čaša',ingredients:'Sastojci',taste:'Okus',lovers:'Tko će ovo voljeti',prices:'Cijene',addFav:'Dodajte na moju listu',inFav:'Na mojoj listi ✓',
   approx:'Okvirni recept — točan omjer i sastojci mogu se razlikovati. Pitajte šankera.',askStaff:'Pitajte osoblje',profileNA:'Profil okusa uskoro.',priceCheck:'cijena u provjeri',
   pf:['Slatko','Kiselo','Gorko','Voćno','Kremasto'],units:{glass:'čaša',bottle:'boca',draft:'točeno',cup:'šalica',can:'limenka',serving:''},
-  glasses:{martini:'Koktel čaša',shot:'Shot čaša',rocks:'Niska čaša',highball:'Visoka čaša',hurricane:'Hurricane',wine:'Vinska čaša',flute:'Flûte',mug:'Staklena šalica',cup:'Šalica',pint:'Pivska čaša'},
+  glasses:{martini:'Koktel čaša',shot:'Shot čaša',rocks:'Niska kristalna čaša',tall:'Kristalna čaša na nozi',highball:'Visoka čaša',hurricane:'Hurricane',wine:'Vinska čaša',flute:'Flûte',mug:'Staklena šalica',cup:'Šalica',pint:'Pivska čaša'},
   str:['Blago','Srednje','Jako'],fNoAlc:'Samo bez alkohola',fVegan:'Samo vegan',fStrength:'Jačina',fBase:'Vrsta alkohola',fAlg:'Izbjegavam alergene',fAlgNote:'Odnosi se na koktele, spritzeve i shotove. Kokteli koji sadrže označeni alergen se skrivaju, a oni s nepotvrđenim alergenima ostaju zatamnjeni.',
   veganNote:'Vegan oznake još nisu potvrđene.',favEmpty:'Lista je prazna. Dodirnite ♥ uz piće da ga dodate, a zatim listu pokažite konobaru.',showWaiter:'Pokažite konobaru',normalView:'Normalni prikaz',clearAll:'Obrišite sve',added:'Dodano na moju listu',removed:'Uklonjeno s liste',
   hours:'Radno vrijeme',find:'Gdje smo',algFoot:'Informacije o alergenima dostupne su kod osoblja.',legal:'Pijte odgovorno. Alkoholna pića ne uslužujemo osobama mlađim od 18 godina.',eur:'Sve cijene su u eurima (€).',
@@ -4159,7 +4169,7 @@ const T={
   strength:'Strength',profile:'Flavour profile',glass:'Glass',ingredients:'Ingredients',taste:'Taste',lovers:'Who it’s for',prices:'Prices',addFav:'Add to my list',inFav:'On my list ✓',
   approx:'Indicative recipe — exact ratios and ingredients may vary. Ask the bartender.',askStaff:'Ask the staff',profileNA:'Flavour profile coming soon.',priceCheck:'price being checked',
   pf:['Sweet','Sour','Bitter','Fruity','Creamy'],units:{glass:'glass',bottle:'bottle',draft:'draught',cup:'cup',can:'can',serving:''},
-  glasses:{martini:'Cocktail glass',shot:'Shot glass',rocks:'Rocks glass',highball:'Highball',hurricane:'Hurricane',wine:'Wine glass',flute:'Flute',mug:'Glass mug',cup:'Cup',pint:'Beer glass'},
+  glasses:{martini:'Cocktail glass',shot:'Shot glass',rocks:'Crystal tumbler',tall:'Crystal stemmed glass',highball:'Highball',hurricane:'Hurricane',wine:'Wine glass',flute:'Flute',mug:'Glass mug',cup:'Cup',pint:'Beer glass'},
   str:['Light','Medium','Strong'],fNoAlc:'Alcohol-free only',fVegan:'Vegan only',fStrength:'Strength',fBase:'Spirit type',fAlg:'I avoid allergens',fAlgNote:'Applies to cocktails, spritzes and shots. Cocktails containing a selected allergen are hidden; those with unconfirmed allergens stay dimmed.',
   veganNote:'Vegan labels are not confirmed yet.',favEmpty:'Your list is empty. Tap ♥ on a drink to add it — then show it to the waiter.',showWaiter:'Show the waiter',normalView:'Normal view',clearAll:'Clear all',added:'Added to my list',removed:'Removed from list',
   hours:'Opening hours',find:'Find us',algFoot:'Allergen information is available from our staff.',legal:'Drink responsibly. We do not serve alcohol to anyone under 18.',eur:'All prices are in euros (€).',
@@ -4233,10 +4243,12 @@ const UI={
 };
 
 /* ================= glass drawings ================= */
+const CASA={highball:'tall',hurricane:'tall',wine:'tall'};
 const GL={
+ tall:{o:'M26 16 V66 C26 82 40 88 60 89 C80 88 94 82 94 66 V16',c:'M28.4 18 V66 C28.4 80 42 85.6 60 86.6 C78 85.6 91.6 80 91.6 66 V18 Z',x:'<path d="M57 89 L55 140 M63 89 L65 140 M36 148 C43 141 77 141 84 148 Z"/><path d="M29 54 L52 84 M44 54 L70 85 M60 54 L38 82 M60 54 L82 82 M76 54 L50 85 M91 54 L68 84 M60 26 V50 M50 36 L57 48 M70 36 L63 48" stroke-width="1.2" opacity=".55"/>',t:28,b:86,gx:91,gy:16},
  martini:{o:'M24 22 L60 78 L96 22',c:'M27 24 L60 75 L93 24 Z',x:'<path d="M60 78 V142 M40 147 C47 141 73 141 80 147 Z"/>',t:30,b:75,gx:92,gy:22},
  shot:{o:'M38 60 L44 146 H76 L82 60',c:'M40.2 62 L45.6 139 H74.4 L79.8 62 Z',x:'<path d="M45 139 H75" stroke-width="5"/>',t:66,b:139,gx:78,gy:60},
- rocks:{o:'M24 66 L30 146 H90 L96 66',c:'M26.2 68 L31.6 139 H88.4 L93.8 68 Z',x:'<path d="M31 140 H89" stroke-width="6"/>',t:76,b:139,gx:92,gy:66},
+ rocks:{o:'M24 66 L30 146 H90 L96 66',c:'M26.2 68 L31.6 139 H88.4 L93.8 68 Z',x:'<path d="M31 140 H89" stroke-width="6"/><path d="M60 80 V108 M52 86 L59 108 M68 86 L61 108 M60 108 L46 134 M60 108 L74 134 M34 104 L50 134 M86 104 L70 134 M44 106 L34 128 M76 106 L86 128" stroke-width="1.2" opacity=".55"/>',t:76,b:139,gx:92,gy:66},
  highball:{o:'M34 18 L38 148 H82 L86 18',c:'M36.1 20 L39.8 142 H80.2 L83.9 20 Z',x:'<path d="M39 143 H81" stroke-width="6"/>',t:28,b:142,gx:83,gy:18},
  hurricane:{o:'M40 16 C29 48 50 66 45 94 C42 112 52 120 53 126 V138 C53 142 42 144 38 149 H82 C78 144 67 142 67 138 V126 C68 120 78 112 75 94 C70 66 91 48 80 16',c:'M42 18 C31.5 48 52 66 47 94 C45 110 53 117 54 121 H66 C67 117 75 110 73 94 C68 66 88.5 48 78 18 Z',x:'',t:26,b:121,gx:78,gy:16},
  wine:{o:'M28 16 C21 58 36 86 60 88 C84 86 99 58 92 16',c:'M30 18 C24 57 38 84 60 86 C82 84 96 57 90 18 Z',x:'<path d="M60 88 V142 M38 147 C45 141 75 141 82 147 Z"/>',t:38,b:86,gx:88,gy:16},
@@ -4282,7 +4294,7 @@ function thumbFor(it,mini){
   case 'wine':return glassSVG('wine',[[c.wineColor,.55]],null,mini);
   case 'champagne':return glassSVG('flute',[['#f3df9a',.75]],null,mini);
   case 'cup':return /kuhano/.test(n)?glassSVG('mug',[['#5a0e1e',.8]],'orange',mini):/cokolad/.test(n)?glassSVG('mug',[['#5b3421',.7]],null,mini):glassSVG('cup',[[col||'#3b2314',.75]],null,mini);
-  case 'soda':return it.prices[0].unit==='can'?glassSVG('can',[[col||'#2a4a8a',1]],null,mini):it.prices[0].unit==='glass'?glassSVG('highball',[[col||'#f3a93a',.8]],null,mini):glassSVG('bottle',[[col||'#b8332a',.85]],null,mini);
+  case 'soda':return it.prices[0].unit==='can'?glassSVG('can',[[col||'#2a4a8a',1]],null,mini):it.prices[0].unit==='glass'?glassSVG('rocks',[[col||'#f3a93a',.75]],null,mini):glassSVG('bottle',[[col||'#b8332a',.85]],null,mini);
   case 'water':return it.prices[0].unit==='glass'?glassSVG('rocks',[['#d7ecf3',.7]],null,mini):glassSVG('bottle',[['#cfe8df',.85]],null,mini);
   case 'spirit':{const b=it.base;const cc=col||({vodka:'#eef3f5',gin:'#eaf3ee',rakija:'#f2e8c0',tequila:'#f1e2b8',vermouth:'#efe6c2'}[b])||'#c47a2a';return glassSVG(it.prices.some(p=>p.unit==='glass')?'rocks':'bottle',[[cc,it.prices.some(p=>p.unit==='glass')?.4:.85]],null,mini);}
  }
@@ -4298,7 +4310,7 @@ MENU.categories.forEach(c=>c.items.forEach(it=>{
  it.cat=c;it.alcohol=it.alcohol!==undefined?it.alcohol:!!c.alcohol;it.base=it.base||c.base||null;
  it.strength=it.strength!==undefined?it.strength:(it.alcohol?(c.strength!=null?c.strength:null):0);
  if(it.allergens===undefined)it.allergens=null;it.tags=it.tags||[];it.check=it.check||[];
- ITEMS.push(it);BYID[it.id]=it;
+ if(it.recipe&&CASA[it.recipe.glass])it.recipe.glass=CASA[it.recipe.glass];ITEMS.push(it);BYID[it.id]=it;
 }));
 /* pretraga: riječi se traže od početka riječi; prvo u nazivu, kategoriji, vrsti i sastojcima, a tek ako tu nema ničega i u opisu */
 const SYN=[[/\bwhiske?y\b|\bviski\b|\bbourbon\b/,'viski whisky whiskey'],[/\btequila\b|\btekila\b/,'tekila tequila'],[/\bwilliams\b|\bviljamovk/,'viljamovka kruska'],

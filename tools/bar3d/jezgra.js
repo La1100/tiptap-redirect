@@ -1,6 +1,7 @@
 /* TipTap × BHT — 3D bar: svjetla, materijali, čaše, tekućine i ukrasi.
    Sve je funkcija vremena (bez nakupljanja stanja), pa se scena može zaustaviti, ponoviti i snimiti. */
 import * as T from 'three';
+import { NATPIS, NATPIS_AR } from './natpis.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 export { T };
@@ -57,6 +58,42 @@ export function glassMat(side = T.FrontSide, tint = '#eef4ff', frost = 0) {
   vec3 c=r*(.13+F*.95)*uK+rr*F*.35+uTint*(F*.16);float a=F*.42;
   if(uFrost>0.){float f=uFrost*(.45+.55*fbm(vW*5.))*smoothstep(0.,1.,.35+nv);c+=vec3(.62,.7,.78)*f*.5;a+=f*.45;}
   gl_FragColor=vec4(c*uTint,clamp(a,0.,1.))*uO;}`, { uTint: { value: v3c(tint) }, uO: { value: 1 }, uFrost: { value: frost }, uK: { value: side === T.BackSide ? .55 : 1 } }, { side });
+}
+/** brušeno kristalno staklo: utori iz uzorka lome svjetlo; uv.x ide oko čaše, uv.y od dna do ruba brušenja */
+function cutGlassMat(side, tint, c) {
+  const front = side === T.FrontSide;
+  return mat(`uniform vec3 uTint;uniform float uO,uFrost,uK;uniform sampler2D uCut;uniform vec3 uRg;void main(){vec3 V=normalize(cameraPosition-vW),N=normalize(vN);float s=gl_FrontFacing?1.:-1.;
+  float v=(vL.y-uRg.x)/(uRg.y-uRg.x);vec4 q=texture2D(uCut,vec2(vUv.x*uRg.z,clamp(v,0.,1.)));float in1=step(0.,v)*step(v,1.);vec2 g=(q.rg-.5)*2.*in1;float dp=q.b*in1;
+  vec3 A=normalize(cross(vec3(0.,1.,0.),N)+vec3(1e-5,0.,0.)),B=cross(N,A);vec3 M=normalize(N-(A*g.x+B*g.y)*1.15)*s;N*=s;
+  float nv=abs(dot(N,V)),F=pow(1.-nv,2.6),e=length(g),mv=abs(dot(M,V)),FM=pow(1.-mv,2.);
+  vec3 r=env(reflect(-V,N)),rm=env(reflect(-V,M)),rr=env(refract(-V,M,.80));
+  vec3 c=r*(.13+F*.95)*uK*(1.-e*.5)+(rm*(.30+FM*.9)+rr*.55)*uK*smoothstep(.03,.5,e)+rr*F*.35+uTint*(F*.16);
+  float sp=pow(max(dot(M,normalize(vec3(-.45,.6,.66))),0.),26.)+.7*pow(max(dot(M,normalize(vec3(.62,.25,.74))),0.),34.);c+=vec3(1.,.98,.94)*sp*smoothstep(.12,.5,e)*.85*uK;
+  float a=F*.42+smoothstep(.1,.8,e)*.30*uK*(1.-min(1.,sp))+dp*.05;
+  gl_FragColor=vec4(c*uTint,clamp(a,0.,1.))*uO;}`, { uTint: { value: v3c(tint || '#eef4ff') }, uO: { value: 1 }, uFrost: { value: 0 }, uK: { value: front ? 1 : .5 }, uCut: { value: cutTex(c.k) }, uRg: { value: new V3(c.y0, c.y1, c.n) } }, { side });
+}
+/** uzorak brušenja (jedan odsječak koji se ponavlja): visina utora → nagib (rg) i dubina (b) */
+const CUT = {};
+function cutTex(k) {
+  if (CUT[k]) return CUT[k]; const W = 256, H = 384, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'lighten'; x.lineCap = 'round'; const Y = v => H - v * H, X = u => u * W;
+  const groove = (a, b, u, v, w, d = 1) => { for (const o of [-1, 0, 1]) for (let i = 0; i < 9; i++) { const q = (i + 1) / 9 * d * 255 | 0; x.strokeStyle = `rgb(${q},${q},${q})`; x.lineWidth = w * (1 - i / 9) + .6; x.beginPath(); x.moveTo(X(a + o), Y(b)); x.lineTo(X(u + o), Y(v)); x.stroke(); } };
+  const leaf = (a, b, u, v, w, d = 1) => { const x0 = X(a), y0 = Y(b), x1 = X(u), y1 = Y(v), L = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / L, ny = (x1 - x0) / L; for (const o of [-W, 0, W]) for (let i = 0; i < 9; i++) { const q = (i + 1) / 9 * d * 255 | 0, h = w * (1 - i / 9), t = i / 9 * .12, ax = lerp(x0, x1, t) + o, ay = lerp(y0, y1, t), bx = lerp(x1, x0, t) + o, by = lerp(y1, y0, t), mx = (x0 + x1) / 2 + o, my = (y0 + y1) / 2; x.fillStyle = `rgb(${q},${q},${q})`; x.beginPath(); x.moveTo(ax, ay); x.quadraticCurveTo(mx + nx * h, my + ny * h, bx, by); x.quadraticCurveTo(mx - nx * h, my - ny * h, ax, ay); x.fill(); } };
+  if (k === 'dijamant') {   // visoka čaša: mreža dijamanata sa zvjezdicama, iznad nje lepeza kosih zareza
+    const dh = .19, y0 = .03; for (let r = 0; r < 3; r++) for (let i = 0; i < 2; i++) { const a = i / 2, b = y0 + r * dh; groove(a, b, a + .5, b + dh, 17); groove(a + .5, b, a, b + dh, 17); }
+    for (let r = 0; r < 7; r++) for (let i = 0; i < 2; i++) { const a = i / 2 + (r % 2 ? .25 : 0), b = y0 + r * dh / 2; if (b > y0 + 3 * dh - .05) continue; leaf(a - .13, b, a + .13, b, 9, .7); leaf(a, b - .062, a, b + .062, 9, .7); }
+    const t = y0 + 3 * dh; leaf(.5, t - .02, .5, .95, 15); for (const s of [-1, 1]) { leaf(.5 + s * .06, t + .02, .5 + s * .33, t + .17, 13); leaf(.5 + s * .07, t + .09, .5 + s * .30, t + .24, 12); leaf(.5 + s * .10, t + .18, .5 + s * .27, t + .31, 10, .8); leaf(.5 + s * .5, t + .02, .5 + s * .5, t + .15, 12, .8); }
+  } else if (k === 'luk') {   // amerikanka: rubovi ploha i luk iznad svake
+    groove(0, 0, 0, .70, 34); for (let i = 0; i < 12; i++) { const a = i / 12, b = (i + 1) / 12, f = u => .93 - .30 * Math.pow(Math.abs(u * 2 - 1), 2.4); groove(a, f(a), b, f(b), 26); } groove(0, .03, 1, .03, 18, .8);
+  } else if (k === 'zvijezda') {   // reljefna zvijezda i slova pri dnu
+    const st = (cx, q, m) => { x.beginPath(); for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5, r = (i % 2 ? .40 : 1) * q; x.lineTo(cx + Math.cos(a) * r * .94, Y(.62) + Math.sin(a) * r); } x.closePath(); x.lineJoin = 'round'; }; for (const cx of [0, W]) for (let i = 0; i < 7; i++) { const q = (i + 1) / 7 * 200 | 0; x.fillStyle = `rgb(${q},${q},${q})`; st(cx, 104 - i * 2.2); x.fill(); }
+    x.font = '900 78px Rockwell,"Roboto Slab",Georgia,serif'; x.textAlign = 'center'; for (const cx of [0, W]) for (let i = 0; i < 6; i++) { const q = (i + 1) / 6 * 210 | 0; x.strokeStyle = x.fillStyle = `rgb(${q},${q},${q})`; x.lineWidth = 9 - i * 1.8; x.lineJoin = 'round'; if (i < 5) x.strokeText('Heineken', cx, Y(.055)); else x.fillText('Heineken', cx, Y(.055)); }
+  } else {   // niska čaša: velike lepeze, između njih ukriženi stupovi
+    for (const [u, v, w] of [[0, .97, 19], [.13, .84, 18], [.25, .71, 17], [.35, .58, 15]]) { leaf(.5, .37, .5 + u, v, w); if (u) leaf(.5, .37, .5 - u, v, w); }
+    for (const s of [-1, 1]) { groove(.5, .36, .5 + s * .34, .02, 20); groove(.5 + s * .06, .43, .5 + s * .5, .02 + .0, 17); groove(.5 + s * .16, .02, .5 + s * .5, .30, 17); groove(.5 + s * .30, .02, .5 + s * .5, .165, 14); groove(.5 + s * .10, .22, .5 + s * .5, .56, 17); leaf(.5 + s * .5, .40, .5 + s * .5, .80, 14, .9); }
+    leaf(.5, .02, .5, .30, 13, .8); for (const s of [-1, 1]) leaf(.5, .06, .5 + s * .12, .2, 10, .7);
+  }
+  const p = x.getImageData(0, 0, W, H).data, D = new Uint8Array(W * H * 4), h = (i, j) => p[(clamp(j, 0, H - 1) * W + (i + W) % W) * 4] / 255; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const o = ((H - 1 - j) * W + i) * 4, gx = (h(i + 1, j) - h(i - 1, j)) * 4.2, gy = (h(i, j - 1) - h(i, j + 1)) * 4.2; D[o] = clamp(.5 - gx * .5) * 255; D[o + 1] = clamp(.5 - gy * .5) * 255; D[o + 2] = h(i, j) * 255; D[o + 3] = 255; }
+  const t = new T.DataTexture(D, W, H, T.RGBAFormat); t.wrapS = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return CUT[k] = t;
 }
 /** tekućina: slojevi boje po visini, vrtloženje, svjetlo kroz čašu */
 export const NL = 5;
@@ -126,10 +163,17 @@ export class Dots extends T.Points {
 const curve = (pts, n) => { const c = new T.SplineCurve(pts.map(p => new T.Vector2(p[0], p[1]))); return c.getPoints(n); };
 const stem = (bowlY, foot, r = .13) => [[0, 0], [foot, 0], [foot + .02, .06], [foot * .6, .17], [r * 1.9, .42], [r, .9], [r, bowlY - .7], [r * 1.9, bowlY - .12]];
 export const GLASS = {
+  // čaše iz BHT lokala (Lariove slike, 25. 12.): visoka kristalna na nozi i niska kristalna
+  visoka: { out: [...stem(4.0, 1.85, .27), [.95, 3.98], ...curve([[1.45, 4.08], [1.98, 4.42], [2.15, 5.0], [2.16, 5.6]], 16).map(p => [p.x, p.y]), [2.16, 8.2]], inn: [[2.05, 8.2], [2.05, 5.5], ...curve([[2.04, 5.1], [1.86, 4.62], [1.35, 4.34], [.6, 4.26]], 14).map(p => [p.x, p.y]), [0, 4.25]], h: 8.2, stem: 1, cut: { k: 'dijamant', y0: 4.12, y1: 7.95, n: 8 } },
+  niska: { out: [[0, 0], [1.93, 0], [2.02, .08], [2.03, .5], [2.05, .56], [2.10, 5.0]], inn: [[1.98, 5.0], [1.90, 1.05], [1.72, .82], [0, .78]], h: 5.0, cut: { k: 'lepeza', y0: .5, y1: 4.75, n: 6 } },
   highball: { out: [[0, 0], [1.42, 0], [1.5, .12], [1.62, 7.6]], inn: [[1.52, 7.6], [1.40, .95], [1.15, .72], [0, .7]], h: 7.6 },
   rocks: { out: [[0, 0], [1.86, 0], [1.98, .16], [2.16, 4.7]], inn: [[2.04, 4.7], [1.86, 1.15], [1.55, .9], [0, .88]], h: 4.7 },
   shot: { out: [[0, 0], [.92, 0], [.99, .1], [1.30, 3.7]], inn: [[1.20, 3.7], [.90, 1.02], [.72, .86], [0, .84]], h: 3.7 },
-  martini: { out: [...stem(4.6, 2.0), [3.2, 7.75]], inn: [[3.12, 7.75], [.22, 4.78], [.08, 4.70], [0, 4.69]], h: 7.75, stem: 1 },
+  martini: { out: [...stem(5.5, 2.15, .17), [.5, 5.62], [3.02, 9.5]], inn: [[2.93, 9.5], [.52, 5.98], [.3, 5.86], [0, 5.84]], h: 9.5, stem: 1, cut: { k: 'dijamant', y0: 6.2, y1: 9.25, n: 8 } },
+  // amerikanka: gladak gornji dio, dolje deset ravnih ploha s lukom i deblje dno
+  amerikanka: { out: [[0, 0], [1.40, 0], [1.50, .08], [1.52, .42], [1.63, .56], [1.96, 2.1], [2.05, 2.5], [2.25, 4.4]], inn: [[2.14, 4.4], [1.90, 2.6], [1.70, 2.1], [1.38, .86], [1.2, .68], [0, .65]], h: 4.4, cut: { k: 'luk', y0: .42, y1: 2.42, n: 10 }, fac: { n: 10, y0: .0, y1: 2.25, d: .13 } },
+  // visoka pivska čaša, 0,5 i 0,25 l; hajni = ista čaša s Heineken zvijezdom i natpisom
+  ...(() => { const O = [[1.30, .9], [1.25, 1.35], [1.31, 2.7], [1.50, 5.2], [1.62, 7.8], [1.63, 10]], I = [[1.54, 10], [1.53, 7.8], [1.41, 5.2], [1.22, 2.7], [1.12, 1.4], [.8, 1.06], [0, 1.02]], mk = (k, x) => ({ out: [[0, 0], [1.28 * k, 0], [1.33 * k, .1 * k], ...curve(O.map(p => [p[0] * k, p[1] * k]), 34).map(p => [p.x, p.y])], inn: curve(I.map(p => [p[0] * k, p[1] * k]), 40).map(p => [p.x, p.y]), h: 10 * k, ...(x ? { cut: { k: 'zvijezda', y0: 1.45 * k, y1: 5.9 * k, n: 2, s: .7 }, print: k } : {}) }); return { pivo5: mk(1), pivo25: mk(.78), hajni5: mk(1, 1), hajni25: mk(.78, 1) }; })(),
   wine: { out: [...stem(3.9, 1.95), ...curve([[.5, 3.9], [1.7, 4.5], [2.22, 5.7], [2.06, 7.2], [1.72, 8.6]], 22).map(p => [p.x, p.y])], inn: curve([[1.65, 8.6], [1.99, 7.2], [2.14, 5.72], [1.62, 4.62], [.5, 4.1], [0, 4.05]], 26).map(p => [p.x, p.y]), h: 8.6, stem: 1 },
   flute: { out: [...stem(3.6, 1.6, .11), ...curve([[.3, 3.65], [.72, 4.6], [.98, 6.4], [.86, 9.2]], 20).map(p => [p.x, p.y])], inn: curve([[.80, 9.2], [.92, 6.4], [.65, 4.66], [.2, 3.95], [0, 3.9]], 22).map(p => [p.x, p.y]), h: 9.2, stem: 1 },
   hurricane: { out: [[0, 0], [1.5, 0], [1.52, .08], [.9, .3], [.42, .62], ...curve([[.42, .75], [1.05, 1.5], [1.42, 2.7], [1.18, 4.3], [1.32, 5.8], [1.78, 7.6]], 26).map(p => [p.x, p.y])], inn: curve([[1.69, 7.6], [1.23, 5.8], [1.09, 4.3], [1.33, 2.75], [.95, 1.62], [.35, 1.08], [0, 1.04]], 30).map(p => [p.x, p.y]), h: 7.6 },
@@ -144,7 +188,29 @@ export const GLASS = {
 };
 export function radiusAt(G, y) { const p = G.inn; for (let i = 0; i < p.length - 1; i++) if (y <= p[i][1] && y >= p[i + 1][1]) { const d = p[i][1] - p[i + 1][1]; return d < 1e-4 ? p[i][0] : lerp(p[i + 1][0], p[i][0], (y - p[i + 1][1]) / d); } return y > p[0][1] ? p[0][0] : 0; }
 export const bottomOf = G => G.inn[G.inn.length - 1][1];
+const CR = [-1, 1].flatMap(a => [-1, 1].flatMap(b => [-1, 1].map(c => new V3(a, b, c)))), CV = new V3();
+/** kocka leda (stranica s, već zakrenuta) nikad ne prolazi kroz staklo ni preko ruba; iznad ruba samo pada kroz otvor */
+export function uCasi(G, m, s, top = G.h - .06) {
+  const p = m.position, k = s * .45, C = CR.map(c => CV.copy(c).multiplyScalar(k).applyEuler(m.rotation).clone()), b = bottomOf(G); let hi = 0; for (const c of C) hi = Math.max(hi, c.y); const free = p.y > G.h + .3; if (!free) p.y = Math.min(p.y, top - hi);
+  for (let n = 0; n < 14; n++) { let over = 0, low = 0; const r0 = Math.hypot(p.x, p.z); for (const c of C) { const y = p.y + c.y; if (y < b + .02) low = Math.max(low, b + .02 - y); const R = (y >= G.h ? G.inn[0][0] : radiusAt(G, Math.max(y, b + .02))) - .05, q = Math.hypot(p.x + c.x, p.z + c.z) - R; if (q > over) over = q; } if (low > 0) p.y += low; if (over < .004) { if (low <= 0) break; continue; } if (r0 > .01) { const f = Math.max(0, r0 - over * 1.05) / r0; p.x *= f; p.z *= f; } else if (!free) p.y += .06; }
+}
+/** raspored kockica u čaši: slojevi od dna do razine pića */
+export function kockice(G, lv, max = 9) {
+  const b = bottomOf(G), R = rng(17), mid = radiusAt(G, Math.min(G.h - .3, b + 2)), s = Math.min(1.22, mid * .60), L = []; const top = Math.min(G.h - .25, Math.max(lv + s * .35, b + s * 1.1)); let y = b + s * .52, row = 0; while (L.length < max && y + s * .4 < top + .02) { const rr = mid - s * .72, per = mid < 1.1 ? 1 : 3; for (let j = 0; j < per && L.length < max; j++) { const a = j * TAU / per + row * 1.05 + .3; L.push({ s, x: per === 1 ? 0 : Math.sin(a) * rr, y: y + (R() - .5) * .1, z: per === 1 ? 0 : Math.cos(a) * rr, r: [(R() - .5) * .5, a + (R() - .5) * .5, (R() - .5) * .5] }); } y += s * .93; row++; } return L;
+}
 export function lathe(pts, m, n = 64) { return new T.Mesh(new T.LatheGeometry(pts.map(p => new T.Vector2(Math.max(0, p[0]), p[1])), n), m); }
+let PT = null, ptOk; export const natpisSpreman = new Promise(r => ptOk = r);
+/** otisak na Heineken čaši: crvena zvijezda i zeleni natpis (0,80 × 3,40) */
+export function printTex() {
+  if (PT) return PT; const c = document.createElement('canvas'), W = c.width = 256, H = c.height = 1088, x = c.getContext('2d'); x.fillStyle = '#d3101f'; x.beginPath(); for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5, r = (i % 2 ? .385 : 1) * 122; x.lineTo(W / 2 + Math.cos(a) * r, 128 + Math.sin(a) * r); } x.fill();
+  const t = PT = new T.CanvasTexture(c); t.premultiplyAlpha = true; t.colorSpace = T.NoColorSpace; t.anisotropy = 8; const i = new Image(); i.onload = () => { const h = 760, w = h * NATPIS_AR, k = document.createElement('canvas'); k.width = Math.ceil(w); k.height = h; const y = k.getContext('2d'); y.drawImage(i, 0, 0, w, h); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#0c8a3a'; y.fillRect(0, 0, w, h); x.drawImage(k, (W - w) / 2, 300); t.needsUpdate = true; ptOk(); }; i.onerror = ptOk; i.src = NATPIS; return t;
+}
+/** izbrušene ravne plohe s lukom na vrhu (amerikanka) */
+function facete(G, m) {
+  const f = G.fac, P = []; for (let i = 0; i < G.out.length - 1; i++) { const [a, b] = G.out[i], [c, d] = G.out[i + 1], n = Math.max(1, Math.ceil(Math.hypot(c - a, d - b) / .07)); for (let k = 0; k < n; k++) P.push([lerp(a, c, k / n), lerp(b, d, k / n)]); } P.push(G.out[G.out.length - 1]);
+  const q = lathe(P, m, f.n * 16), p = q.geometry.attributes.position, w = PI / f.n; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, z); if (r < .2) continue; let a = Math.atan2(x, z) / (2 * w); const u = (a - Math.round(a)) * 2, arch = f.y1 - .55 * u * u, k = 1 - smooth(seg(y, arch - .16, arch + .02)), foot = y < .5 ? .45 : 1, pit = (1 - Math.pow(Math.abs(u), 3)); const g = 1 - k * f.d * foot * (.25 + .75 * pit) * .62; p.setX(i, x * g); p.setZ(i, z * g); }
+  q.geometry.computeVertexNormals(); const N = q.geometry.attributes.normal, rows = P.length, S = f.n * 16; for (let r = 0; r < rows; r++) { const a = r, b = S * rows + r, v = new V3(N.getX(a) + N.getX(b), N.getY(a) + N.getY(b), N.getZ(a) + N.getZ(b)).normalize(); N.setXYZ(a, v.x, v.y, v.z); N.setXYZ(b, v.x, v.y, v.z); } return q;
+}
 /** cijela čaša: stražnje plohe → (sadržaj) → prednje plohe */
 export function buildGlass(name, o = {}) {
   const G = GLASS[name], back = new T.Group(), front = new T.Group(), rim = G.out[G.out.length - 1];
@@ -155,11 +221,13 @@ export function buildGlass(name, o = {}) {
     back.children.forEach(c => c.renderOrder = 1); return { G, back, front, mats: [m] };
   }
   const mb = glassMat(T.BackSide, o.tint, o.frost), mf = glassMat(T.FrontSide, o.tint, o.frost), rm = glassMat(T.DoubleSide, o.tint, 0); rm.uniforms.uK.value = 1.5;
-  const O = lathe(G.out, mb), I = lathe(G.inn, mb); O.renderOrder = 1; I.renderOrder = 2; back.add(O, I);
-  const O2 = lathe(G.out, mf), I2 = lathe(G.inn, mf); I2.renderOrder = 20; O2.renderOrder = 21; front.add(I2, O2);
+  const cb = G.cut ? cutGlassMat(T.BackSide, o.tint, G.cut) : mb, cf = G.cut ? cutGlassMat(T.FrontSide, o.tint, G.cut) : mf;
+  const O = G.fac ? facete(G, cb) : lathe(G.out, cb), I = lathe(G.inn, mb); O.renderOrder = 1; I.renderOrder = 2; back.add(O, I);
+  const O2 = G.fac ? facete(G, cf) : lathe(G.out, cf), I2 = lathe(G.inn, mf); I2.renderOrder = 20; O2.renderOrder = 21; front.add(I2, O2);
+  const extra = []; if (G.print) { const k = G.print, pm = mat('uniform sampler2D uMap;uniform float uO;void main(){vec3 V=normalize(cameraPosition-vW),N=normalize(vN);vec4 q=texture2D(uMap,vUv);float l=.82+.25*dot(N,normalize(vec3(-.4,.4,.8)));gl_FragColor=vec4(q.rgb*l,q.a)*uO;}', { uMap: { value: printTex() }, uO: { value: 1 } }), y0 = 5.15 * k, y1 = 8.55 * k, P = []; for (let i = 0; i <= 14; i++) { const y = lerp(y0, y1, i / 14); let q = 1; for (let j = 0; j < G.out.length - 1; j++) if (y >= G.out[j][1] && y <= G.out[j + 1][1]) q = lerp(G.out[j][0], G.out[j + 1][0], (y - G.out[j][1]) / Math.max(1e-4, G.out[j + 1][1] - G.out[j][1])); P.push(new T.Vector2(q + .012, y)); } const a = .80 / 1.58, m = new T.Mesh(new T.LatheGeometry(P, 14, -a / 2, a), pm); m.renderOrder = 23; front.add(m); extra.push(pm); }
   const r = (rim[0] + G.inn[0][0]) / 2, R = new T.Mesh(new T.TorusGeometry(r, (rim[0] - G.inn[0][0]) / 2 + .012, 10, 80), rm); R.rotation.x = PI / 2; R.position.y = G.h; R.renderOrder = 22; front.add(R);
   if (G.handle) for (const [m, k, g] of [[mb, 1, back], [mf, 21, front]]) { const h = new T.Mesh(new T.TorusGeometry(G.handle[2], G.handle[3], 14, 48), m); h.scale.set(.85, 1.05, 1); h.position.set(G.handle[0], G.handle[1], 0); h.renderOrder = k; g.add(h); }
-  return { G, back, front, mats: [mb, mf, rm] };
+  return { G, back, front, mats: G.cut ? [mb, mf, rm, cb, cf, ...extra] : [mb, mf, rm] };
 }
 
 /* ---------- tekućina u čaši ---------- */
@@ -192,7 +260,7 @@ export class Liquid {
     const cuts = [this.b0], n = e > 0 ? Math.max(2, s.n) : 1;
     if (n > 1) { for (let i = 1; i < n; i++) cuts.push(s.n > 1 ? s.p[i] : lerp(this.b0, top, i / n)); } cuts.push(top);
     this.parts.forEach(([a, b, g], i) => { a.visible = b.visible = on && i < n; if (!a.visible) return; fillGeo(g, this.G, cuts[i], cuts[i + 1]); a.position.y = b.position.y = e * (i - (n - 1) / 2 + .3) * .85; });
-    const f = this.foam; f.visible = on && s.foam > .02 && e < .02; if (f.visible) fillGeo(f.geometry, this.G, top - .02, Math.min(this.G.h + .1, top + s.foam), .015);
+    const f = this.foam; f.visible = on && s.foam > .06 && e < .02; if (f.visible) fillGeo(f.geometry, this.G, top - .02, Math.min(this.G.h + .1, top + s.foam), .015);
     f.position.y = 0;
   }
 }

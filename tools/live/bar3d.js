@@ -20,6 +20,10 @@
 .stage .links,.stage .orb,.stage .tap{z-index:2}
 .hero-ico.b3-on{display:block;position:relative;height:330px;background:none;overflow:hidden;touch-action:pan-y;cursor:pointer}
 .hero-ico.b3-on>:not(.b3-cv):not(.b3-re){display:none}
+
+.b3-pipa{position:relative;height:380px;touch-action:pan-y}
+.b3-pipa.b3-on+.pourbox{display:none}
+.b3-pipa{margin-bottom:-380px;visibility:hidden}.b3-pipa.b3-on{margin-bottom:6px;visibility:visible}
 .b3-cap{position:absolute;z-index:3;left:14px;top:12px;max-width:46%;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;text-shadow:0 1px 8px #000,0 0 2px #000}
 .b3-cap.on{opacity:1;transform:none}
 .b3-cap b{display:block;font-size:16px;line-height:1.2;font-weight:700}
@@ -64,10 +68,16 @@
   function drag(el, s) { let x0 = null, y0 = 0; el.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = s.yawT; s.moved = 0; }); el.addEventListener('pointermove', e => { if (x0 == null) return; const d = e.clientX - x0; if (Math.abs(d) > 6) s.moved = 1; s.yawT = y0 + d / 130; }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(n, () => { if (x0 != null) { x0 = null; s.yawT = Math.round(s.yawT / (Math.PI * 2)) * Math.PI * 2; } }); }
   const RE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg>';
   let cur = null;
+  /* točeno pivo: 3D pipa umjesto crteža; gumbi 0,25 / 0,5 i "ponovi" ostaju isti */
+  function pipa(it, d, h) {
+    const box = d.querySelector('.pourbox'); if (!box) return; const w = document.createElement('div'); w.className = 'b3-pipa'; let mo = null;
+    const mk = () => { if (cur) cur.stop(); w.textContent = ''; w.classList.remove('b3-on', 'b3-end'); const size = box.dataset.size; if (!w.parentNode) box.parentNode.insertBefore(w, box); const s = cur = new Stage(w, m => m.piceIz(it, { ingredients: h.I, L: h.L, amt: h.amt, fold: h.fold, size }, null), { fail() { if (mo) mo.disconnect(); w.remove(); } }); drag(w, s); w.dataset.size = size; };
+    mk(); mo = new MutationObserver(() => { if (dead || !cur || cur.host !== w || cur.failed) return; if (w.dataset.size === box.dataset.size && cur.o) cur.seek(0); else mk(); }); mo.observe(box, { childList: true });
+  }
   window.TTB = {
     /** detalj pića; za recepte vraća sceni kontrolu "Rastavi" */
     view(it, d, h) {
-      if (cur) { cur.stop(); cur = null; } if (dead || it.pour) return; const R = !!it.recipe, el = d.querySelector(R ? '#stage' : '.hero-ico'); if (!el) return;
+      if (cur) { cur.stop(); cur = null; } if (dead) return; if (it.pour) { pipa(it, d, h); return; } const R = !!it.recipe, el = d.querySelector(R ? '#stage' : '.hero-ico'); if (!el) return;
       const src = R ? null : photo(it, d), lang = h.lang; const s = cur = new Stage(el, async m => m.piceIz(it, { ingredients: h.I, L: h.L, amt: h.amt, fold: h.fold }, await src), {
         before: R ? el.firstChild : null, fail() { if (R) { el._b3 = null; if (h.open()) h.explode(el, true); } }, end() { if (R && h.open() && !s.touched) setTimeout(() => { if (h.open() && s.ended && !s.touched && !s.gone) h.explode(el, true); }, RM ? 0 : 1300); }
       }); drag(el, s);
