@@ -18,7 +18,7 @@ OTHERS_2 = {k: 2 for k in OTHERS}
 def script():
     js = open(os.path.join(HERE, 'live', 'izgled.js'), encoding='utf-8').read()
     css = open(os.path.join(HERE, 'live', 'izgled.css'), encoding='utf-8').read()
-    bar = open(os.path.join(HERE, 'live', 'bar3d.js'), encoding='utf-8').read().replace('__BAR3D__', '../bar/' + bar3d()[0])
+    bar = open(os.path.join(HERE, 'live', 'bar3d.js'), encoding='utf-8').read().replace('__BAR3D__', '/v/bar/' + bar3d()[0])
     return js.replace('/*CSS*/', '\n' + css) + '</script>\n<script>\n' + bar + '</script>\n<script>\n'
 
 
@@ -66,6 +66,8 @@ CORE = [
 ]
 
 GUEST = [
+    # stranica se otvara kao /v/q-club (bez kose crte), pa '../hi/' vodi na krivo mjesto
+    ('window.TT_HI={"b":"../hi/"', 'window.TT_HI={"b":"/v/hi/"', 1),
     # 3D bar: priprema svakog pića i ponude za stol
     ("if(window.TTX&&TTX.view)TTX.view(it,d);", "if(window.TTX&&TTX.view)TTX.view(it,d);if(window.TTB)TTB.view(it,d,{I,L,amt,fold,lang,explode,open:()=>openSheet===d&&!!d._b3it&&d._b3it===it,mark:d._b3it=it});", 1),
     ("st.addEventListener('click',()=>{explode(st,", "st.addEventListener('click',()=>{if(st._b3&&st._b3.swallow)return;explode(st,", 1),

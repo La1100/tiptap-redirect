@@ -1,4 +1,5 @@
-/* TipTap × BHT — veza cjenika i 3D bara (../bar/bar3d.<hash>.js, učitava se tek kad treba).
+/* TipTap × BHT — veza cjenika i 3D bara (/v/bar/bar3d.<hash>.js, učitava se tek kad treba).
+   Putanja mora biti apsolutna: stranica se otvara kao /v/q-club, bez kose crte na kraju.
    Ako mobitel nema WebGL ili se datoteka ne učita, ostaju dosadašnji crteži. */
 (function () {
   'use strict';
