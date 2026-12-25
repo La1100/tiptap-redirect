@@ -35,7 +35,7 @@
 @media (prefers-reduced-motion:reduce){.b3-cv,.b3-cap,.b3-re{transition:none}}`; document.head.appendChild(st);
 
   /* jedna petlja za sve vidljive scene; kad je mobitel spor, smanji se oštrina pa broj sličica */
-  let raf = 0, last = 0, Q = Math.min(2, devicePixelRatio || 1), slow = 0, fast = 0, skip = 0;
+  let raf = 0, last = 0, Q = Math.min(2.5, devicePixelRatio || 1), slow = 0, fast = 0, skip = 0;
   const sheetOpen = () => document.body.classList.contains('lock');
   function loop(now) {
     raf = 0; const dt = now - last; last = now; let any = false;
@@ -96,6 +96,11 @@
     }
   };
   /** oštra fotografija ako postoji (../hi), inače sličica iz cjenika */
-  function photo(it, d) { const im = d.querySelector('.hero-ico img'), H = window.TT_HI, e = H && H.m && H.m[it.id], base = im ? im.src : null; if (!e || !window.TTX || !TTX.hi) return base; return Promise.race([TTX.hi(e[0]).then(o => (o && o[e[1]]) || base), new Promise(r => setTimeout(() => r(base), 2500))]).catch(() => base); }
+  function photo(it, d) {
+    const im = d.querySelector('.hero-ico img'), H = window.TT_HI, e = H && H.m && H.m[it.id], base = im ? im.src : null; if (!e || !window.TTX || !TTX.hi) return base;
+    const hi = TTX.hi(e[0]).then(o => (o && o[e[1]]) || base).catch(() => base); let kasni = 0;
+    hi.then(u => { if (kasni && u !== base) { const s = cur; if (s && s.ready) s.ready.then(() => { if (cur === s && s.o && !dead) s.m.novaSlika(s.o, u).then(() => kick()); }); } });
+    return Promise.race([hi, new Promise(r => setTimeout(() => { kasni = 1; r(base); }, 2500))]);
+  }
   addEventListener('load', () => setTimeout(() => (window.requestIdleCallback || setTimeout)(() => load().catch(() => { })), 1200));
 })();

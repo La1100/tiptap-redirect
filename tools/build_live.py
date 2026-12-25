@@ -14,7 +14,7 @@ pa se promjena u demu ne može tiho izgubiti.
 Ugovoreni paket (bez rezervacija, hostese i garderobe; poziv voditelju; ocjena 5 ★ → Google,
 1–4 ★ → voditelj) opisan je u tools/bht_paket.py. Demo ostaje pun, za prezentaciju dodataka.
 """
-import json, os, re, shutil, sys
+import base64, hashlib, json, os, re, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bht_paket as PAKET
@@ -204,6 +204,34 @@ def build_pages():
     print('v/:', n, 'stranica,', st, 'preusmjeravanja (nije u paketu)')
 
 
+def build_photos():
+    """Oštre slike Cappy sokova (tools/live/slike, izrada: tools/slike/cappy.py): još jedan paket u v/hi i nova mala slika na stranici."""
+    d = os.path.join(PAKET.HERE, 'live', 'slike')
+    uri = lambda f: 'data:image/webp;base64,' + base64.b64encode(open(os.path.join(d, f), 'rb').read()).decode()
+    names = sorted(f[:-5] for f in os.listdir(d) if f.endswith('.webp') and not f.endswith('-malo.webp'))
+    big = {n: uri(n + '.webp') for n in names}
+    js = None
+    for slug in ('q-club', 'kafanica', 'bure-bar', 'brooklyn'):
+        p = os.path.join(OUT, slug, 'index.html')
+        s = open(p, encoding='utf-8').read()
+        i = s.index('window.TT_HI=') + len('window.TT_HI=')
+        hi, end = json.JSONDecoder().raw_decode(s, i)
+        n = len(hi['v'])
+        js = f'TTHI.put({n},{json.dumps(big)});'
+        used = [x for x in names if re.search(rf'"{x}":_P\.p\d+', s)]
+        hi['v'].append(hashlib.sha256(js.encode()).hexdigest()[:8])
+        hi['m'].update({x: [n, x] for x in used})
+        s = s[:i] + json.dumps(hi, separators=(',', ':')) + s[end:]
+        for x in used:
+            k = re.search(rf'"{x}":_P\.(p\d+)', s)[1]
+            s, c = re.subn(rf'"{k}":\s*"data:image/[^"]+"', lambda _: f'"{k}":"{uri(x + "-malo.webp")}"', s)
+            if c != 1:
+                sys.exit(f'GREŠKA: slika {x} u {slug}: {c}')
+        open(p, 'w', encoding='utf-8').write(s)
+        open(os.path.join(OUT, 'hi', f'{n}.js'), 'w', encoding='utf-8').write(js)
+        print('oštre slike:', slug, used)
+
+
 def build_report():
     """v/grupa/izvjestaj/: mjesečni izvještaj za direktore — isti izgled, fontovi, logotipi i prijava
     kao pregled grupe; drukčiji su samo sadržaj stranice i skripta (tools/live/izvjestaj.*)."""
@@ -229,5 +257,6 @@ if __name__ == '__main__':
     sys.dont_write_bytecode = True
     build_core()
     build_pages()
+    build_photos()
     build_report()
     build_catalog()

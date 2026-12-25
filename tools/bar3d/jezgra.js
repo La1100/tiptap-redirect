@@ -132,13 +132,27 @@ export function lit(o = {}) {
 export const metalMat = (tint = '#ffffff', brush = 0, dark = .0) => mat(`uniform vec3 uTint;uniform float uBr,uDk,uO;void main(){vec3 V=normalize(cameraPosition-vW),N=normalize(vN);if(!gl_FrontFacing)N=-N;
   float g=(ns(vec3(atan(vL.x,vL.z)*2.,vL.y*22.,1.))-.5)*uBr*.5;N=normalize(N+vec3(0.,g,0.));float F=pow(1.-abs(dot(N,V)),4.);vec3 r=env(reflect(-V,N));
   vec3 q=reflect(-V,N);float qa=atan(q.x,q.z),sk=smoothstep(-.9,.7,q.y)*.20+.62*exp(-pow((qa+1.05)*2.2,2.))+.34*exp(-pow((qa-1.25)*3.2,2.))+.16*exp(-pow((qa-.15)*1.3,2.))+.22*exp(-pow((abs(qa)-2.5)*2.,2.));sk*=.72+.28*smoothstep(-1.,.2,q.y);vec3 c=uTint*(r*1.1+.05+sk*(1.+.35*uA+.35*uB))+r*F*.5;c*=1.-uDk*smoothstep(0.,1.,1.-N.y*.5-.5);gl_FragColor=vec4(c,1.)*uO;}`, { uTint: { value: v3c(tint) }, uBr: { value: brush }, uDk: { value: dark }, uO: { value: 1 } }, { side: T.DoubleSide, depthWrite: true });
+/** površina kave s crtežem u mlijeku: tekstura nosi R = mlijeko, G = kad se pojavi (0..1) */
+export const latteMat = map => mat(`uniform sampler2D uMap;uniform float uP,uO;void main(){vec2 p=vUv*2.-1.;float r=length(p);if(r>1.)discard;
+  vec2 w=vec2(ns(vec3(p*3.2,1.)),ns(vec3(p*3.2,9.)))-.5;vec4 q=texture2D(uMap,vUv+w*.022);float n=fbm(vec3(p*9.,3.)),sp=smoothstep(.62,.8,ns(vec3(p*46.,2.)));
+  float on=smoothstep(-.02,.05,uP*1.08-q.g),m=q.r*on;vec3 cr=mix(vec3(.60,.33,.14),vec3(.36,.17,.065),smoothstep(.35,1.,r+(n-.5)*.35));cr*=.86+.28*n;cr=mix(cr,cr*1.28,sp*.35);
+  vec3 ml=mix(vec3(.93,.82,.66),vec3(1.,.965,.90),smoothstep(.55,1.,m));vec3 c=mix(cr,ml,smoothstep(.25,.75,m));float ed=smoothstep(.90,1.,r);c=mix(c,vec3(.80,.55,.32),ed*.55);
+  c+=vec3(1.,.93,.82)*pow(max(0.,1.-length(p-vec2(-.42,.46))*1.5),3.)*.10;gl_FragColor=vec4(c,uO);}`, { uMap: { value: map }, uP: { value: 0 }, uO: { value: 1 } });
 export const foamMat = (c = '#fff4dc') => mat(`uniform vec3 uBase;uniform float uO;void main(){vec3 V=normalize(cameraPosition-vW);vec3 q=vW*7.;vec3 N=normalize(vN+(vec3(ns(q),ns(q+9.),ns(q+17.))-.5)*.34);
   float k=max(dot(N,normalize(vec3(-.5,.7,.55))),0.);float h=smoothstep(.70,.8,ns(vW*15.));vec3 c=uBase*(.86+.26*k)-h*.03;gl_FragColor=vec4(c,1.)*uO;}`, { uBase: { value: v3c(c) }, uO: { value: 1 } }, { depthWrite: true });
 /** svjetleći sprite (sjaj, bokeh, kaustika) */
 const RAD = 'float r=clamp(length(vUv-.5)*2.,0.,1.),q=1.-r,a=(q*q*(3.-2.*q)*.45+q*q*q*q*.55+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.012*step(r,.98))*uO;a=max(a,0.);';
 export function glow(c, o = 1) { return mat(`uniform vec3 uBase;uniform float uO;void main(){${RAD}vec3 c=uBase*a;gl_FragColor=vec4(c,max(c.r,max(c.g,c.b))*.55);}`, { uBase: { value: v3c(c) }, uO: { value: o } }, { side: T.DoubleSide }); }
 export function shadowMat(o = .6) { return mat(`uniform float uO;void main(){${RAD}gl_FragColor=vec4(0.,0.,0.,a);}`, { uO: { value: o } }); }
-export function photoMat(tex) { return mat(`uniform sampler2D uMap;uniform float uO,uSh,uCap;void main(){vec4 m=texture2D(uMap,vUv);if(m.a<.01||vUv.y>1.-uCap)discard;vec3 c=m.rgb*(.94+uFlash*.35);c*=mix(1.,smoothstep(-.05,.35,vUv.y),uSh);float e=smoothstep(.0,.5,vUv.x)*smoothstep(1.,.5,vUv.x);c+=uA*.10*(1.-e)*m.a+uB*.08*(1.-e)*step(.5,1.-vUv.x);c+=m.rgb*vec3(1.,.62,.28)*uFire.w*.35;gl_FragColor=vec4(c*m.a,m.a)*uO;}`, { uMap: { value: tex }, uO: { value: 1 }, uSh: { value: 0 }, uCap: { value: 0 } }, { side: T.DoubleSide, depthWrite: true }); }
+export function photoMat(tex) { return mat(`uniform sampler2D uMap;uniform float uO,uSh,uCap,uLow;void main(){vec4 m=texture2D(uMap,vUv);if(m.a<.01||vUv.y>1.-uCap||vUv.y<uLow)discard;vec3 c=m.rgb*(.94+uFlash*.35);c*=mix(1.,smoothstep(-.05,.35,vUv.y),uSh);float e=smoothstep(.0,.5,vUv.x)*smoothstep(1.,.5,vUv.x);c+=uA*.10*(1.-e)*m.a+uB*.08*(1.-e)*step(.5,1.-vUv.x);c+=m.rgb*vec3(1.,.62,.28)*uFire.w*.35;gl_FragColor=vec4(c*m.a,m.a)*uO;}`, { uMap: { value: tex }, uO: { value: 1 }, uSh: { value: 0 }, uCap: { value: 0 }, uLow: { value: 0 } }, { side: T.DoubleSide, depthWrite: true }); }
+/** gdje je grlo na slici boce: [sredina, širina] u dijelovima širine slike, na visini v (0 = vrh) */
+export function grlo(tex, v) {
+  try { const i = tex.image, w = 200, c = document.createElement('canvas'); c.width = w; c.height = 1; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, i.naturalHeight * v, i.naturalWidth, 1, 0, 0, w, 1); const d = x.getImageData(0, 0, w, 1).data; let a = -1, b = -1; for (let k = 0; k < w; k++) if (d[k * 4 + 3] > 110) { if (a < 0) a = k; b = k; } if (a >= 0) return [(a + b + 1) / 2 / w, (b - a + 1) / w]; } catch (e) { } return [.5, .3];
+}
+/** otvor boce nakon što se skine čep: svijetao rub stakla i tamna unutrašnjost */
+export function otvor(w) {
+  const m = mat('uniform float uO;void main(){vec2 p=vUv*2.-1.;float r=length(p),a=1.-smoothstep(.93,1.,r);if(a<=0.)discard;float in_=1.-smoothstep(.70,.78,r);vec3 c=mix(vec3(.62,.68,.72)+.3*smoothstep(-.2,1.,p.y),vec3(.05,.04,.045),in_);gl_FragColor=vec4(c*a,a)*uO;}', { uO: { value: 1 } }), g = new T.Mesh(new T.PlaneGeometry(1, 1), m); g.scale.set(w * 1.03, w * .22, 1); g.position.z = .01; return g;
+}
 /** plamen (B-52, naranča): boje od plave prema narančastoj */
 export const flameMat = () => mat(`uniform float uO,uSeed;void main(){vec2 p=vUv*2.-1.;p.y=vUv.y;float n=fbm(vec3(p.x*2.2,p.y*2.6-uT*3.2,uSeed));p.x+=(n-.5)*.75*p.y;float w=.52*(1.-pow(p.y,1.4))*smoothstep(-.02,.16,p.y);
   float d=smoothstep(w,w*.25,abs(p.x));float k=d*smoothstep(1.,.45,p.y+n*.28);vec3 c=mix(vec3(.16,.32,1.)*.8,vec3(1.,.50,.10),smoothstep(.04,.34,p.y));c=mix(c,vec3(1.,.93,.62),pow(k,2.4)*smoothstep(.02,.3,p.y));gl_FragColor=vec4(c*k,k*.15)*uO;}`, { uO: { value: 1 }, uSeed: { value: 0 } }, { side: T.DoubleSide });
@@ -175,7 +189,8 @@ export const GLASS = {
   // visoka pivska čaša, 0,5 i 0,25 l; hajni = ista čaša s Heineken zvijezdom i natpisom
   ...(() => { const O = [[1.30, .9], [1.25, 1.35], [1.31, 2.7], [1.50, 5.2], [1.62, 7.8], [1.63, 10]], I = [[1.54, 10], [1.53, 7.8], [1.41, 5.2], [1.22, 2.7], [1.12, 1.4], [.8, 1.06], [0, 1.02]], mk = (k, x) => ({ out: [[0, 0], [1.28 * k, 0], [1.33 * k, .1 * k], ...curve(O.map(p => [p[0] * k, p[1] * k]), 34).map(p => [p.x, p.y])], inn: curve(I.map(p => [p[0] * k, p[1] * k]), 40).map(p => [p.x, p.y]), h: 10 * k, ...(x ? { cut: { k: 'zvijezda', y0: 1.45 * k, y1: 5.9 * k, n: 2, s: .7 }, print: k } : {}) }); return { pivo5: mk(1), pivo25: mk(.78), hajni5: mk(1, 1), hajni25: mk(.78, 1) }; })(),
   wine: { out: [...stem(3.9, 1.95), ...curve([[.5, 3.9], [1.7, 4.5], [2.22, 5.7], [2.06, 7.2], [1.72, 8.6]], 22).map(p => [p.x, p.y])], inn: curve([[1.65, 8.6], [1.99, 7.2], [2.14, 5.72], [1.62, 4.62], [.5, 4.1], [0, 4.05]], 26).map(p => [p.x, p.y]), h: 8.6, stem: 1 },
-  flute: { out: [...stem(3.6, 1.6, .11), ...curve([[.3, 3.65], [.72, 4.6], [.98, 6.4], [.86, 9.2]], 20).map(p => [p.x, p.y])], inn: curve([[.80, 9.2], [.92, 6.4], [.65, 4.66], [.2, 3.95], [0, 3.9]], 22).map(p => [p.x, p.y]), h: 9.2, stem: 1 },
+  // visoka uska čaša za šampanjac: dugačka tanka noga, vitka posuda koja se lagano skuplja prema rubu
+  flute: { out: [...stem(4.3, 1.55, .1), ...curve([[.17, 4.3], [.40, 4.9], [.68, 6.1], [.80, 7.8], [.77, 9.8], [.69, 11.8]], 34).map(p => [p.x, p.y])], inn: curve([[.645, 11.8], [.72, 9.8], [.745, 7.8], [.62, 6.15], [.33, 5.1], [.1, 4.72], [0, 4.68]], 34).map(p => [p.x, p.y]), h: 11.8, stem: 1 },
   hurricane: { out: [[0, 0], [1.5, 0], [1.52, .08], [.9, .3], [.42, .62], ...curve([[.42, .75], [1.05, 1.5], [1.42, 2.7], [1.18, 4.3], [1.32, 5.8], [1.78, 7.6]], 26).map(p => [p.x, p.y])], inn: curve([[1.69, 7.6], [1.23, 5.8], [1.09, 4.3], [1.33, 2.75], [.95, 1.62], [.35, 1.08], [0, 1.04]], 30).map(p => [p.x, p.y]), h: 7.6 },
   copa: { out: [...stem(3.4, 2.0), ...curve([[.5, 3.4], [1.9, 3.95], [2.62, 5.2], [2.36, 7.1]], 20).map(p => [p.x, p.y])], inn: curve([[2.28, 7.1], [2.54, 5.22], [1.82, 4.08], [.5, 3.6], [0, 3.55]], 24).map(p => [p.x, p.y]), h: 7.1, stem: 1 },
   snifter: { out: [...stem(1.9, 1.7), ...curve([[.5, 1.9], [1.9, 2.5], [2.32, 3.7], [1.8, 5.2], [1.45, 5.9]], 22).map(p => [p.x, p.y])], inn: curve([[1.38, 5.9], [1.72, 5.2], [2.23, 3.72], [1.82, 2.62], [.5, 2.1], [0, 2.05]], 24).map(p => [p.x, p.y]), h: 5.9, stem: 1 },
@@ -280,7 +295,23 @@ function citTex(k) {
   });
 }
 const pick = (g, order = 9) => { g.traverse(o => { if (o.isMesh) o.renderOrder = order; }); return g; };
+/** crteži u mlijeku; redoslijed crtanja = redoslijed nastanka */
+export function latteTex(k) {
+  return tex('latte-' + k, 768, 768, x => {
+    x.fillStyle = 'rgb(0,255,0)'; x.fillRect(0, 0, 768, 768); x.translate(384, 384); x.scale(384, 384); x.lineCap = x.lineJoin = 'round'; x.filter = 'blur(2.2px)';
+    const mlijeko = t => `rgb(255,${Math.round(t * 235)},0)`, kava = t => `rgb(0,${Math.round(t * 235)},0)`;
+    const srce = (cx, cy, s, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(cx, cy - .42 * s); x.bezierCurveTo(cx + .22 * s, cy - .86 * s, cx + 1.02 * s, cy - .70 * s, cx + .90 * s, cy - .10 * s); x.bezierCurveTo(cx + .80 * s, cy + .36 * s, cx + .26 * s, cy + .62 * s, cx, cy + .98 * s); x.bezierCurveTo(cx - .26 * s, cy + .62 * s, cx - .80 * s, cy + .36 * s, cx - .90 * s, cy - .10 * s); x.bezierCurveTo(cx - 1.02 * s, cy - .70 * s, cx - .22 * s, cy - .86 * s, cx, cy - .42 * s); x.fill(); };
+    if (k === 'srce') { [[.80, 0], [.665, 0], [.565, 0], [.44, 0], [.35, 0]].forEach(([s], i) => srce(0, -.06 + (.80 - s) * .06, s, i % 2 ? kava(i * .2) : mlijeko(i * .2))); return; }
+    // rozeta: listovi od dna prema vrhu, malo srce na vrhu i povučena crta kroz sredinu
+    const n = 9; for (let i = 0; i < n; i++) { const f = i / (n - 1), y = .60 - f * 1.02, w = .74 * Math.pow(Math.sin(PI * (.20 + .66 * f)), .8), h = .30 - .08 * f; x.fillStyle = mlijeko(f * .72);
+      for (const d of [1, -1]) { x.beginPath(); x.moveTo(0, y + .11); x.bezierCurveTo(d * w * .45, y + .06, d * w * .95, y - .04, d * w, y - h); x.bezierCurveTo(d * w * .80, y - h * .52, d * w * .40, y - .03, 0, y + .035); x.fill(); } }
+    srce(0, -.60, .20, mlijeko(.8)); x.strokeStyle = mlijeko(.96); x.lineWidth = .028; x.beginPath(); x.moveTo(0, -.52); x.lineTo(0, .70); x.stroke(); x.fillStyle = mlijeko(.98); x.beginPath(); x.moveTo(-.03, .66); x.quadraticCurveTo(0, .92, .03, .66); x.fill();
+  });
+}
 export const MAKE = {
+  /** čelični vrč za mlijeko, izljev gleda ulijevo (−x), ishodište je u izljevu */
+  vrc() { const m = metalMat('#eef0f4', .1), g = new T.Group(), b = new T.Group(); const t = lathe([[0, 0], [1.0, 0], [1.12, .12], [1.16, .9], [.92, 2.0], [.86, 2.5], [.92, 2.75], [.98, 2.9], [.93, 2.9], [.87, 2.72], [.81, 2.5], [.87, 2.0], [1.1, .9], [1.05, .18], [0, .1]], m, 72), a = t.geometry.attributes.position;
+    for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i), r = Math.hypot(x, z) || 1, c = Math.max(0, -x / r), k = Math.pow(c, 9) * smooth(seg(y, 1.7, 2.9)); a.setXYZ(i, x - k * .55, y + k * .12, z * (1 - k * .35)); } t.geometry.computeVertexNormals(); b.add(t); const h = new T.Mesh(new T.TorusGeometry(.72, .1, 14, 40, PI * 1.05), m); h.position.set(.98, 1.55, 0); h.rotation.z = -PI / 2 - .05; h.scale.set(1.05, .85, 1); b.add(h); b.position.set(1.5, -3.0, 0); g.add(b); return pick(g, 25); },
   /** kolut citrusa (stoji okomito, u ravnini XY) */
   wheel(k = 'lime', r = 1.05, half = false) {
     const g = new T.Group(), a0 = 0, al = half ? PI : TAU, rind = lit({ color: CIT[k][0], gloss: .5, bump: .5 }), face = lit({ map: citTex(k), gloss: .55, trans: .55 });

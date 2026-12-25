@@ -73,6 +73,9 @@ GUEST = [
     ("rocks:'Rocks glass',", "rocks:'Crystal tumbler',tall:'Crystal stemmed glass',amer:'Short glass',", 1),
     ("x:'<path d=\"M31 140 H89\" stroke-width=\"6\"/>'", "x:'<path d=\"M31 140 H89\" stroke-width=\"6\"/><path d=\"M60 80 V108 M52 86 L59 108 M68 86 L61 108 M60 108 L46 134 M60 108 L74 134 M34 104 L50 134 M86 104 L70 134 M44 106 L34 128 M76 106 L86 128\" stroke-width=\"1.2\" opacity=\".55\"/>'", 1),
     ("glassSVG('highball',[[col||'#f3a93a',.8]]", "glassSVG('rocks',[[col||'#f3a93a',.75]]", 1),
+    # šampanjac se toči u visoke uske čaše (Lario, 25. 12.), pa opis ponude više ne spominje velike
+    ("na ledu, u velikim čašama", "na ledu, u visokim čašama", {'bure-bar': 2}),
+    ("over ice, in big glasses", "on ice, in tall flutes", {'bure-bar': 2}),
     # stranica se otvara kao /v/q-club (bez kose crte), pa '../hi/' vodi na krivo mjesto
     ('window.TT_HI={"b":"../hi/"', 'window.TT_HI={"b":"/v/hi/"', 1),
     # 3D bar: priprema svakog pića i ponude za stol
