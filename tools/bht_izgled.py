@@ -19,7 +19,8 @@ def script():
     js = open(os.path.join(HERE, 'live', 'izgled.js'), encoding='utf-8').read()
     css = open(os.path.join(HERE, 'live', 'izgled.css'), encoding='utf-8').read()
     bar = open(os.path.join(HERE, 'live', 'bar3d.js'), encoding='utf-8').read().replace('__BAR3D__', '/v/bar/' + bar3d()[0])
-    return js.replace('/*CSS*/', '\n' + css) + '</script>\n<script>\n' + bar + '</script>\n<script>\n'
+    boce = open(os.path.join(HERE, 'live', 'boce.js'), encoding='utf-8').read(); css += open(os.path.join(HERE, 'live', 'boce.css'), encoding='utf-8').read()
+    return js.replace('/*CSS*/', '\n' + css) + '</script>\n<script>\n' + boce + '</script>\n<script>\n' + bar + '</script>\n<script>\n'
 
 
 def bar3d():
@@ -86,12 +87,14 @@ GUEST = [
     # stranica se otvara kao /v/q-club (bez kose crte), pa '../hi/' vodi na krivo mjesto
     ('window.TT_HI={"b":"../hi/"', 'window.TT_HI={"b":"/v/hi/"', 1),
     # 3D bar: priprema svakog pića i ponude za stol
-    ("if(window.TTX&&TTX.view)TTX.view(it,d);", "if(window.TTX&&TTX.view)TTX.view(it,d);if(window.TTB)TTB.view(it,d,{I,L,amt,fold,lang,explode,open:()=>openSheet===d&&!!d._b3it&&d._b3it===it,mark:d._b3it=it});", 1),
+    ("if(window.TTX&&TTX.view)TTX.view(it,d);", "if(window.TTX&&TTX.view)TTX.view(it,d);if(window.TTB)TTB.view(it,d,{I,L,amt,fold,lang,explode,by:BYID,img:IMG,open:()=>openSheet===d&&!!d._b3it&&d._b3it===it,mark:d._b3it=it});", 1),
     ("st.addEventListener('click',()=>{explode(st,", "st.addEventListener('click',()=>{if(st._b3&&st._b3.swallow)return;explode(st,", 1),
     ("if(openSheet===d)explode(st,true);", "if(openSheet===d&&!st._b3)explode(st,true);", 1),
     ("function explode(st,on){st.classList.toggle('ex',on);", "function explode(st,on){st.classList.toggle('ex',on);if(st._b3)st._b3.explode(on);", 1),
     ("  function hiSwap(it, d) {", "  if (HI) TTX.hi = hiChunk;\n  function hiSwap(it, d) {", 1),
     ("    return api;\n  }\n  /* split-flap", "    if (window.TTB) TTB.combo(api, c, el);\n    return api;\n  }\n  /* split-flap", TABLES),
+    # "Uz ovu bocu ide": odmah ispod cijena
+    (" if(R){\n  h+=`<div class=\"meta\">", " if(window.TTP)h+=TTP.html(it,{by:BYID,L,esc,nm,money,lang,thumb:x=>thumbFor(x,false),svg:svg('<path d=\"M15 6l-6 6 6 6\"/>',20)});\n if(R){\n  h+=`<div class=\"meta\">", 1),
     # posebno radno vrijeme
     ("    OV = Object.assign({ soldOut: {}, price: {}, promo: null }, ov || {});",
      "    OV = Object.assign({ soldOut: {}, price: {}, promo: null }, ov || {}); TTD.sp = OV.special || {};", 1),

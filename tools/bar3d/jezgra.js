@@ -283,7 +283,7 @@ export class Liquid {
 /* ---------- ukrasi ---------- */
 const cache = {};
 function tex(key, w, h, draw) { if (cache[key]) return cache[key]; const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.NoColorSpace; t.anisotropy = 4; return cache[key] = t; }
-const CIT = { lime: ['#4f8f1e', '#eaf5c9', '#b5d95a', '#8fbf32', 9], lemon: ['#f0c419', '#fff8dc', '#fbe66a', '#f2cf2e', 9], orange: ['#f08a12', '#ffeccb', '#ffb03a', '#f58a12', 10], pink: ['#e8734a', '#ffe9dc', '#f98a72', '#e9553f', 10] };
+const CIT = { lime: ['#4f8f1e', '#eaf5c9', '#b5d95a', '#8fbf32', 9], lemon: ['#f0c419', '#fff8dc', '#fbe66a', '#f2cf2e', 9], orange: ['#f08a12', '#ffeccb', '#ffb03a', '#f58a12', 10], krastavac: ['#2f6a24', '#dff0bd', '#d3e9ab', '#c3dd94', 3], pink: ['#e8734a', '#ffe9dc', '#f98a72', '#e9553f', 10] };
 function citTex(k) {
   const [rind, pith, a, b, n] = CIT[k];
   return tex('cit' + k, 256, 256, (x) => {

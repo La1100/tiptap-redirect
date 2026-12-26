@@ -1,7 +1,8 @@
 import { T, U, printTex, natpisSpreman, v3c, mood, rng, clamp, lerp } from './jezgra.js';
 import { Drink } from './pice.js';
-import { KOKTELI, BEZ, casa, vrsta } from './karta.js';
+import { KOKTELI, BEZ, casa, vrsta, cep } from './karta.js';
 import { Kibla } from './kibla.js';
+import { Boca } from './boca.js';
 
 let gl = null, R = null, cam = null, GW = 0, GH = 0;
 function engine() {
@@ -33,5 +34,17 @@ export async function piceIz(it, ctx, src) {
 export const novaSlika = (o, src) => loadTex(src).then(t => { if (t && o.slika) o.slika(t); });
 const loadLogo = l => { if (!l || !l.svg) return null; const [, , w, h] = l.vb.split(/[ ,]+/).map(Number), W = 768, H = Math.round(W * h / w); return loadTex('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="${l.vb}" style="color:#fff">${l.svg}</svg>`)); };
 export async function kiblaIz(c) { const img = {}; const [logo] = await Promise.all([loadLogo(c.logo), ...Object.entries(c.imgs).map(async ([k, v]) => { img[k] = await loadTex(v.src); })]); return new Kibla(c, img, logo); }
+/** boca u kibli: o = { theme, logo, it, mix, neat, garn, straw, clear }, slike = [boca, sok]; bez slike boce vraća null pa ostaje čaša */
+export async function bocaIz(o, ctx, slike) {
+  const { fold } = ctx, v = vrsta(o.it, fold), ime = x => fold(x.name && x.name.hr || x.name || ''), ik = x => x.icon || (x.cat || {}).icon;
+  const [logo, b, m0] = await Promise.all([loadLogo(o.logo), slike[0], slike[1]].map((p, i) => i ? Promise.resolve(p).then(loadTex) : p)); if (!b || b._ar > .62) return null;
+  const m = o.mix && m0 && m0._ar < .62 ? m0 : null, mv = m && vrsta(o.mix, fold), h = b._ar > .42 ? 6.0 : 7.7, col = m && mv.layers[0][0], op = v.spec.ops.find(q => q[0] === 'bottle');
+  const bis = m && /tonic|sprite|romerq|jamnic/.test(ime(o.mix)), liq = o.clear ? '#eef5f8' : v.layers[0][0];
+  const c = { theme: o.theme, kind: 'boca', logo: o.logo, tex: { b, m }, cap: op && op[2] && op[2].cap || .08, glass: /^martini/.test(ime(o.it)) ? 'visoka' : v.glass, ice: !/rakij/.test((o.it.cat || {}).base || '') && v.glass !== 'shot', liq, clear: !!o.clear, garn: o.garn, straw: m ? o.straw : null, guske: /grey goose/.test(ime(o.it)),
+    mix: m && { h: m._ar > .4 ? 3.6 : 4.7, cap: cep(ime(o.mix), ik(o.mix)), color: col, fizz: (mv.spec.liq.fizz || 0) > 0, clear: bis, mut: bis && !o.clear ? v3h(liq, .55) : col }, scene: [['b', 146, 224, h * 30, .30, -5, 0]] };
+  return new Boca(c, { b }, logo);
+}
+/** boja razrijeđena bistrim sokom */
+const v3h = (h, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * (1 - k * .5) + 250 * k * .5).toString(16).padStart(2, '0')).join('');
 export function onLost(fn) { engine(); gl.addEventListener('webglcontextlost', e => { e.preventDefault(); fn(); }); }
 export { T, U };

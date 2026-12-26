@@ -30,6 +30,10 @@
 .b3-cap b{display:block;font-size:16px;line-height:1.2;font-weight:700}
 .b3-cap i{display:block;font-style:normal;font-size:14px;color:var(--gold2);margin-top:2px}
 .b3-re{position:absolute;z-index:4;right:2px;bottom:2px;width:44px;height:44px;border:0;background:none;color:var(--gold2);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .3s;cursor:pointer}
+.b3-seg{display:none;margin:0 auto 12px;width:max-content;padding:3px;border-radius:999px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.b3-seg.on{display:flex}
+.b3-seg button{min-width:92px;height:40px;padding:0 18px;border:0;border-radius:999px;background:none;color:var(--muted);font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:background-color .2s,color .2s}
+.b3-seg button[aria-pressed=true]{background:var(--gold2);color:#17120a}
 .b3-end .b3-re{opacity:.85;pointer-events:auto}
 .b3-re svg{width:22px;height:22px}
 .tk-scene.b3-on>.tk-back,.tk-scene.b3-on>.tk-items,.tk-scene.b3-on>.tk-ice,.tk-scene.b3-on>.tk-front,.tk-scene.b3-on>.tk-fx,.tk-scene.b3-on>.tk-led,.tk-scene.b3-on>.tk-led2,.tk-scene.b3-on>.tk-up,.tk-scene.b3-on>.b3-old,.tk-scene.b3-on .tk-plane{display:none!important}
@@ -75,15 +79,35 @@
     const mk = () => { if (cur) cur.stop(); w.textContent = ''; w.classList.remove('b3-on', 'b3-end'); const size = box.dataset.size; if (!w.parentNode) box.parentNode.insertBefore(w, box); const s = cur = new Stage(w, m => m.piceIz(it, { ingredients: h.I, L: h.L, amt: h.amt, fold: h.fold, size }, null), { fail() { if (mo) mo.disconnect(); w.remove(); } }); drag(w, s); w.dataset.size = size; };
     mk(); mo = new MutationObserver(() => { if (dead || !cur || cur.host !== w || cur.failed) return; if (w.dataset.size === box.dataset.size && cur.o) cur.seek(0); else mk(); }); mo.observe(box, { childList: true });
   }
+  const gumb = (lang, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'b3-re'; b.setAttribute('aria-label', lang === 'hr' ? 'Ponovi animaciju' : 'Replay'); b.innerHTML = RE; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); return b; };
+  /* boca žestokog: kibla s ledom, čaše i sok koji ide uz nju; gumb "Čaša" vraća pripremu jednog pića */
+  function boca(it, d, h, el, p) {
+    const hr = h.lang === 'hr', K = TT_COMBOS[0], mx = p.neat ? null : p.par.find(x => !/cijeden/.test(x.id) && h.img[x.id]); let sw = null;
+    const cisto = () => { if (el.classList.contains('b3-on')) el.style.minHeight = '330px'; el.querySelectorAll('.b3-cv,.b3-re').forEach(x => x.remove()); el.classList.remove('b3-on', 'b3-end'); };
+    const casa = () => { if (cur) cur.stop(); cisto(); window.TTB.pice(it, d, h); };
+    const mk = () => {
+      if (cur) cur.stop(); cisto(); const sl = [photo(it, d), mx ? slika(mx.id, h.img[mx.id]) : null];
+      const s = cur = new Stage(el, async m => { const o = await m.bocaIz({ it, mix: mx, theme: K.theme, logo: K.logo, garn: p.garn, straw: p.straw ? ['#f4e6c4', '#c89a3c'] : null, clear: p.clear }, { fold: h.fold }, sl); if (o) return o; if (sw) sw.remove(); return m.piceIz(it, { ingredients: h.I, L: h.L, amt: h.amt, fold: h.fold }, await sl[0]); }, { fail() { if (sw) sw.remove(); } });
+      s.ready.then(() => { if (sw && s.o) sw.classList.add('on'); }); drag(el, s); el.appendChild(gumb(h.lang, () => s.seek(0))); el.onclick = () => { if (cur === s && !s.moved && s.ended) s.seek(0); };
+    };
+    if (p.glass) {
+      sw = document.createElement('div'); sw.className = 'b3-seg'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', hr ? 'Prikaz' : 'View');
+      [[hr ? 'Boca' : 'Bottle', mk], [hr ? 'Čaša' : 'Glass', casa]].forEach(([t, f], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', String(!i)); b.addEventListener('click', () => { if (b.getAttribute('aria-pressed') === 'true') return; [...sw.children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); el.onclick = null; f(); }); sw.appendChild(b); });
+      el.parentNode.insertBefore(sw, el.nextSibling);
+    }
+    mk();
+  }
   window.TTB = {
     /** detalj pića; za recepte vraća sceni kontrolu "Rastavi" */
     view(it, d, h) {
-      if (cur) { cur.stop(); cur = null; } if (dead) return; if (it.pour) { pipa(it, d, h); return; } const R = !!it.recipe, el = d.querySelector(R ? '#stage' : '.hero-ico'); if (!el) return;
+      if (cur) { cur.stop(); cur = null; } if (dead) return; const el = d.querySelector('.hero-ico'), p = el && window.TTP && window.TT_COMBOS && TT_COMBOS[0] && TTP.za(it, h.by); if (p) boca(it, d, h, el, p); else this.pice(it, d, h);
+    },
+    pice(it, d, h) { if (it.pour) { pipa(it, d, h); return; } const R = !!it.recipe, el = d.querySelector(R ? '#stage' : '.hero-ico'); if (!el) return;
       const src = R ? null : photo(it, d), lang = h.lang; const s = cur = new Stage(el, async m => m.piceIz(it, { ingredients: h.I, L: h.L, amt: h.amt, fold: h.fold }, await src), {
         before: R ? el.firstChild : null, fail() { if (R) { el._b3 = null; if (h.open()) h.explode(el, true); } }, end() { if (R && h.open() && !s.touched) setTimeout(() => { if (h.open() && s.ended && !s.touched && !s.gone) h.explode(el, true); }, RM ? 0 : 1300); }
       }); drag(el, s);
       const b = document.createElement('button'); b.type = 'button'; b.className = 'b3-re'; b.setAttribute('aria-label', lang === 'hr' ? 'Ponovi animaciju' : 'Replay'); b.innerHTML = RE; el.appendChild(b); b.addEventListener('click', e => { e.stopPropagation(); if (R && el.classList.contains('ex')) h.explode(el, false); s.touched = false; s.seek(0); });
-      if (!R) { el.addEventListener('click', () => { if (!s.moved && s.ended) s.seek(0); }); return; }
+      if (!R) { el.onclick = () => { if (cur === s && !s.moved && s.ended) s.seek(0); }; return; }
       const c = document.createElement('div'); c.className = 'b3-cap'; c.setAttribute('aria-hidden', 'true'); el.appendChild(c); let now = null;
       s.cap = () => { const q = s.e < .05 && s.o.caps.find(x => s.t >= x.t0 && s.t < x.t1); if (q === now) return; now = q; if (q) { c.textContent = ''; const n = document.createElement('b'); n.textContent = q.name; c.appendChild(n); if (q.amt) { const a = document.createElement('i'); a.textContent = q.amt; c.appendChild(a); } } c.classList.toggle('on', !!q); };
       el._b3 = { get swallow() { return s.moved; }, explode(on) { s.touched = true; s.explode(on); } };
@@ -97,8 +121,9 @@
     }
   };
   /** oštra fotografija ako postoji (../hi), inače sličica iz cjenika */
-  function photo(it, d) {
-    const im = d.querySelector('.hero-ico img'), H = window.TT_HI, e = H && H.m && H.m[it.id], b0 = im ? im.getAttribute('src') : null, base = b0 && window.TTSL ? TTSL.url(b0) : b0; if (!e || !window.TTX || !TTX.hi) return base;
+  function photo(it, d) { const im = d.querySelector('.hero-ico img'); return slika(it.id, im ? im.getAttribute('src') : null); }
+  function slika(id, b0) {
+    const H = window.TT_HI, e = H && H.m && H.m[id], base = b0 && window.TTSL ? TTSL.url(b0) : b0; if (!e || !window.TTX || !TTX.hi) return base;
     let bv = null; Promise.resolve(base).then(v => { bv = v; }); const hi = TTX.hi(e[0]).then(o => (o && o[e[1]]) || base).catch(() => base); let kasni = 0;
     hi.then(u => { if (kasni && u !== bv) { const s = cur; if (s && s.ready) s.ready.then(() => { if (cur === s && s.o && !dead) s.m.novaSlika(s.o, u).then(() => kick()); }); } });
     return Promise.race([hi, new Promise(r => setTimeout(() => { kasni = 1; r(base); }, 2500))]);

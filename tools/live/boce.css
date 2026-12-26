@@ -1,0 +1,18 @@
+/* "Uz ovu bocu ide": tri soka u redu, prvi je najbolji par */
+.ttp{margin-top:10px}
+.ttp-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ttp-l.n1{grid-template-columns:minmax(0,1fr)}
+.ttp-l.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ttp-i{display:flex;flex-direction:column;align-items:center;min-width:0;padding:12px 6px 10px;border:0;border-radius:12px;background:rgba(255,255,255,.04);color:inherit;font:inherit;text-align:center;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);transition:transform .15s}
+.ttp-i:active{transform:scale(.97)}
+.ttp-i.top{box-shadow:inset 0 0 0 1.5px var(--gold2)}
+.ttp-i .ph{display:grid;place-items:center;height:84px;width:100%;margin-bottom:8px}
+.ttp-i .ph img{height:84px;width:auto;max-width:100%;object-fit:contain;display:block}
+.ttp-i .ph svg{height:64px;width:auto;max-width:100%}
+.ttp-i b{font-size:14px;line-height:1.25;font-weight:700;text-wrap:balance}
+.ttp-i small{margin-top:auto;padding-top:5px;font-size:13px;color:var(--gold2);font-variant-numeric:tabular-nums}
+.ttp-l.n1 .ttp-i{flex-direction:row;gap:14px;text-align:left;padding:10px 14px}
+.ttp-l.n1 .ttp-i .ph{width:44px;height:64px;margin:0;flex:none}.ttp-l.n1 .ttp-i .ph img{height:64px}.ttp-l.n1 .ttp-i small{margin:0 0 0 auto;padding:0}
+.ttp-t{margin:12px 0 0;font-size:14.5px;line-height:1.45;color:var(--muted);text-wrap:balance}
+.ttp-back{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;margin-top:10px;padding:0 14px;border:0;border-radius:12px;background:rgba(255,255,255,.05);color:var(--gold2);font:inherit;font-size:15px;font-weight:700;text-align:left;cursor:pointer}
+.ttp-back svg{width:20px;height:20px;flex:none}
