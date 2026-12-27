@@ -10,13 +10,26 @@ function engine() {
   R = new T.WebGLRenderer({ canvas: gl, alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
   R.setClearColor(0, 0); R.outputColorSpace = T.LinearSRGBColorSpace; R.sortObjects = true; cam = new T.PerspectiveCamera(24, 1, 1, 120); return R;
 }
-export function render(o, cv, w, h, dpr, t, e, yaw) {
-  engine(); const W = Math.round(w * dpr), H = Math.round(h * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+/** nacrtaj kadar izravno u zajedničko 3D platno (bez prepisivanja, koje na iPhoneu trza) */
+export function crtaj(o, w, h, dpr, t, e, yaw) {
+  engine(); const W = Math.round(w * dpr), H = Math.round(h * dpr);
   if (GW !== W || GH !== H) { GW = W; GH = H; R.setPixelRatio(1); R.setSize(W, H, false); }
-  mood(...o.mood); o.draw(t, e, yaw, cam, w / h); o.scene.traverse(q => { if (q.isPoints) q.material.uniforms.uPx.value = H / (2 * Math.tan(cam.fov * Math.PI / 360)); });
-  R.render(o.scene, cam); const x = cv.getContext('2d'); x.clearRect(0, 0, W, H); x.drawImage(gl, 0, 0);
+  mood(...o.mood); o.draw(t, e, yaw, cam, w / h); const px = H / (2 * Math.tan(cam.fov * Math.PI / 360)); for (const q of o._tocke || (o._tocke = tocke(o.scene))) q.material.uniforms.uPx.value = px;
+  R.render(o.scene, cam);
 }
-const loadTex = src => new Promise(res => { if (!src) return res(null); const i = new Image(); i.onload = () => { const t = new T.Texture(i); t.colorSpace = T.NoColorSpace; t.needsUpdate = true; t.generateMipmaps = true; t.anisotropy = 4; t._ar = i.naturalWidth / i.naturalHeight; res(t); }; i.onerror = () => res(null); i.src = src; });
+const tocke = s => { const L = []; s.traverse(q => { if (q.isPoints) L.push(q); }); return L; };
+export const platno = () => (engine(), gl);
+/** prepiši zadnji kadar na obično platno (scena koja trenutačno miruje); mora odmah nakon crtaj() */
+export function snimi(cv) { if (cv.width !== GW || cv.height !== GH) { cv.width = GW; cv.height = GH; } const x = cv.getContext('2d'); x.clearRect(0, 0, GW, GH); x.drawImage(gl, 0, 0); }
+export function render(o, cv, w, h, dpr, t, e, yaw) { crtaj(o, w, h, dpr, t, e, yaw); snimi(cv); }
+/** pripremi scenu prije prikaza: sjenčari se prevode u pozadini, slike se šalju jedna po jedna. Jednom prevedeni sjenčari ostaju. */
+export async function spremi(o) {
+  engine(); mood(...o.mood); if (R.compileAsync) await R.compileAsync(o.scene, cam); else R.compile(o.scene, cam);
+  for (const p of R.info.programs) if (!p._stalno) { p._stalno = 1; p.usedTimes++; }
+  const S = new Set(); o.scene.traverse(q => { const m = q.material; if (!m) return; const u = m.uniforms && m.uniforms.uMap && m.uniforms.uMap.value || m.map; if (u) S.add(u); }); S.add(U.uEnv.value); S.add(U.uNs.value);
+  for (const t of S) { if (t._gore) continue; t._gore = 1; R.initTexture(t); await new Promise(r => setTimeout(r, 0)); } return o;
+}
+const loadTex = src => new Promise(res => { if (!src) return res(null); const i = new Image(); i.onload = async () => { try { await i.decode(); } catch (e) { } const t = new T.Texture(i); t.colorSpace = T.NoColorSpace; t.needsUpdate = true; t.generateMipmaps = true; t.anisotropy = 4; t._ar = i.naturalWidth / i.naturalHeight; res(t); }; i.onerror = () => res(null); i.src = src; });
 
 /** piće iz cjenika → scena */
 export async function piceIz(it, ctx, src) {
@@ -46,5 +59,6 @@ export async function bocaIz(o, ctx, slike) {
 }
 /** boja razrijeđena bistrim sokom */
 const v3h = (h, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * (1 - k * .5) + 250 * k * .5).toString(16).padStart(2, '0')).join('');
-export function onLost(fn) { engine(); gl.addEventListener('webglcontextlost', e => { e.preventDefault(); fn(); }); }
+/** mobitel zna oduzeti 3D dok je preglednik u pozadini; three.js sve ponovno pošalje kad ga vrati */
+export function onLost(fn, natrag) { engine(); gl.addEventListener('webglcontextlost', e => { e.preventDefault(); fn(); }); gl.addEventListener('webglcontextrestored', () => setTimeout(natrag, 0)); }
 export { T, U };

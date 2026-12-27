@@ -194,7 +194,7 @@ export class Drink {
     const cx = lerp(A.x, B.x, q) * (1 - e); const wide = this.hasBottle ? 10.6 + (this.sideObj ? 1.2 : 0) : this.sideObj ? 9.6 : 7.2, top = this.hasBottle ? Math.max(G.h + 4.6, 10.4) : G.h + (this.d.spec.head || 2.5), tall = top + .9, fov = 24, th = Math.tan(fov * PI / 360), D = Math.max(tall / 2 / th, wide / 2 / th / aspect) * z * (1 + e * .05), cy = (tall / 2 - .75 + oy * (1 - e)), el = (G.ceramic ? .5 : .17) + intro * .22 + (this.el ? this.el[1] * inOut(seg(t, this.el[0], this.el[0] + 1.6)) : 0); const mr = Math.max(...G.inn.map(p => p[0])), vw = 2 * th * D * aspect, kx = Math.min(.86, vw * .37 / (2 * mr + .5)), k = lerp(1, kx, e); this.world.scale.setScalar(k); this.world.position.y = (1 - k) * (cy + .4) * .8; const sx = this.sideObj ? (this.hasBottle ? .9 : 1.5) : 0;
     camera.fov = fov; camera.aspect = aspect; camera.near = 1; camera.far = 120; camera.position.set((sx * (1 - e) + cx) + Math.sin(intro * .5) * D, cy + Math.sin(el) * D, Math.cos(el) * D * Math.cos(intro * .5)); camera.lookAt((sx * (1 - e) + cx), cy, 0); camera.updateProjectionMatrix();
   }
-  dispose() { this.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+  dispose() { this.scene.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.geometry && !o.geometry._zaj) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
 }
 /* ---------- mlaz ---------- */
 const SR = 10, SL = 34;

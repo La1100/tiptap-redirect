@@ -1,6 +1,6 @@
 /* TipTap × BHT — combo ponude i 1AM: metalna kibla, pravi led, boce s fotografija i ugođaj svakog lokala.
    Raspored boca dolazi iz ponude (c.scene, mjere crteža 400 × 360), pa se uvijek poklapa s onim što se prodaje. */
-import { T, PI, TAU, clamp, lerp, seg, smooth, outCubic, outBack, inOut, bounce, rng, U, v3c, lit, metalMat, glow, shadowMat, photoMat, flameMat, smokeMat, Dots, buildGlass, Liquid, bottomOf, radiusAt, MAKE, uCasi, kockice, lathe, grlo, otvor } from './jezgra.js';
+import { iceMat, kockaGeo, T, PI, TAU, clamp, lerp, seg, smooth, outCubic, outBack, inOut, bounce, rng, U, v3c, lit, metalMat, glow, shadowMat, photoMat, flameMat, smokeMat, Dots, buildGlass, Liquid, bottomOf, radiusAt, MAKE, uCasi, kockice, lathe, grlo, otvor } from './jezgra.js';
 import { streamGeo, streamMat, setStream } from './pice.js';
 import { NL } from './jezgra.js';
 import { Prica } from './guske.js';
@@ -27,7 +27,8 @@ export class Kibla {
     this.halo = new T.Mesh(new T.PlaneGeometry(1, 1), glow(this.mood[0], .3)); this.halo.scale.set(15, 13, 1); this.halo.position.set(bx, H + 1.6, -5); this.halo.renderOrder = -6; W.add(this.halo);
     // led: dno je puno, gornji sloj su prave kocke
     const Q = rng(11); this.ice = []; const n = sm ? 26 : 44; const fl = new T.Mesh(new T.CircleGeometry(R - .12, 48), lit({ color: '#8296ac', gloss: .5, bump: .25 })); fl.rotation.x = -PI / 2; fl.position.y = H - .85; B.add(fl); this.fl = fl;
-    for (let i = 0; i < n; i++) { const s = .74 + Q() * .3, a = i * 2.4, r = Math.sqrt((i + .5) / n) * (R - .62), q = MAKE.cube(s); this.ice.push({ q, x: Math.cos(a) * r, z: Math.sin(a) * r, y: H - .42 + (1 - r / R) * .42 + (i % 3) * .14, r: [Q() * 2, Q() * 3, Q() * 2], d: Q() * .5 }); B.add(q); }
+    for (let i = 0; i < n; i++) { const s = .74 + Q() * .3, a = i * 2.4, r = Math.sqrt((i + .5) / n) * (R - .62), q = new T.Object3D(); q.scale.setScalar(s); this.ice.push({ q, x: Math.cos(a) * r, z: Math.sin(a) * r, y: H - .42 + (1 - r / R) * .42 + (i % 3) * .14, r: [Q() * 2, Q() * 3, Q() * 2], d: Q() * .5 }); }
+    this.kocke = new T.InstancedMesh(kockaGeo(1), iceMat(), n); this.kocke.frustumCulled = false; this.kocke.renderOrder = 8; B.add(this.kocke); this.red = this.ice.slice();
     // boce
     const cx = sm ? 150 : 200; this.items = c.scene.filter(([k]) => k !== 'lemon' && tex[k]).map(([k, x, seat, h, sink, rot, d], i) => {
       const t = tex[k], hh = h / PX * (sm ? 1.0 : 1.04), w = hh * t._ar, g = new T.Group(), mm = photoMat(t), p = new T.Mesh(new T.PlaneGeometry(w, hh), mm); p.geometry.translate(0, hh / 2, 0); g.add(p); mm.uniforms.uSh.value = .35; const z = clamp((seat - 226) / 18, -1.1, 1.1) * R * .55, X = (x - cx) / PX, rr = R - .55, xx = clamp(X, -rr, rr); W.add(g);
@@ -58,6 +59,8 @@ export class Kibla {
     for (const z of [-1.1, 1.1]) { const s = new T.Mesh(new T.CylinderGeometry(.025, .025, .76, 6), d); s.position.set(.4, .25, z); g.add(s); } const wh = new T.Mesh(new T.TorusGeometry(.13, .06, 8, 18), lit({ color: '#1a1a1e' })); for (const z of [-.3, .3]) { const w = wh.clone(); w.position.set(.5, -.48, z); g.add(w); }
     const cab = new T.Mesh(new T.SphereGeometry(.2, 18, 14), lit({ color: '#24405c', gloss: 1.8 })); cab.position.set(-.1, .3, 0); g.add(cab); this.prop = new T.Mesh(new T.CircleGeometry(.62, 28), lit({ color: '#ffffff', gloss: 0 })); this.prop.rotation.y = PI / 2; this.prop.position.x = 1.2; this.prop.material.uniforms.uO.value = .22; this.prop.material.depthWrite = false; g.add(this.prop); g.traverse(o => { if (o.isMesh) o.renderOrder = 45; }); g.scale.setScalar(.78); this.world.add(g);
   }
+  /** sve kocke odjednom, od najdalje do najbliže */
+  led(az) { const s = Math.sin(az), c = Math.cos(az), K = this.kocke; for (const o of this.red) o.dz = o.q.position.x * s + o.q.position.z * c; this.red.sort((a, b) => a.dz - b.dz); let i = 0; for (const o of this.red) if (o.q.visible) { o.q.updateMatrix(); K.setMatrixAt(i++, o.q.matrix); } K.count = i; K.visible = i > 0; K.instanceMatrix.needsUpdate = true; }
   /** mjesto i nagib boce koja se toči (1AM) */
   bottle(q, t) {
     const r = { x: q.x, y: q.y, rot: q.rot, z: q.z }; const f = this.gl; if (this.bo) return this.poza(q, t, r); if (!this.sp) return r; const a = inOut(seg(t, 2.25, 3.0)), b = inOut(seg(t, 3.95, 4.3)), z = inOut(seg(t, 5.25, 6.0)), k = a * (1 - z); if (k <= 0) return r;
@@ -67,6 +70,7 @@ export class Kibla {
     U.uT.value = t; const sp = this.sp, th = this.th, c = this.c, { H, R, bx } = this, S = this.splash.begin(), X = this.fxd.begin(), W4 = this.W4; let fire = 0, fx = 0, fy = .6, flash = 0;
     const bi = outCubic(seg(t, 0, .55)), land = Math.exp(-Math.max(0, t - .5) * 9) * Math.sin(Math.max(0, t - .5) * 34) * .05; this.bucket.position.y = (1 - bounce(seg(t, 0, .6))) * 7; this.bucket.rotation.y = (1 - bi) * -2.2 + Math.sin(t * .45) * .05; this.bucket.scale.set(1 + land, 1 - land, 1 + land);
     this.fl.visible = t > .5; this.ice.forEach((o, i) => { const k = seg(t, .35 + o.d, .85 + o.d); o.q.visible = k > 0; let j = 0; for (const q of this.items) { const a = t - q.t0 - .42; if (a > 0 && a < .5) j += Math.sin(a / .5 * PI) * .22 * clamp(1.4 - Math.hypot(o.x + bx - q.x, o.z - q.z)); } o.q.position.set(o.x, lerp(H + 9, o.y, bounce(k)) + j, o.z); o.q.rotation.set(o.r[0] + (1 - k) * 6, o.r[1], o.r[2] + (1 - k) * 4 + j); });
+    this.led(yaw + this.bucket.rotation.y * -1);
     for (const q of this.items) { const k = seg(t, q.t0, q.t0 + .55), b = bounce(k), p = this.bottle(q, t); q.g.visible = k > 0; q.g.position.set(p.x, p.y + (1 - b) * 9, p.z); q.g.rotation.set(0, 0, p.rot + (1 - b) * (q.x < bx ? .35 : -.35)); q.p.renderOrder = p.k > .02 ? 90 : 4 + this.items.indexOf(q);
       const a = t - q.t0 - .40; if (a > 0 && a < .7) for (let i = 0; i < 16; i++) { const w = W4[(i * 7 + (q.x * 13 | 0) + 60) % 600], an = w[0] * TAU, v = 1.5 + w[1] * 3; S.put(q.x + Math.cos(an) * (q.w * .4 + v * a * .8), H + .2 + v * a * 1.5 - 7 * a * a, q.z + Math.sin(an) * v * a * .7 + .3, .17 * (1 - a), .86, .94, 1, .95 - a); } }
     // hladna para niz kiblu
@@ -93,5 +97,5 @@ export class Kibla {
     const intro = 1 - outCubic(seg(t, 0, 2.2)), fov = 24, thn = Math.tan(fov * PI / 360), vh = !sp && c.theme === 'q' ? 13.4 : 12.4, D = Math.max(vh / 2 / thn, 13.4 / 2 / thn / aspect), az = yaw + Math.sin(t * .38) * .10 + intro * .5, el = .20 + intro * .12 + Math.sin(t * .27) * .015, cy = !sp && c.theme === 'q' ? 5.65  : this.bo ? 4.62 : 5.05, z = D * (1 - intro * .16); camera.fov = fov; camera.aspect = aspect; camera.near = 1; camera.far = 120; camera.position.set(Math.sin(az) * z, cy + Math.sin(el) * z, Math.cos(az) * Math.cos(el) * z); camera.lookAt(0, cy, 0); camera.updateProjectionMatrix(); this.items.forEach(q => q.g.rotation.y = az);
     const n = this.halo; n.quaternion.copy(camera.quaternion); if (this.beams) this.beams.forEach(b => { b.rotation.y = 0; });
   }
-  dispose() { this.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+  dispose() { this.scene.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.geometry && !o.geometry._zaj) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
 }

@@ -19,32 +19,36 @@ export const col = c => new T.Color(c);
 const v3c = c => { const k = new T.Color(c).convertLinearToSRGB(); return new V3(k.r, k.g, k.b); };   // sve boje su u sRGB prostoru, bez pretvorbe na izlazu
 
 /* ---------- okolina (softboxovi i svjetla bara) — zajednička svim materijalima ---------- */
-export const U = { uT: { value: 0 }, uA: { value: v3c('#ffb45e') }, uB: { value: v3c('#5a78ff') }, uKey: { value: 1 }, uFlash: { value: 0 }, uFire: { value: new T.Vector4(0, 0, 0, 0) } };
-export function mood(a, b) { U.uA.value.copy(v3c(a)); U.uB.value.copy(v3c(b)); }
+export const U = { uT: { value: 0 }, uA: { value: v3c('#ffb45e') }, uB: { value: v3c('#5a78ff') }, uFlash: { value: 0 }, uFire: { value: new T.Vector4(0, 0, 0, 0) }, uEnv: { value: null }, uNs: { value: null } };
+/* Odsjaji i šum su teksture izračunate unaprijed: sjenčar ih samo pročita, pa svaka kockica leda i čaša traže višestruko manje rada.
+   okolina: oktaedarska slika 160 × 160 za svaki par boja; vrijednosti do 4 spremljene su kao korijen (glatki tamni prijelazi) */
+const EN = 160, ENVS = new Map(), ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, box2 = (x, y, cx, cy, sx, sy, f) => ss(f, -f, Math.max(Math.abs(x - cx) - sx, Math.abs(y - cy) - sy)), ga = (x, k) => Math.exp(-Math.pow(x * k, 2));
+function okolina(a, b) {
+  const D = new Uint8Array(EN * EN * 4), A = [a.x, a.y, a.z], B = [b.x, b.y, b.z], K = [[1, .97, .92], [1, .95, .88]];
+  for (let j = 0, k = 0; j < EN; j++) for (let i = 0; i < EN; i++, k += 4) {
+    let x = (i + .5) / EN * 2 - 1, z = (j + .5) / EN * 2 - 1; const y0 = 1 - Math.abs(x) - Math.abs(z); if (y0 < 0) { const q = x; x = (1 - Math.abs(z)) * (q < 0 ? -1 : 1); z = (1 - Math.abs(q)) * (z < 0 ? -1 : 1); }
+    const l = Math.hypot(x, y0, z), az = Math.atan2(x / l, z / l), el = y0 / l, m = ss(-.6, .9, el), lo = ss(-.7, .3, el), p1 = .20 * ga(az - 1.9, 1.1) * lo + .55 * box2(az, el, 2.75, .05, .3, .22, .16), p2 = .22 * ga(az + 2.1, 1.1) * lo + .55 * box2(az, el, -2.8, 0, .3, .2, .16), b1 = 1.25 * box2(az, el, -1.02, .28, .24, .5, .07), b2 = .85 * box2(az, el, 1.22, .22, .09, .56, .05), t = .8 * ss(.8, .97, el), w = ss(-.9, .9, az);
+    let bk = 0; for (let f = 0; f < 5; f++) bk += ss(.13, .09, Math.hypot(az - (-2.4 + f * 1.15), (el - (.1 + .22 * Math.sin(f * 2.3))) * 1.4));
+    for (let c = 0; c < 3; c++) { const v = lerp([.018, .016, .02][c], [.07, .065, .075][c], m) + A[c] * p1 + B[c] * p2 + K[0][c] * b1 + K[1][c] * b2 + lerp(1, A[c], .4) * t + lerp(A[c], B[c], w) * bk * .3; D[k + c] = Math.round(255 * Math.sqrt(clamp(v / 4))); } D[k + 3] = 255;
+  }
+  const t = new T.DataTexture(D, EN, EN); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t;
+}
+export function mood(a, b) { const k = a + b; let t = ENVS.get(k); U.uA.value.copy(v3c(a)); U.uB.value.copy(v3c(b)); if (!t) ENVS.set(k, t = okolina(U.uA.value, U.uB.value)); U.uEnv.value = t; }
+{ const n = 32, D = new Uint8Array(n * n * n), R = rng(77); for (let i = 0; i < D.length; i++) D[i] = R() * 256; const t = new T.Data3DTexture(D, n, n, n); t.format = T.RedFormat; t.unpackAlignment = 1; t.wrapS = t.wrapT = t.wrapR = T.RepeatWrapping; t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; U.uNs.value = t; }
 const ENV = `
-uniform float uT,uKey,uFlash;uniform vec3 uA,uB;uniform vec4 uFire;
-float box(vec2 p,vec2 c,vec2 s,float f){vec2 d=abs(p-c)-s;return smoothstep(f,-f,max(d.x,d.y));}
+uniform float uT,uFlash;uniform vec3 uA,uB;uniform vec4 uFire;uniform sampler2D uEnv;uniform highp sampler3D uNs;
 vec3 env(vec3 d){
- float az=atan(d.x,d.z),el=d.y;
- vec3 c=mix(vec3(.018,.016,.02),vec3(.07,.065,.075),smoothstep(-.6,.9,el));
- c+=uA*.20*exp(-pow((az-1.9)*1.1,2.))*smoothstep(-.7,.3,el);
- c+=uB*.22*exp(-pow((az+2.1)*1.1,2.))*smoothstep(-.7,.3,el);
- c+=vec3(1.,.97,.92)*1.25*uKey*box(vec2(az,el),vec2(-1.02,.28),vec2(.24,.5),.07);
- c+=vec3(1.,.95,.88)*.85*uKey*box(vec2(az,el),vec2(1.22,.22),vec2(.09,.56),.05);
- c+=mix(vec3(1.),uA,.4)*.8*uKey*smoothstep(.8,.97,el);
- c+=uA*.55*box(vec2(az,el),vec2(2.75,.05),vec2(.3,.22),.16)+uB*.55*box(vec2(az,el),vec2(-2.8,.0),vec2(.3,.2),.16);
- float bk=0.;for(int i=0;i<5;i++){float f=float(i);vec2 q=vec2(az-(-2.4+f*1.15),(el-(.1+.22*sin(f*2.3)))*1.4);bk+=smoothstep(.13,.09,length(q));}
- c+=mix(uA,uB,smoothstep(-.9,.9,az))*bk*.3;
- c+=vec3(1.,.72,.35)*uFire.w*pow(max(dot(d,normalize(uFire.xyz+vec3(0.,.001,0.))),0.),6.);
+ vec3 q=d/(abs(d.x)+abs(d.y)+abs(d.z));vec2 p=q.y<0.?(1.-abs(q.zx))*vec2(q.x<0.?-1.:1.,q.z<0.?-1.:1.):q.xz;
+ vec3 c=textureLod(uEnv,p*.5+.5,0.).rgb;c*=c*4.;
+ if(uFire.w>0.)c+=vec3(1.,.72,.35)*uFire.w*pow(max(dot(d,normalize(uFire.xyz+vec3(0.,.001,0.))),0.),6.);
  return c*(1.+uFlash);
 }
-float h31(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return textureLod(uNs,(i+f+.5)/32.,0.).r;}
 float fbm(vec3 p){return ns(p)*.55+ns(p*2.1+3.1)*.28+ns(p*4.3+7.7)*.17;}
 `;
 const VERT = `varying vec3 vN,vW,vL;varying vec2 vUv;void main(){vUv=uv;vL=position;vec4 p=vec4(position,1.);vec3 n=normal;
 #ifdef USE_INSTANCING
-p=instanceMatrix*p;n=mat3(instanceMatrix)*n;
+p=instanceMatrix*p;n=mat3(instanceMatrix)*n;vL+=float(gl_InstanceID)*vec3(3.7,1.3,2.1);
 #endif
 vec4 w=modelMatrix*p;vW=w.xyz;vN=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*w;}`;
 const HEAD = 'precision highp float;varying vec3 vN,vW,vL;varying vec2 vUv;' + ENV;
@@ -256,6 +260,7 @@ function liquidGeo() {
   quad(0, NH, false); quad((NA + 1) * (NH + 1), NC, true); quad((NA + 1) * (NH + 1) + (NA + 1) * (NC + 1), NC, false); g.setIndex(idx); return g;
 }
 function fillGeo(g, G, y0, y1, gap = .02) {
+  if (g._0 === y0 && g._1 === y1) return; g._0 = y0; g._1 = y1;
   const A = g.attributes, P = A.position.array, N = A.normal.array, Y = A.aY.array, TP = A.aTop.array; let k = 0;
   const put = (x, y, z, nx, ny, nz, t) => { P[k * 3] = x; P[k * 3 + 1] = y; P[k * 3 + 2] = z; N[k * 3] = nx; N[k * 3 + 1] = ny; N[k * 3 + 2] = nz; Y[k] = y; TP[k] = t; k++; };
   for (let j = 0; j <= NH; j++) { const y = lerp(y0, y1, j / NH), r = Math.max(0, radiusAt(G, y) - gap), e = .03, sl = (radiusAt(G, y + e) - radiusAt(G, Math.max(bottomOf(G), y - e))) / (2 * e), l = Math.hypot(1, sl);
@@ -310,6 +315,8 @@ export function latteTex(k) {
     srce(0, -.60, .20, mlijeko(.8)); x.strokeStyle = mlijeko(.96); x.lineWidth = .028; x.beginPath(); x.moveTo(0, -.52); x.lineTo(0, .70); x.stroke(); x.fillStyle = mlijeko(.98); x.beginPath(); x.moveTo(-.03, .66); x.quadraticCurveTo(0, .92, .03, .66); x.fill();
   });
 }
+/** ista kocka za sve jednake veličine; zajednička geometrija se ne briše sa scenom */
+const KG = {}; export const kockaGeo = s => { const k = s.toFixed(3); if (!KG[k]) { KG[k] = new RoundedBoxGeometry(s, s * .92, s, 2, s * .16); KG[k]._zaj = 1; } return KG[k]; };
 export const MAKE = {
   /** čelični vrč za mlijeko, izljev gleda ulijevo (−x), ishodište je u izljevu */
   vrc() { const m = metalMat('#eef0f4', .1), g = new T.Group(), b = new T.Group(); const t = lathe([[0, 0], [1.0, 0], [1.12, .12], [1.16, .9], [.92, 2.0], [.86, 2.5], [.92, 2.75], [.98, 2.9], [.93, 2.9], [.87, 2.72], [.81, 2.5], [.87, 2.0], [1.1, .9], [1.05, .18], [0, .1]], m, 72), a = t.geometry.attributes.position;
@@ -353,7 +360,7 @@ export const MAKE = {
   cinnamon() { const m = lit({ color: '#8a4f26', bump: 1.1, gloss: .15 }), g = new T.Group(); for (const x of [-.13, .13]) { const c = new T.Mesh(new T.CylinderGeometry(.15, .15, 5.2, 14, 1, true, x < 0 ? .4 : -2.7, 5.4), m); c.position.x = x; g.add(c); } return pick(g); },
   bean() { const b = new T.SphereGeometry(.24, 18, 14), p = b.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setY(i, y > 0 ? y * .75 - Math.max(0, .07 - Math.abs(p.getZ(i))) * 1.1 : y * .5); p.setX(i, x * 1.4); } b.computeVertexNormals(); return pick(new T.Mesh(b, lit({ color: '#4a2716', gloss: .7 }))); },
   cream() { const pts = [], g = new T.Group(), m = lit({ color: '#fffaf0', gloss: .25, trans: .3 }); for (let k = 0; k < 3; k++) { const e = new T.TorusGeometry(1.15 - k * .4, .42 - k * .06, 14, 60), p = e.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)), s = 1 + Math.sin(a * 9 + k * 2) * .045; p.setXYZ(i, p.getX(i) * s, p.getY(i) * s, p.getZ(i) + Math.sin(a) * .06); } e.computeVertexNormals(); const t = new T.Mesh(e, m); t.rotation.x = PI / 2; t.position.y = k * .5; g.add(t); } const c = new T.Mesh(new T.ConeGeometry(.42, .85, 20), m); c.position.y = 1.55; g.add(c); return pick(g); },
-  cube(s = 1) { const m = new T.Mesh(new RoundedBoxGeometry(s, s * .92, s, 3, s * .16), iceMat()); return pick(m, 8); },
+  cube(s = 1) { const m = new T.Mesh(kockaGeo(s), iceMat()); return pick(m, 8); },
   shaker() { const m = metalMat('#f2ede4', .12), g = new T.Group(); g.add(lathe([[0, 0], [1.25, 0], [1.35, .15], [1.75, 4.6], [1.78, 4.7]], m), lathe([[1.8, 4.6], [1.72, 5.2], [1.15, 6.0], [1.05, 6.15]], m), lathe([[1.1, 6.1], [1.08, 6.9], [.9, 7.15], [0, 7.2]], m)); return pick(g, 25); },
   muddler() { const m = lit({ color: '#9a6234', gloss: .35, bump: .4 }); return pick(lathe([[0, 0], [.62, .02], [.68, .2], [.62, 1.1], [.36, 1.9], [.3, 6], [.42, 7.6], [.38, 8.2], [0, 8.3]], m, 32), 9); },
   spoon() { const g = new T.Group(), m = metalMat('#f4f0e8'), b = new T.Mesh(new T.SphereGeometry(.7, 26, 14, 0, TAU, PI * .52, PI * .48), m); b.scale.set(1, .42, .72); g.add(b); const h = new T.Mesh(new T.CylinderGeometry(.06, .06, 8, 10), m); h.position.set(4.4, 1.3, 0); h.rotation.z = -PI / 2 + .33; g.add(h); return pick(g, 23); }
