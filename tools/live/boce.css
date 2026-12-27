@@ -1,4 +1,4 @@
-/* "Uz ovu bocu ide": jedno do tri pića, prvo je glavno */
+/* "Uz ovu bocu ide": do tri pića u redu, votka ih ima više */
 .ttp{margin-top:10px}
 .ttp-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ttp-l.n1{grid-template-columns:minmax(0,1fr)}
@@ -16,3 +16,10 @@
 .ttp-t{margin:12px 0 0;font-size:14.5px;line-height:1.45;color:var(--muted);text-wrap:balance}
 .ttp-back{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;margin-top:10px;padding:0 14px;border:0;border-radius:12px;background:rgba(255,255,255,.05);color:var(--gold2);font:inherit;font-size:15px;font-weight:700;text-align:left;cursor:pointer}
 .ttp-back svg{width:20px;height:20px;flex:none}
+.ttp-l.puno{grid-template-columns:repeat(6,minmax(0,1fr))}
+.ttp-l.puno .ttp-i{grid-column:span 2;padding:10px 4px 9px}
+.ttp-l.puno.o2 .ttp-i:nth-last-child(-n+2),.ttp-l.puno.o1 .ttp-i:nth-last-child(-n+4){grid-column:span 3}
+.ttp-l.puno .ph,.ttp-l.puno .ph img{height:66px}.ttp-l.puno .ph{margin-bottom:6px}
+div.ttp-i{cursor:default;justify-content:center}div.ttp-i:active{transform:none}
+div.ttp-i .ph{height:56px;color:var(--gold2)}div.ttp-i .ph svg{height:46px}
+.ttp-l.puno div.ttp-i .ph{height:66px}

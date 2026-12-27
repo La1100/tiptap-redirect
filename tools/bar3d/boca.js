@@ -24,7 +24,7 @@ export class Boca extends Kibla {
     for (const [i, [x, zz]] of MJ.entries()) {
       const g = new T.Group(), b = buildGlass(c.glass, {}), G = b.G, l = new Liquid(G); g.add(b.back, b.front, l.g); g.scale.setScalar(z); W.add(g);
       const bt = bottomOf(G), H = G.h - bt, f1 = c.glass === 'shot' ? .78 : this.neat ? .34 : .20, f2 = this.neat ? f1 : .76, led = [], R0 = G.inn[0][0], sd = i ? 1 : -1;
-      if (c.ice) for (const k of kockice(G, bt + H * (this.neat ? .5 : .6), 7)) { const m = MAKE.cube(k.s); m.position.set(k.x, k.y, k.z); m.rotation.set(...k.r); uCasi(G, m, k.s); g.add(m); led.push([m, m.position.y]); }
+      if (c.ice) for (const k of kockice(G, bt + H * (this.neat ? .5 : .6), c.ice)) { const m = MAKE.cube(k.s); m.position.set(k.x, k.y, k.z); m.rotation.set(...k.r); uCasi(G, m, k.s); g.add(m); led.push([m, m.position.y]); }
       const o = { g, G, l, x, z: zz, i, bt, H, f1, f2, led, add: [] };
       if (c.garn) { const m = MAKE.wheel(c.garn, Math.min(1.12, .55 + R0 * .32)); g.add(m); o.add.push({ m, p: [sd * (R0 + .02), G.h + .28, 0], r: [0, sd * .32, .3], d: 0 }); }
       if (c.straw) { const L = G.h + 2.4 - bt, m = MAKE.straw(c.straw[0], L, c.straw[1]); m.renderOrder = 9; m.traverse(k => { k.renderOrder = 9; }); g.add(m); o.add.push({ m, p: [-sd * R0 * .30, bt + L / 2, -.3], r: [-.05, 0, sd * Math.min(.2, R0 * .5 / G.h + .04)], d: .22 }); }

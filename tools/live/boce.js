@@ -1,31 +1,46 @@
 /* TipTap × BHT — "Uz ovu bocu ide": što se toči uz koju bocu.
-   Nudi samo sokove koje taj lokal ima u cjeniku. Izvori parova (proizvođači i barski vodiči): tools/live/boce.izvori.md */
+   Nudi samo sokove koje taj lokal ima u cjeniku. Popis je Lariov; ostali izvori: tools/live/boce.izvori.md */
 (function () {
   'use strict';
-  // sok → kako ga prepoznati u cjeniku; redoslijed je redoslijed traženja
-  const SOK = { cola: /^coca-cola$/, zero: /^coca-cola-zero/, tonik: /^schweppes-tonic/, naranca: /^(juicy|cappy)-naranca$|^cijedeni-sok$/, voda: /^romerquelle-gazirana|^rq-gaz-033$/ };
-  const N = (hr, en) => ({ hr, en }), KRATKO = { cola: N('Coca-Cola', 'Coca-Cola'), zero: N('Coca-Cola Zero', 'Coca-Cola Zero'), tonik: N('Tonik', 'Tonic'), naranca: N('Sok od naranče', 'Orange juice'), voda: N('Mineralna', 'Sparkling water') };
-  const CIST = N('Prvo je probaj čistu, uz led.', 'Try it neat first, over ice.');
-  // samo osnovno (Lario, 27. 12.): uz Jack ne ide Sprite, uz rum ne ide sok od naranče; uz colu se uvijek nudi i Cola Zero
-  // [ime, parovi (prvi je glavni), ukras u čaši, slamka, savjet, scena bez soka]
-  const COLA = N('Puno leda, cola i kriška limuna.', 'Plenty of ice, cola and a slice of lemon.'), TONIK = N('Puno leda, tonik i kriška limete.', 'Plenty of ice, tonic and a slice of lime.');
+  const N = (hr, en) => ({ hr, en });
+  // piće → [kako ga prepoznati u cjeniku, kratko ime]; bez cijene u cjeniku ne nudi se (osim soli, limuna, štrukanog limuna i obične vode)
+  const PICE = {
+    cola: [/^coca-cola$/, N('Coca-Cola', 'Coca-Cola')], zero: [/^coca-cola-zero/, N('Coca-Cola Zero', 'Coca-Cola Zero')], tonik: [/^schweppes-tonic/, N('Tonik', 'Tonic')], bitter: [/^schweppes-bitter/, N('Bitter Lemon', 'Bitter Lemon')],
+    jabuka: [/^(juicy|cappy)-jabuka$/, N('Sok od jabuke', 'Apple juice')], naranca: [/^(juicy|cappy)-naranca$/, N('Sok od naranče', 'Orange juice')], cijedeni: [/^cijedeni-sok$/, N('Cijeđeni sok', 'Fresh juice')], ribiz: [/^(juicy|cappy)-(crni-)?ribiz$/, N('Crni ribiz', 'Black-currant')],
+    voda: [/^romerquelle-gazirana|^rq-gaz-033$/, N('Mineralna', 'Sparkling water')], obicna: [/^romerquelle-negazirana|^rq-neg-033$/, N('Obična voda', 'Still water')], strukani: [null, /* u cjeniku je pod tim imenom piće s pelinkovcem, pa ne vodi na njega */ N('Štrukani limun', 'Squeezed lemon')],
+    rb: [/^red-bull$/, N('Red Bull', 'Red Bull')], rbsf: [/^red-bull-(sugarfree|sf)$/, N('Red Bull Sugarfree', 'Red Bull Sugarfree')], peach: [/^red-bull-peach$/, N('Red Bull Peach', 'Red Bull Peach')], sol: [null, N('Sol', 'Salt')], limun: [null, N('Limun', 'Lemon')]
+  };
+  const crtez = d => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const IKONA = {
+    sol: crtez('<path d="M17 16h14l3 22a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z"/><path d="M17 16c0-6 3-9 7-9s7 3 7 9"/><path d="M21 11.5h.01M24 10h.01M27 11.5h.01" stroke-width="2.4"/><path d="M15.4 28h17.2"/>'),
+    limun: crtez('<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="13.4"/><path d="M24 24V10.6M24 24l11.6-6.7M24 24l11.6 6.7M24 24v13.4M24 24l-11.6 6.7M24 24l-11.6-6.7"/>'),
+    strukani: crtez('<path d="M8 21a16 16 0 0 1 32 0z"/><path d="M13 21a11 11 0 0 1 22 0M24 21V10M24 21l-8-7.5M24 21l8-7.5"/><path d="M24 28c-3 4-4.6 6.4-4.6 8.8a4.6 4.6 0 0 0 9.2 0c0-2.4-1.6-4.8-4.6-8.8z"/>'),
+    obicna: crtez('<path d="M13 8h22l-3 32a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2z"/><path d="M14.2 20c3.3-2 6.5 2 9.8 0s6.5-2 9.8 0"/>')
+  };
+  /* Lariov popis (27. 12.), ne mijenjati bez njega.
+     [ime, što ide uz bocu, ukras u čaši, slamka, savjet, što se toči u animaciji (null = samo boca)] */
+  const VOTKA = ['jabuka', 'naranca', 'cijedeni', 'ribiz', 'voda', 'strukani', 'rb', 'rbsf', 'peach', 'bitter', 'tonik'];
+  const COLA = N('Puno leda, cola i kriška limuna.', 'Plenty of ice, cola and a slice of lemon.'), V = N('Puno leda i kriška limuna, a uz nju što najviše voliš.', 'Plenty of ice, a slice of lemon and whichever mixer you like best.');
+  const CIST = N('Prvo ga probaj čistog, uz led.', 'Try it neat first, over ice.'), C2 = ['cola', 'zero'];
   const P = [
-    [/single barrel/, ['cola'], null, 0, CIST, 1],
-    [/gentleman/, ['cola'], 'lemon', 0, COLA],
-    [/jack daniel|jim beam|stock/, ['cola'], 'lemon', 1, COLA],
-    [/jameson|southern|bacardi|havana/, ['cola'], 'lime', 1, N('Puno leda, cola i kriška limete.', 'Plenty of ice, cola and a slice of lime.')],
-    [/red label/, ['cola', 'voda'], 'lemon', 1, COLA],
-    [/johnnie|walker|chivas/, ['voda', 'cola'], 'lemon', 0, N('Puno leda, mineralna i kriška limuna.', 'Plenty of ice, sparkling water and a slice of lemon.')],
-    [/altius/, ['voda'], null, 0, CIST, 1],
-    [/grey goose|belvedere/, ['voda', 'naranca'], 'lime', 0, N('Puno leda, mineralna i kriška limete.', 'Plenty of ice, sparkling water and a slice of lime.')],
-    [/borovnic/, ['voda'], 'lemon', 1, N('Puno leda, mineralna i kriška limuna.', 'Plenty of ice, sparkling water and a slice of lemon.')],
-    [/vodka|absolut/, ['naranca', 'voda'], 'lemon', 1, N('Sok od naranče za slađe, mineralna za lakše piće.', 'Orange juice for a sweeter drink, sparkling water for a lighter one.')],
-    [/hendrick/, ['tonik'], 'krastavac', 0, N('Puno leda, tonik i kriška krastavca.', 'Plenty of ice, tonic and a slice of cucumber.')],
-    [/\bgin\b|bombay|botanist|^martini(?! fiero)|hennessy/, ['tonik'], 'lime', 0, TONIK],
-    [/fiero|pelinkovac/, ['tonik'], 'orange', 0, N('Puno leda, tonik i kriška naranče.', 'Plenty of ice, tonic and a slice of orange.')],
-    [/jager/, ['cola'], 'orange', 1, N('Ledeno hladan, sam ili uz colu.', 'Ice cold, on its own or with cola.')],
-    [/tequil|tekil/, ['naranca'], 'lemon', 0, N('Uz sol i limun, a sok sa strane.', 'With salt and lemon, juice on the side.'), 1],
-    [/slivovic|sljivovic|travaric|william|viljam|visnjev|medica/, ['voda'], null, 0, N('Pije se čista i ohlađena, a mineralna ide sa strane.', 'Served neat and chilled, with sparkling water on the side.'), 1]
+    [/single barrel/, C2, null, 0, CIST, null],
+    [/gentleman/, C2, 'lemon', 0, COLA, 'cola'],
+    [/jack daniel|jim beam|stock/, C2, 'lemon', 1, COLA, 'cola'],
+    [/jameson|southern|bacardi|havana/, C2, 'lime', 1, N('Puno leda, cola i kriška limete.', 'Plenty of ice, cola and a slice of lime.'), 'cola'],
+    [/red label/, ['cola', 'zero', 'voda'], 'lemon', 1, COLA, 'cola'],
+    [/johnnie|walker|chivas/, ['voda', 'cola', 'zero'], 'lemon', 0, N('Puno leda, mineralna i kriška limuna.', 'Plenty of ice, sparkling water and a slice of lemon.'), 'voda'],
+    [/altius/, VOTKA, null, 0, V, null],
+    [/grey goose|belvedere/, VOTKA, 'lemon', 0, V, 'voda'],
+    [/vodka|absolut/, VOTKA, 'lemon', 1, V, 'jabuka naranca ribiz'],
+    [/hendrick/, ['tonik'], 'krastavac', 0, N('Puno leda, tonik i kriška krastavca.', 'Plenty of ice, tonic and a slice of cucumber.'), 'tonik'],
+    [/\bgin\b|bombay|botanist/, ['tonik'], 'lime', 0, N('Puno leda, tonik i kriška limete.', 'Plenty of ice, tonic and a slice of lime.'), 'tonik'],
+    [/hennessy/, [], null, 0, null, null],
+    [/fiero/, [], 'orange', 0, null, null],
+    [/^martini/, [], 'lemon', 0, null, null],
+    [/pelinkovac/, ['cola', 'zero', 'strukani'], 'lemon', 0, N('Dobro ohlađen, uz led i krišku limuna.', 'Well chilled, with ice and a slice of lemon.'), 'cola'],
+    [/jager/, ['cola', 'zero', 'strukani'], 'lemon', 1, N('Ledeno hladan, uz colu ili štrukani limun.', 'Ice cold, with cola or squeezed lemon.'), 'cola'],
+    [/tequil|tekil/, ['sol', 'limun'], 'lemon', 0, null, null],
+    [/slivovic|sljivovic|travaric|william|viljam|visnjev|medica/, ['obicna'], null, 0, N('Pije se čista i ohlađena, a voda ide sa strane.', 'Served neat and chilled, with water on the side.'), null]
   ];
   const BIS = /vodka|absolut|goose|belvedere|\bgin\b|bombay|botanist|hendrick|blanca|william|viljam/;
   const fold = s => String(s || '').toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -34,15 +49,20 @@
   /** podaci za bocu ili null ako piće nema cijenu za bocu žestokog */
   function za(it, by) {
     const c = it.cat || {}; if (it.recipe || (it.icon || c.icon) !== 'spirit' || !it.prices.some(p => p.unit === 'bottle')) return null; const n = ime(it), r = P.find(q => q[0].test(n)); if (!r) return null;
-    const ids = Object.keys(by), nadi = r[1].flatMap(k => k === 'cola' ? ['cola', 'zero'] : [k]).map(k => [by[ids.find(i => SOK[k].test(i) && by[i].prices.length)], k]).filter(x => x[0] && !x[0]._so).slice(0, 3), par = nadi.map(x => x[0]); if (!par.length) return null;
-    return { par, zove: nadi.map(x => KRATKO[x[1]]), garn: r[2], straw: r[3], tip: r[4], neat: !!r[5], clear: BIS.test(n) && !/pink|borovnic/.test(n), glass: it.prices.some(p => p.unit === 'glass') };
+    const ids = Object.keys(by), u = k => { const x = PICE[k][0] && by[ids.find(i => PICE[k][0].test(i) && by[i].prices.length)]; return x && !x._so ? x : null; };
+    // Q Club okuse Red Bulla ima u ponudi za stol, a u cjeniku su pod jednim imenom
+    const okus = k => { if (k !== 'rbsf' && k !== 'peach') return null; const c = (window.TT_COMBOS || []).find(c => c.imgs && c.imgs[k]), x = c && u('rb'); return x ? { it: x, src: c.imgs[k].src } : null; };
+    const par = r[1].map(k => { const x = u(k); if (x) return { k, it: x }; const o = okus(k); if (o) return Object.assign({ k }, o); return IKONA[k] ? { k } : null; }).filter(Boolean);
+    const mix = (r[5] || '').split(' ').filter(Boolean).map(u).find(Boolean) || null;
+    return { par: par.map(x => Object.assign(x, { ime: PICE[x.k][1] })), mix, garn: r[2], straw: r[3], tip: r[4], neat: !mix, clear: BIS.test(n) && !/pink|borovnic/.test(n), glass: it.prices.some(p => p.unit === 'glass') };
   }
   function html(it, h) {
     const { by, L, esc, nm, money, thumb, lang, svg } = h, hr = lang === 'hr'; let o = '';
     if (natrag && natrag.to === it.id && by[natrag.id]) { o += `<button type="button" class="ttp-back" data-ttp="${esc(natrag.id)}" data-back="1">${svg} <span>${hr ? 'Natrag na' : 'Back to'} ${esc(nm(by[natrag.id]))}</span></button>`; }
-    const p = za(it, by); if (!p) return o;
-    const cij = x => { const q = x.prices.find(p => p.unit === 'bottle') || x.prices[0], M = window.TTM; return money((M && M.shown ? M.shown(q, x) : q).eur); };
-    return o + `<div class="box ttp"><h4>${hr ? 'Uz ovu bocu ide' : 'Goes well with'}</h4><div class="ttp-l n${p.par.length}">${p.par.map((x, i) => `<button type="button" class="ttp-i${i ? '' : ' top'}" data-ttp="${esc(x.id)}" data-od="${esc(it.id)}"><span class="ph">${thumb(x)}</span><b>${esc(L(p.zove[i]))}</b><small>${cij(x)}</small></button>`).join('')}</div><p class="ttp-t">${esc(L(p.tip))}</p></div>`;
+    const p = za(it, by); if (!p || !p.par.length) return o;
+    const cij = x => { const q = x.prices.find(p => p.unit === 'bottle') || x.prices[0], M = window.TTM; return money((M && M.shown ? M.shown(q, x) : q).eur); }, n = p.par.length;
+    const pl = (x, i) => { const cl = `ttp-i${!i && n < 4 && x.it && n > 1 ? ' top' : ''}`, sl = x.src ? `<img src="${esc(x.src)}" alt="">` : x.it ? thumb(x.it) : IKONA[x.k], t = `<span class="ph">${sl}</span><b>${esc(L(x.ime))}</b>`; return x.it ? `<button type="button" class="${cl}" data-ttp="${esc(x.it.id)}" data-od="${esc(it.id)}">${t}<small>${cij(x.it)}</small></button>` : `<div class="${cl}">${t}</div>`; };
+    return o + `<div class="box ttp"><h4>${hr ? 'Uz ovu bocu ide' : 'Goes well with'}</h4><div class="ttp-l ${n > 3 ? `puno o${n % 3}` : 'n' + n}">${p.par.map(pl).join('')}</div>${p.tip ? `<p class="ttp-t">${esc(L(p.tip))}</p>` : ''}</div>`;
   }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-ttp]'); if (!b || !window.TTM) return; const it = TTM.BYID[b.dataset.ttp]; if (!it) return; e.preventDefault(); e.stopPropagation();

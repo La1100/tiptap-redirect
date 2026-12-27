@@ -82,7 +82,7 @@
   const gumb = (lang, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'b3-re'; b.setAttribute('aria-label', lang === 'hr' ? 'Ponovi animaciju' : 'Replay'); b.innerHTML = RE; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); return b; };
   /* boca žestokog: kibla s ledom, čaše i sok koji ide uz nju; gumb "Čaša" vraća pripremu jednog pića */
   function boca(it, d, h, el, p) {
-    const hr = h.lang === 'hr', K = TT_COMBOS[0], mx = p.neat ? null : p.par.find(x => !/cijeden/.test(x.id) && h.img[x.id]); let sw = null;
+    const hr = h.lang === 'hr', K = TT_COMBOS[0], mx = p.mix && h.img[p.mix.id] ? p.mix : null; let sw = null;
     const cisto = () => { if (el.classList.contains('b3-on')) el.style.minHeight = '330px'; el.querySelectorAll('.b3-cv,.b3-re').forEach(x => x.remove()); el.classList.remove('b3-on', 'b3-end'); };
     const casa = () => { if (cur) cur.stop(); cisto(); window.TTB.pice(it, d, h); };
     const mk = () => {
