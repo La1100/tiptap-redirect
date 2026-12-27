@@ -1,16 +1,18 @@
-# Uz ovu bocu ide: izvori (pregledano 26. 12. 2026.)
+# Uz ovu bocu ide: izvori (pregledano 26. i 27. 12. 2026.)
 
-- Jack Daniel's: thewhiskeywash.com/whiskey-articles/jack-daniels-cocktails-mixers-ranked-what-works-what-doesnt (cola, limun/limeta, sok od jabuke, sok od limuna i Sprite; energetsko piće ne)
-- Jim Beam: thewhiskeywash.com/whiskey-articles/which-mixers-work-best-with-jim-beam-bourbon (cola na prvom mjestu)
-- Jameson: jamesonwhiskey.com/en/whiskey-guide/best-whiskey-mixers (cola, tonik, sok od jabuke, limeta)
-- Johnnie Walker: diageobaracademy.com (Black Label i soda), johnniewalker.com (Johnnie & Lemon); Chivas: chivas.com (highball)
-- Votka: vinepair.com/articles/6-best-vodka-mixers (soda, tonik, sok od naranče); Grey Goose: greygoose.com (Lime & Soda, Sonic)
-- Bombay Sapphire: bombaysapphire.com (tonik i limeta)
-- Bacardi: bacardi.com/rum-cocktails/white-rum-cocktails (cola); Hennessy: hennessy.com (tonik i limeta)
-- Martini Fiero i Bianco: martini.com (tonik)
-- Pelinkovac Antique: badel1862.hr (dobro ohlađen, led, kriška naranče; Antiquovac sa sokom od naranče)
-- Jägermeister: uk.jagermeister.com/drinks/topped-orange (ledeno hladan, naranča); tastingtable.com (Fanta, cola, soda)
-- Southern Comfort: lovetoknow.com (limunada, cola, sok od naranče); rakija: chasingthedonkey.com (čista, šljivovica sa sodom)
+Lario, 27. 12.: samo osnovno; uz Jack ne ide Sprite, uz rum ne ide sok od naranče.
 
-Bez izravnog izvora, uobičajeni barski parovi: Hendrick's s krastavcem, ružičasti gin, Stock 84, Havana, votka borovnica, višnjevac, medica, tekila.
-Red Bull se uz žestoko namjerno ne predlaže. Ponuda Silver Goose koju lokal već ima ostaje kakva jest.
+- Jack Daniel's, Jim Beam: thewhiskeywash.com (cola na prvom mjestu)
+- Jameson: jamesonwhiskey.com (cola, limeta)
+- Johnnie Walker Red i Black, Chivas 12: thewhiskeywash.com, diageobaracademy.com, chivas.com (soda; cola uz Red Label i Chivas)
+- Votka: vinepair.com (soda, sok od naranče); Grey Goose: greygoose.com (Lime & Soda)
+- Gin: bombaysapphire.com (tonik i limeta)
+- Rum: bacardi.com (cola)
+- Southern Comfort: southerncomfort.com (Comfort Cola: cola i limeta)
+- Martini Bianco i Fiero: martini.com (tonik); Hennessy: hennessy.com (tonik i limeta)
+- Pelinkovac: hedonist.hr, pelin.hr (tonik, led, kriška naranče)
+- Jägermeister: uk.jagermeister.com (ledeno hladan, naranča); tastingtable.com (cola)
+- Tekila: cyalcohol.com (sok od naranče); šljivovica: chasingthedonkey.com (čista ili sa sodom)
+
+Bez izravnog izvora, uobičajeno: Hendrick's s krastavcem, Stock 84 s colom, votka borovnica, ostale rakije, višnjevac, medica.
+Red Bull se uz žestoko namjerno ne predlaže.
