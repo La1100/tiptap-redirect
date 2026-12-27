@@ -167,12 +167,36 @@ def live_page(path, rel):
         s = rep(s, "url('../kat/", f"url('/v/{slug}/kat/", 1, rel + ' slike zona')
     elif parts == ['grupa', 'index.html']:                         # pregled za direktore
         s = fixes(s, PAKET.GRUPA, rel, slug)
+    if slug in ('kafanica', 'bure-bar') and parts[1:] in (['index.html'], ['admin', 'index.html']):
+        s = strukani(s, rel)
     if 'TT.api = async function' in s:                             # poznat uređaj (lib/tt/guard.cjs)
         for old, new in PAKET.DEVICE:
             s = rep(s, old, new, 1, rel + ' uređaj')
     if 'class="btn wa block"' in s:
         s = rep(s, '</body>', WA_DESKTOP + '</body>', 1, rel + ' whatsapp')
     return s
+
+
+def strukani(s, rel):
+    """Štrukani limun je iscijeđeni limun u karafi (Lario, 27. 12.), a u demu piše kao liker s pelinkovcem: premjesti ga u sokove i ispravi podatke."""
+    m = re.findall(r'(?<="items": \[)\{ ?"id": "strukani-limun", "name": "Štrukani [lL]imun",', s)
+    if len(m) != 1:
+        sys.exit(f'GREŠKA: štrukani limun u {rel}: {len(m)}')
+    dec, i = json.JSONDecoder(), s.index(m[0])
+    it, end = dec.raw_decode(s, i)
+    s = s[:i] + s[re.compile(r',\s*').match(s, end).end():]
+    it['name'] = 'Štrukani limun'
+    if 'desc' in it:
+        for k in ('abv', 'check'):
+            it.pop(k, None)
+        it['nameEn'] = 'Squeezed lemon juice'
+        it['desc'] = {'hr': 'Iscijeđeni sok od limuna. Ide uz votku, pelinkovac i Jägermeister.', 'en': 'Squeezed lemon juice. Goes with vodka, pelinkovac and Jägermeister.'}
+        for p in it['prices']:                       # okvirno: 22 kcal na 100 ml limunova soka
+            p.pop('kpour', None)
+            p['kcal'] = round(float(p['vol'].split()[0].replace(',', '.')) * 220)
+    j = s.index('"items": [', s.index('"id": "soft"')) + len('"items": ')
+    _, end = dec.raw_decode(s, j)
+    return s[:end - 1] + ', ' + json.dumps(it, ensure_ascii=False) + s[end - 1:]
 
 
 def build_pages():
@@ -203,11 +227,12 @@ def build_pages():
     os.makedirs(os.path.join(OUT, 'bar'))
     open(os.path.join(OUT, 'bar', name), 'wb').write(bundle)
     shutil.copytree(os.path.join(DEMO, 'hi'), os.path.join(OUT, 'hi'))
+    shutil.copy2(os.path.join(PAKET.HERE, 'live', 'slike', 'strukani-limun-malo.webp'), os.path.join(OUT, 'hi', 'strukani-limun.webp'))   # Q Club ga nema u cjeniku, ali stoji uz boce
     print('v/:', n, 'stranica,', st, 'preusmjeravanja (nije u paketu)')
 
 
 def build_photos():
-    """Oštre slike Cappy sokova (tools/live/slike, izrada: tools/slike/cappy.py): još jedan paket u v/hi i nova mala slika na stranici."""
+    """Oštre slike Cappy sokova i karafa (tools/live/slike, izrada: tools/slike): još jedan paket u v/hi i nova mala slika na stranici."""
     d = os.path.join(PAKET.HERE, 'live', 'slike')
     uri = lambda f: 'data:image/webp;base64,' + base64.b64encode(open(os.path.join(d, f), 'rb').read()).decode()
     names = sorted(f[:-5] for f in os.listdir(d) if f.endswith('.webp') and not f.endswith('-malo.webp'))

@@ -7,14 +7,13 @@
   const PICE = {
     cola: [/^coca-cola$/, N('Coca-Cola', 'Coca-Cola')], zero: [/^coca-cola-zero/, N('Coca-Cola Zero', 'Coca-Cola Zero')], tonik: [/^schweppes-tonic/, N('Tonik', 'Tonic')], bitter: [/^schweppes-bitter/, N('Bitter Lemon', 'Bitter Lemon')],
     jabuka: [/^(juicy|cappy)-jabuka$/, N('Sok od jabuke', 'Apple juice')], naranca: [/^(juicy|cappy)-naranca$/, N('Sok od naranče', 'Orange juice')], cijedeni: [/^cijedeni-sok$/, N('Cijeđeni sok', 'Fresh juice')], ribiz: [/^(juicy|cappy)-(crni-)?ribiz$/, N('Crni ribiz', 'Black-currant')],
-    voda: [/^romerquelle-gazirana|^rq-gaz-033$/, N('Mineralna', 'Sparkling water')], obicna: [/^romerquelle-negazirana|^rq-neg-033$/, N('Obična voda', 'Still water')], strukani: [null, /* u cjeniku je pod tim imenom piće s pelinkovcem, pa ne vodi na njega */ N('Štrukani limun', 'Squeezed lemon')],
+    voda: [/^romerquelle-gazirana|^rq-gaz-033$/, N('Mineralna', 'Sparkling water')], obicna: [/^romerquelle-negazirana|^rq-neg-033$/, N('Obična voda', 'Still water')], strukani: [/^strukani-limun$/, N('Štrukani limun', 'Squeezed lemon')],
     rb: [/^red-bull$/, N('Red Bull', 'Red Bull')], rbsf: [/^red-bull-(sugarfree|sf)$/, N('Red Bull Sugarfree', 'Red Bull Sugarfree')], peach: [/^red-bull-peach$/, N('Red Bull Peach', 'Red Bull Peach')], sol: [null, N('Sol', 'Salt')], limun: [null, N('Limun', 'Lemon')]
   };
   const crtez = d => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const IKONA = {
     sol: crtez('<path d="M17 16h14l3 22a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z"/><path d="M17 16c0-6 3-9 7-9s7 3 7 9"/><path d="M21 11.5h.01M24 10h.01M27 11.5h.01" stroke-width="2.4"/><path d="M15.4 28h17.2"/>'),
     limun: crtez('<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="13.4"/><path d="M24 24V10.6M24 24l11.6-6.7M24 24l11.6 6.7M24 24v13.4M24 24l-11.6 6.7M24 24l-11.6-6.7"/>'),
-    strukani: crtez('<path d="M8 21a16 16 0 0 1 32 0z"/><path d="M13 21a11 11 0 0 1 22 0M24 21V10M24 21l-8-7.5M24 21l8-7.5"/><path d="M24 28c-3 4-4.6 6.4-4.6 8.8a4.6 4.6 0 0 0 9.2 0c0-2.4-1.6-4.8-4.6-8.8z"/>'),
     obicna: crtez('<path d="M13 8h22l-3 32a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2z"/><path d="M14.2 20c3.3-2 6.5 2 9.8 0s6.5-2 9.8 0"/>')
   };
   /* Lariov popis (27. 12.), ne mijenjati bez njega.
@@ -52,7 +51,7 @@
     const ids = Object.keys(by), u = k => { const x = PICE[k][0] && by[ids.find(i => PICE[k][0].test(i) && by[i].prices.length)]; return x && !x._so ? x : null; };
     // Q Club okuse Red Bulla ima u ponudi za stol, a u cjeniku su pod jednim imenom
     const okus = k => { if (k !== 'rbsf' && k !== 'peach') return null; const c = (window.TT_COMBOS || []).find(c => c.imgs && c.imgs[k]), x = c && u('rb'); return x ? { it: x, src: c.imgs[k].src } : null; };
-    const par = r[1].map(k => { const x = u(k); if (x) return { k, it: x }; const o = okus(k); if (o) return Object.assign({ k }, o); return IKONA[k] ? { k } : null; }).filter(Boolean);
+    const par = r[1].map(k => { const x = u(k); if (x) return { k, it: x }; const o = okus(k); if (o) return Object.assign({ k }, o); if (k === 'strukani') return { k, src: '/v/hi/strukani-limun.webp' }; return IKONA[k] ? { k } : null; }).filter(Boolean);
     const mix = (r[5] || '').split(' ').filter(Boolean).map(u).find(Boolean) || null;
     return { par: par.map(x => Object.assign(x, { ime: PICE[x.k][1] })), mix, garn: r[2], straw: r[3], tip: r[4], neat: !mix, clear: BIS.test(n) && !/pink|borovnic/.test(n), glass: it.prices.some(p => p.unit === 'glass') };
   }
@@ -60,8 +59,8 @@
     const { by, L, esc, nm, money, thumb, lang, svg } = h, hr = lang === 'hr'; let o = '';
     if (natrag && natrag.to === it.id && by[natrag.id]) { o += `<button type="button" class="ttp-back" data-ttp="${esc(natrag.id)}" data-back="1">${svg} <span>${hr ? 'Natrag na' : 'Back to'} ${esc(nm(by[natrag.id]))}</span></button>`; }
     const p = za(it, by); if (!p || !p.par.length) return o;
-    const cij = x => { const q = x.prices.find(p => p.unit === 'bottle') || x.prices[0], M = window.TTM; return money((M && M.shown ? M.shown(q, x) : q).eur); }, n = p.par.length;
-    const pl = (x, i) => { const cl = `ttp-i${!i && n < 4 && x.it && n > 1 ? ' top' : ''}`, sl = x.src ? `<img src="${esc(x.src)}" alt="">` : x.it ? thumb(x.it) : IKONA[x.k], t = `<span class="ph">${sl}</span><b>${esc(L(x.ime))}</b>`; return x.it ? `<button type="button" class="${cl}" data-ttp="${esc(x.it.id)}" data-od="${esc(it.id)}">${t}<small>${cij(x.it)}</small></button>` : `<div class="${cl}">${t}</div>`; };
+    const cij = x => { const q = x.prices.find(p => p.unit === 'bottle') || x.prices[x.prices.length - 1], M = window.TTM; return money((M && M.shown ? M.shown(q, x) : q).eur); }, n = p.par.length;
+    const pl = (x, i) => { const cl = `ttp-i${!i && n < 4 && x.it && n > 1 ? ' top' : ''}${x.it || x.src ? '' : ' ik'}`, sl = x.src ? `<img src="${esc(x.src)}" alt="">` : x.it ? thumb(x.it) : IKONA[x.k], t = `<span class="ph">${sl}</span><b>${esc(L(x.ime))}</b>`; return x.it ? `<button type="button" class="${cl}" data-ttp="${esc(x.it.id)}" data-od="${esc(it.id)}">${t}<small>${cij(x.it)}</small></button>` : `<div class="${cl}">${t}</div>`; };
     return o + `<div class="box ttp"><h4>${hr ? 'Uz ovu bocu ide' : 'Goes well with'}</h4><div class="ttp-l ${n > 3 ? `puno o${n % 3}` : 'n' + n}">${p.par.map(pl).join('')}</div>${p.tip ? `<p class="ttp-t">${esc(L(p.tip))}</p>` : ''}</div>`;
   }
   document.addEventListener('click', e => {

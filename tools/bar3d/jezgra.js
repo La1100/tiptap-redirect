@@ -188,6 +188,8 @@ export const GLASS = {
   amerikanka: { out: [[0, 0], [1.40, 0], [1.50, .08], [1.52, .42], [1.63, .56], [1.96, 2.1], [2.05, 2.5], [2.25, 4.4]], inn: [[2.14, 4.4], [1.90, 2.6], [1.70, 2.1], [1.38, .86], [1.2, .68], [0, .65]], h: 4.4, cut: { k: 'luk', y0: .42, y1: 2.42, n: 10 }, fac: { n: 10, y0: .0, y1: 2.25, d: .13 } },
   // visoka pivska čaša, 0,5 i 0,25 l; hajni = ista čaša s Heineken zvijezdom i natpisom
   ...(() => { const O = [[1.30, .9], [1.25, 1.35], [1.31, 2.7], [1.50, 5.2], [1.62, 7.8], [1.63, 10]], I = [[1.54, 10], [1.53, 7.8], [1.41, 5.2], [1.22, 2.7], [1.12, 1.4], [.8, 1.06], [0, 1.02]], mk = (k, x) => ({ out: [[0, 0], [1.28 * k, 0], [1.33 * k, .1 * k], ...curve(O.map(p => [p[0] * k, p[1] * k]), 34).map(p => [p.x, p.y])], inn: curve(I.map(p => [p[0] * k, p[1] * k]), 40).map(p => [p.x, p.y]), h: 10 * k, ...(x ? { cut: { k: 'zvijezda', y0: 1.45 * k, y1: 5.9 * k, n: 2, s: .7 }, print: k } : {}) }); return { pivo5: mk(1), pivo25: mk(.78), hajni5: mk(1, 1), hajni25: mk(.78, 1) }; })(),
+  // staklena karafa za štrukani limun (Lariova slika, 27. 12.): široko dno, uzak vrat s prstenom i prošireni otvor
+  karafa: { out: [[0, 0], [1.72, 0], [1.82, .1], ...curve([[1.86, .3], [1.94, 1.5], [1.80, 3.4], [1.42, 5.4], [1.08, 7.1]], 30).map(p => [p.x, p.y]), [1.13, 7.2], [1.13, 7.34], [1.06, 7.44], ...curve([[1.07, 7.6], [1.18, 8.5], [1.42, 9.3], [1.68, 9.95]], 16).map(p => [p.x, p.y])], inn: curve([[1.56, 9.95], [1.32, 9.3], [1.08, 8.5], [.97, 7.4], [1.31, 5.4], [1.69, 3.4], [1.83, 1.5], [1.72, .5], [1.4, .3], [0, .28]], 44).map(p => [p.x, p.y]), h: 9.95 },
   wine: { out: [...stem(3.9, 1.95), ...curve([[.5, 3.9], [1.7, 4.5], [2.22, 5.7], [2.06, 7.2], [1.72, 8.6]], 22).map(p => [p.x, p.y])], inn: curve([[1.65, 8.6], [1.99, 7.2], [2.14, 5.72], [1.62, 4.62], [.5, 4.1], [0, 4.05]], 26).map(p => [p.x, p.y]), h: 8.6, stem: 1 },
   // visoka uska čaša za šampanjac: dugačka tanka noga, vitka posuda koja se lagano skuplja prema rubu
   flute: { out: [...stem(4.3, 1.55, .1), ...curve([[.17, 4.3], [.40, 4.9], [.68, 6.1], [.80, 7.8], [.77, 9.8], [.69, 11.8]], 34).map(p => [p.x, p.y])], inn: curve([[.645, 11.8], [.72, 9.8], [.745, 7.8], [.62, 6.15], [.33, 5.1], [.1, 4.72], [0, 4.68]], 34).map(p => [p.x, p.y]), h: 11.8, stem: 1 },
@@ -319,6 +321,11 @@ export const MAKE = {
     for (const s of [1, -1]) { const c = new T.Mesh(new T.CircleGeometry(r, 48, half ? -PI / 2 : 0, al), face); c.position.z = s * .1; if (half) c.rotation.z = 0; g.add(c); }
     if (half) { const w = new T.Mesh(new T.PlaneGeometry(.2, r * 2), lit({ color: CIT[k][2], gloss: .5, trans: .4 })); w.rotation.y = PI / 2; g.add(w); m.rotation.set(PI / 2, 0, 0); }
     return pick(g);
+  },
+  /** cijeli limun (leži) i polovica s prerezom prema gledatelju */
+  limun(r = 1, pola = false) {
+    const g = new T.Group(), P = [[0, -1.36], [.13, -1.33], [.2, -1.2], [.5, -1.0], [.84, -.6], [1, 0], [.84, .6], [.5, 1.0], [.2, 1.2], [.13, 1.33], [0, 1.36]].filter(p => !pola || p[1] <= 0), m = lathe(curve(P, 40).map(p => [Math.max(0, p.x) * r, p.y * r]), lit({ color: CIT.lemon[0], gloss: .45, bump: .35 }), 48);
+    g.add(m); if (pola) { const f = new T.Mesh(new T.CircleGeometry(r, 48), lit({ map: citTex('lemon'), gloss: .55, trans: .55 })); f.rotation.x = -PI / 2; g.add(f); } return pick(g, 3);
   },
   /** kriška (četvrtina) */
   wedge(k = 'lime', r = .85) {

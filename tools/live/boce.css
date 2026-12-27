@@ -20,6 +20,6 @@
 .ttp-l.puno .ttp-i{grid-column:span 2;padding:10px 4px 9px}
 .ttp-l.puno.o2 .ttp-i:nth-last-child(-n+2),.ttp-l.puno.o1 .ttp-i:nth-last-child(-n+4){grid-column:span 3}
 .ttp-l.puno .ph,.ttp-l.puno .ph img{height:66px}.ttp-l.puno .ph{margin-bottom:6px}
-div.ttp-i{cursor:default;justify-content:center}div.ttp-i:active{transform:none}
-div.ttp-i .ph{height:56px;color:var(--gold2)}div.ttp-i .ph svg{height:46px}
-.ttp-l.puno div.ttp-i .ph{height:66px}
+.ttp-i.ik{cursor:default;justify-content:center}.ttp-i.ik:active{transform:none}
+.ttp-i.ik .ph{height:56px;color:var(--gold2)}.ttp-i.ik .ph svg{height:46px}
+.ttp-l.puno .ttp-i.ik .ph{height:66px}
