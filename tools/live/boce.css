@@ -1,4 +1,4 @@
-/* "Uz ovu bocu ide": jedno ili dva pića, prvo je glavno */
+/* "Uz ovu bocu ide": jedno do tri pića, prvo je glavno */
 .ttp{margin-top:10px}
 .ttp-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ttp-l.n1{grid-template-columns:minmax(0,1fr)}

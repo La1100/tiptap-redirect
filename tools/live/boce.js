@@ -3,10 +3,10 @@
 (function () {
   'use strict';
   // sok → kako ga prepoznati u cjeniku; redoslijed je redoslijed traženja
-  const SOK = { cola: /^coca-cola$/, tonik: /^schweppes-tonic/, naranca: /^(juicy|cappy)-naranca$|^cijedeni-sok$/, voda: /^romerquelle-gazirana|^rq-gaz-033$/ };
-  const N = (hr, en) => ({ hr, en }), KRATKO = { cola: N('Coca-Cola', 'Coca-Cola'), tonik: N('Tonik', 'Tonic'), naranca: N('Sok od naranče', 'Orange juice'), voda: N('Mineralna', 'Sparkling water') };
+  const SOK = { cola: /^coca-cola$/, zero: /^coca-cola-zero/, tonik: /^schweppes-tonic/, naranca: /^(juicy|cappy)-naranca$|^cijedeni-sok$/, voda: /^romerquelle-gazirana|^rq-gaz-033$/ };
+  const N = (hr, en) => ({ hr, en }), KRATKO = { cola: N('Coca-Cola', 'Coca-Cola'), zero: N('Coca-Cola Zero', 'Coca-Cola Zero'), tonik: N('Tonik', 'Tonic'), naranca: N('Sok od naranče', 'Orange juice'), voda: N('Mineralna', 'Sparkling water') };
   const CIST = N('Prvo je probaj čistu, uz led.', 'Try it neat first, over ice.');
-  // samo osnovno (Lario, 27. 12.): uz Jack ne ide Sprite, uz rum ne ide sok od naranče
+  // samo osnovno (Lario, 27. 12.): uz Jack ne ide Sprite, uz rum ne ide sok od naranče; uz colu se uvijek nudi i Cola Zero
   // [ime, parovi (prvi je glavni), ukras u čaši, slamka, savjet, scena bez soka]
   const COLA = N('Puno leda, cola i kriška limuna.', 'Plenty of ice, cola and a slice of lemon.'), TONIK = N('Puno leda, tonik i kriška limete.', 'Plenty of ice, tonic and a slice of lime.');
   const P = [
@@ -34,7 +34,7 @@
   /** podaci za bocu ili null ako piće nema cijenu za bocu žestokog */
   function za(it, by) {
     const c = it.cat || {}; if (it.recipe || (it.icon || c.icon) !== 'spirit' || !it.prices.some(p => p.unit === 'bottle')) return null; const n = ime(it), r = P.find(q => q[0].test(n)); if (!r) return null;
-    const ids = Object.keys(by), nadi = r[1].map(k => [by[ids.find(i => SOK[k].test(i) && by[i].prices.length)], k]).filter(x => x[0] && !x[0]._so).slice(0, 2), par = nadi.map(x => x[0]); if (!par.length) return null;
+    const ids = Object.keys(by), nadi = r[1].flatMap(k => k === 'cola' ? ['cola', 'zero'] : [k]).map(k => [by[ids.find(i => SOK[k].test(i) && by[i].prices.length)], k]).filter(x => x[0] && !x[0]._so).slice(0, 3), par = nadi.map(x => x[0]); if (!par.length) return null;
     return { par, zove: nadi.map(x => KRATKO[x[1]]), garn: r[2], straw: r[3], tip: r[4], neat: !!r[5], clear: BIS.test(n) && !/pink|borovnic/.test(n), glass: it.prices.some(p => p.unit === 'glass') };
   }
   function html(it, h) {
