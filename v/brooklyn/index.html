@@ -5115,6 +5115,14 @@ html .tk-dock{gap:10px}html .tk-dock span b{font-size:25px}html .tk-dock .tt-big
 }
 @media (prefers-reduced-motion:reduce){html .ttst .p .ring{animation:none}}
 html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--dock:#141210}
+/* ulaz: natpis nikad ne prelazi preko DJ-a ni preko "Dodirnite za ulaz" */
+@media (orientation:landscape) and (max-height:500px){html #intro .welcome{top:5vh}html #intro .welcome svg{width:auto;height:21vh}html #intro .welcome b{font-size:32px}html #intro .welcome small{margin-top:5px}html #intro .booth{top:74%;width:56vh}}
+@media (max-width:359px){html .orb{gap:5px}html .orb .o{width:34px;height:34px}html .orb .o svg{width:18px;height:18px}html .orb .t{font-size:11.5px}}
+html .orb .t i{white-space:nowrap}
+/* kvačice (Š, Ž, Ć) u naslovima od dva retka ne dodiruju redak iznad */
+html .tile .tn,html .chead h1,html .tk-name,html .d-name{line-height:1.14}
+html .b{font-size:12px}
+@media (max-width:359px){html #catTitle{font-size:16px;letter-spacing:0}}
 /* "Preporučujemo uz bocu": do tri pića u redu, votka ih ima više */
 .ttp{margin-top:10px}
 /* gost ne smije pomisliti da su ova pića u cijeni boce */
@@ -5229,7 +5237,7 @@ html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--
    Ako mobitel nema WebGL ili se datoteka ne učita, ostaju dosadašnji crteži. */
 (function () {
   'use strict';
-  const SRC = '/v/bar/bar3d.8a16aca288.js', RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SRC = '/v/bar/bar3d.f62ba281e2.js', RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ok = (() => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return false; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; } })();
   const net = navigator.connection || {};
   if (!ok || net.saveData || /2g/.test(net.effectiveType || '') || (navigator.deviceMemory || 4) < 1) return;   // štednja podataka, jako spora veza ili jako slab mobitel: ostaju crteži
@@ -5245,7 +5253,9 @@ html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--
 @keyframes b3w{50%{opacity:.35}}
 .stage>.b3-cv,.hero-ico>.b3-cv{-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(#0000,#000 5%,#000 93%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(#0000,#000 5%,#000 93%,#0000);mask-composite:intersect}
 .stage.b3-on,.stage.b3-wait{background:none}
-.stage.b3-on .tap{right:44px;left:12px;font-size:12px;letter-spacing:.03em}
+.stage.b3-on,.stage.b3-wait{overflow:visible;margin-bottom:42px}
+.stage.b3-on .tap{right:46px;left:4px;bottom:-27px;font-size:12px;letter-spacing:.03em}
+.stage>.b3-re{bottom:-41px}
 .stage.b3-on:not(.b3-end) .tap,.stage.b3-wait .tap{opacity:0;animation:none}
 @media (max-width:359px){.stage.b3-on.ex .tap{display:none}}
 .stage.b3-on .glass,.stage.b3-wait .glass{display:none}
@@ -5716,7 +5726,7 @@ const UI={
 };
 
 /* ================= glass drawings ================= */
-const CASA={mojito:'tall','tom-collins':'tall','mango-fusion':'tall','mai-tai':'rocks','finlandia-caipiroska':'rocks','la-terra-spritz':'wine',limunada:'amer'};
+const CASA={mojito:'tall','tom-collins':'tall','mango-fusion':'tall','mai-tai':'hurricane','finlandia-caipiroska':'rocks','la-terra-spritz':'wine',limunada:'amer'};
 const GL={
  amer:{o:'M24 66 L30 146 H90 L96 66',c:'M26.2 68 L31.6 139 H88.4 L93.8 68 Z',x:'<path d="M31 140 H89" stroke-width="6" />',t:76,b:139,gx:92,gy:66},
  tall:{o:'M26 16 V66 C26 82 40 88 60 89 C80 88 94 82 94 66 V16',c:'M28.4 18 V66 C28.4 80 42 85.6 60 86.6 C78 85.6 91.6 80 91.6 66 V18 Z',x:'<path d="M57 89 L55 140 M63 89 L65 140 M36 148 C43 141 77 141 84 148 Z"/><path d="M29 54 L52 84 M44 54 L70 85 M60 54 L38 82 M60 54 L82 82 M76 54 L50 85 M91 54 L68 84 M60 26 V50 M50 36 L57 48 M70 36 L63 48" stroke-width="1.2" opacity=".55"/>',t:28,b:86,gx:91,gy:16},
@@ -5896,7 +5906,7 @@ function renderTiles(){
  $('#tiles').innerHTML=order.map((g,i)=>{const feat=i===0&&!!f,items=groupItems(g);
   const lone=!feat&&i===order.length-1&&(order.length-(f?1:0))%2===1;
   return `<button class="tile${feat?' feat':''}${lone?' wide':''}" data-group="${g.id}" style="--tc:${g.tint}"><span class="imgs">${imgsHTML(g.img,feat||lone?5:4)}</span>${promoOf(g)&&!feat?`<span class="tag${promoLive()?' on':''}">${esc(tagText())}</span>`:''}
-   <span class="tx">${feat?(promoOf(g)?`<span class="kick ptag${promoLive()?' on':''}">${esc(tagText())}</span>`:`<span class="kick">${esc(L(fe.kick))}</span>`):''}<span class="tn">${esc(L(g.name))}</span>${feat?`<span class="tg">${esc(L(g.sub))}</span>`:''}<span class="tm">${t('count')(items.length)} · ${t('from')} ${money(minPrice(items))}</span>${feat?`<span class="go">${t('open')} ${svg(UI.chev,16)}</span>`:''}</span></button>`;}).join('');
+   <span class="tx">${feat?(promoOf(g)?`<span class="kick ptag${promoLive()?' on':''}">${esc(tagText())}</span>`:`<span class="kick">${esc(L(fe.kick))}</span>`):''}<span class="tn">${esc(L(g.name))}</span>${feat?`<span class="tg">${esc(L(g.sub))}</span>`:''}<span class="tm">${t('count')(items.length)} · <span style="white-space:nowrap">${t('from')} ${money(minPrice(items))}</span></span>${feat?`<span class="go">${t('open')} ${svg(UI.chev,16)}</span>`:''}</span></button>`;}).join('');
  $('#hubCount').textContent=t('count')(ITEMS.filter(visibleItem).length);}
 function renderRate(){const m=MENU.meta;
  $('#rate').innerHTML=`<div class="eyebrow">${t('rateEyebrow')}</div><h2 id="rateT">${t('rateTitle')}</h2>
@@ -6100,7 +6110,7 @@ function openDetail(it){
 function layoutOrbs(st){const w=st.clientWidth,h=st.clientHeight,orbs=$$('.orb',st),n=orbs.length,k=Math.ceil(n/2),ow=Math.min(118,w*.31);
  const pos=orbs.map((o,i)=>{const col=i%2,row=Math.floor(i/2),rows=col?Math.floor(n/2):k;const y=rows<=1?h*.42:h*(.14+row*(.68/(rows-1)));const x=col?w-ow/2-6:ow/2+6;o.style.width=ow+'px';return {x,y,col};});
  st._pos=pos;const lk=$('.links',st);lk.setAttribute('viewBox',`0 0 ${w} ${h}`);
- lk.innerHTML=pos.map(p=>{const ox=p.col?p.x+ow/2-21:p.x-ow/2+21;return `<line x1="${ox}" y1="${p.y}" x2="${w/2+(p.col?18:-18)}" y2="${h/2+(p.y-h/2)*.35}"/>`}).join('');}
+ lk.innerHTML=pos.map(p=>{const x2=w/2+(p.col?18:-18),y2=h/2+(p.y-h/2)*.35,q=document.createRange(),ob=orbs[pos.indexOf(p)],sk=ob.getBoundingClientRect().width/ow||1;q.selectNodeContents($('.t',ob));const od=$('.o',ob).offsetWidth+13+q.getBoundingClientRect().width/sk,ox=p.col?p.x+ow/2-od:p.x-ow/2+od,k=(ox-(p.col?p.x+ow/2-21:p.x-ow/2+21))/(x2-(p.col?p.x+ow/2-21:p.x-ow/2+21));return k>.85?'':`<line x1="${ox}" y1="${p.y+(y2-p.y)*k}" x2="${x2}" y2="${y2}"/>`}).join('');}
 function explode(st,on){st.classList.toggle('ex',on);if(st._b3)st._b3.explode(on);const w=st.clientWidth,h=st.clientHeight;
  const lgs=$$('.glass .lg',st),n=lgs.length;lgs.forEach((g,i)=>{g.style.transform=on?`translateY(${(-(i-(n-1)/2)*18-8).toFixed(1)}px)`:'';});
  const gar=$('.glass .gar',st);if(gar)gar.style.transform=on?'translate(14px,-30px) rotate(18deg)':'';

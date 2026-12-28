@@ -10,6 +10,8 @@ STARI = re.compile(rf'{LT}g fill={Q}none{Q} stroke={Q}currentColor{Q}[^<>%]*{GT}
 CSS = '''<style>
 .brand .logo{width:46px}
 .foot svg{width:52px}
+#intro .welcome{top:8vh}
+#intro .welcome svg{width:min(28vw,17vh,150px)}
 </style>
 </head>'''
 

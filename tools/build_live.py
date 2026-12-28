@@ -14,7 +14,7 @@ pa se promjena u demu ne može tiho izgubiti.
 Ugovoreni paket (bez rezervacija, hostese i garderobe; poziv voditelju; ocjena 5 ★ → Google,
 1–4 ★ → voditelj) opisan je u tools/bht_paket.py. Demo ostaje pun, za prezentaciju dodataka.
 """
-import base64, hashlib, json, os, re, shutil, sys
+import subprocess, base64, hashlib, json, os, re, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bht_paket as PAKET
@@ -227,6 +227,11 @@ def build_pages():
     name, bundle = IZGLED.bar3d()
     os.makedirs(os.path.join(OUT, 'bar'))
     open(os.path.join(OUT, 'bar', name), 'wb').write(bundle)
+    # prethodna objavljena verzija ostaje uz novu: gost kojem je stranica već otvorena i dalje može učitati svoju
+    git = lambda *a: subprocess.run(['git', '-C', os.path.dirname(OUT), *a], capture_output=True).stdout
+    for f in git('ls-tree', '--name-only', 'origin/main', 'v/bar/').decode().split():
+        if os.path.basename(f) != name:
+            open(os.path.join(OUT, 'bar', os.path.basename(f)), 'wb').write(git('show', 'origin/main:' + f))
     shutil.copytree(os.path.join(DEMO, 'hi'), os.path.join(OUT, 'hi'))
     shutil.copy2(os.path.join(PAKET.HERE, 'live', 'slike', 'strukani-limun-malo.webp'), os.path.join(OUT, 'hi', 'strukani-limun.webp'))   # Q Club ga nema u cjeniku, ali stoji uz boce
     shutil.copy2(os.path.join(PAKET.HERE, 'live', 'slike', 'red-bull-peach-malo.webp'), os.path.join(OUT, 'hi', 'red-bull-peach.webp'))   # Bure Bar: stoji uz votke, u cjeniku ga nema

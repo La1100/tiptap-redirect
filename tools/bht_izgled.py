@@ -76,7 +76,7 @@ GUEST = [
     ('aria-pressed="${k===size}">${l}</button>', 'aria-pressed="${k===size}">${lang===\'en\'?l.replace(\',\',\'.\'):l}</button>', {'bure-bar': 1, 'brooklyn': 1}),
     ("|lješnjak|štrukani/,'#e0a43a']", "|lješnjak/,'#e0a43a'],[/štrukani/,'#f7cf2c']", 1),
     # čaše koje lokali stvarno imaju (Larijeve slike, 25. 12.): visoka kristalna na nozi i niska kristalna
-    ("const GL={\n", "const CASA={mojito:'tall','tom-collins':'tall','mango-fusion':'tall','mai-tai':'rocks','finlandia-caipiroska':'rocks','la-terra-spritz':'wine',limunada:'amer'};\nconst GL={\n amer:{o:'M24 66 L30 146 H90 L96 66',c:'M26.2 68 L31.6 139 H88.4 L93.8 68 Z',x:'<path d=\"M31 140 H89\" stroke-width=\"6\" />',t:76,b:139,gx:92,gy:66},\n tall:{o:'M26 16 V66 C26 82 40 88 60 89 C80 88 94 82 94 66 V16',c:'M28.4 18 V66 C28.4 80 42 85.6 60 86.6 C78 85.6 91.6 80 91.6 66 V18 Z',x:'<path d=\"M57 89 L55 140 M63 89 L65 140 M36 148 C43 141 77 141 84 148 Z\"/><path d=\"M29 54 L52 84 M44 54 L70 85 M60 54 L38 82 M60 54 L82 82 M76 54 L50 85 M91 54 L68 84 M60 26 V50 M50 36 L57 48 M70 36 L63 48\" stroke-width=\"1.2\" opacity=\".55\"/>',t:28,b:86,gx:91,gy:16},\n", 1),
+    ("const GL={\n", "const CASA={mojito:'tall','tom-collins':'tall','mango-fusion':'tall','mai-tai':'hurricane','finlandia-caipiroska':'rocks','la-terra-spritz':'wine',limunada:'amer'};\nconst GL={\n amer:{o:'M24 66 L30 146 H90 L96 66',c:'M26.2 68 L31.6 139 H88.4 L93.8 68 Z',x:'<path d=\"M31 140 H89\" stroke-width=\"6\" />',t:76,b:139,gx:92,gy:66},\n tall:{o:'M26 16 V66 C26 82 40 88 60 89 C80 88 94 82 94 66 V16',c:'M28.4 18 V66 C28.4 80 42 85.6 60 86.6 C78 85.6 91.6 80 91.6 66 V18 Z',x:'<path d=\"M57 89 L55 140 M63 89 L65 140 M36 148 C43 141 77 141 84 148 Z\"/><path d=\"M29 54 L52 84 M44 54 L70 85 M60 54 L38 82 M60 54 L82 82 M76 54 L50 85 M91 54 L68 84 M60 26 V50 M50 36 L57 48 M70 36 L63 48\" stroke-width=\"1.2\" opacity=\".55\"/>',t:28,b:86,gx:91,gy:16},\n", 1),
     (" ITEMS.push(it);BYID[it.id]=it;", " if(it.recipe&&CASA[it.id])it.recipe.glass=CASA[it.id];ITEMS.push(it);BYID[it.id]=it;", 1),
     ("rocks:'Niska čaša',", "rocks:'Niska kristalna čaša',tall:'Kristalna čaša na nozi',amer:'Niska čaša',", 1),
     ("rocks:'Rocks glass',", "rocks:'Crystal tumbler',tall:'Crystal stemmed glass',amer:'Short glass',", 1),
@@ -87,6 +87,8 @@ GUEST = [
     ("over ice, in big glasses", "on ice, in tall flutes", {'bure-bar': 2}),
     # stranica se otvara kao /v/q-club (bez kose crte), pa '../hi/' vodi na krivo mjesto
     ('window.TT_HI={"b":"../hi/"', 'window.TT_HI={"b":"/v/hi/"', 1),
+    # crtice prema čaši kreću iza natpisa, da ne prolaze kroz tekst
+    ("const ox=p.col?p.x+ow/2-21:p.x-ow/2+21;return `<line x1=\"${ox}\" y1=\"${p.y}\" x2=\"${w/2+(p.col?18:-18)}\" y2=\"${h/2+(p.y-h/2)*.35}\"/>`", "const x2=w/2+(p.col?18:-18),y2=h/2+(p.y-h/2)*.35,q=document.createRange(),ob=orbs[pos.indexOf(p)],sk=ob.getBoundingClientRect().width/ow||1;q.selectNodeContents($('.t',ob));const od=$('.o',ob).offsetWidth+13+q.getBoundingClientRect().width/sk,ox=p.col?p.x+ow/2-od:p.x-ow/2+od,k=(ox-(p.col?p.x+ow/2-21:p.x-ow/2+21))/(x2-(p.col?p.x+ow/2-21:p.x-ow/2+21));return k>.85?'':`<line x1=\"${ox}\" y1=\"${p.y+(y2-p.y)*k}\" x2=\"${x2}\" y2=\"${y2}\"/>`", 1),
     # 3D bar: priprema svakog pića i ponude za stol
     ("if(window.TTX&&TTX.view)TTX.view(it,d);", "if(window.TTX&&TTX.view)TTX.view(it,d);if(window.TTB)TTB.view(it,d,{I,L,amt,fold,lang,explode,by:BYID,img:IMG,open:()=>openSheet===d&&!!d._b3it&&d._b3it===it,mark:d._b3it=it});", 1),
     ("st.addEventListener('click',()=>{explode(st,", "st.addEventListener('click',()=>{if(st._b3&&st._b3.swallow)return;explode(st,", 1),
@@ -96,6 +98,11 @@ GUEST = [
     ("    return api;\n  }\n  /* split-flap", "    if (window.TTB) TTB.combo(api, c, el);\n    return api;\n  }\n  /* split-flap", TABLES),
     # "Preporučujemo uz bocu": odmah ispod cijena
     (" if(R){\n  h+=`<div class=\"meta\">", " if(window.TTP)h+=TTP.html(it,{by:BYID,L,esc,nm,money,lang,thumb:x=>thumbFor(x,false),svg:svg('<path d=\"M15 6l-6 6 6 6\"/>',20)});\n if(R){\n  h+=`<div class=\"meta\">", 1),
+    ("search:'Search the menu — e.g. mojito, gin, coffee'", "search:'E.g. mojito, gin, coffee…'", {'bure-bar': 1}),
+    ("· ${t('from')} ${money(minPrice(items))}", "· <span style=\"white-space:nowrap\">${t('from')} ${money(minPrice(items))}</span>", 1),
+    # točka i crta ostaju na kraju retka, a ne na početku idućeg
+    ('<p class="tk-sum">${esc(L(c.sum))}</p>', '<p class="tk-sum">${esc(L(c.sum)).replace(/ · /g, "\u00a0· ")}</p>', {'q-club': 3, 'kafanica': 3, 'bure-bar': 3}),
+    ("„Rastavi jelo” — vidite", "„Rastavi jelo”\u00a0— vidite", {'kafanica': 1}),
     # posebno radno vrijeme
     ("    OV = Object.assign({ soldOut: {}, price: {}, promo: null }, ov || {});",
      "    OV = Object.assign({ soldOut: {}, price: {}, promo: null }, ov || {}); TTD.sp = OV.special || {};", 1),

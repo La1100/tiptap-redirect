@@ -62,3 +62,11 @@ html .tk-dock{gap:10px}html .tk-dock span b{font-size:25px}html .tk-dock .tt-big
 }
 @media (prefers-reduced-motion:reduce){html .ttst .p .ring{animation:none}}
 html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--dock:#141210}
+/* ulaz: natpis nikad ne prelazi preko DJ-a ni preko "Dodirnite za ulaz" */
+@media (orientation:landscape) and (max-height:500px){html #intro .welcome{top:5vh}html #intro .welcome svg{width:auto;height:21vh}html #intro .welcome b{font-size:32px}html #intro .welcome small{margin-top:5px}html #intro .booth{top:74%;width:56vh}}
+@media (max-width:359px){html .orb{gap:5px}html .orb .o{width:34px;height:34px}html .orb .o svg{width:18px;height:18px}html .orb .t{font-size:11.5px}}
+html .orb .t i{white-space:nowrap}
+/* kvačice (Š, Ž, Ć) u naslovima od dva retka ne dodiruju redak iznad */
+html .tile .tn,html .chead h1,html .tk-name,html .d-name{line-height:1.14}
+html .b{font-size:12px}
+@media (max-width:359px){html #catTitle{font-size:16px;letter-spacing:0}}

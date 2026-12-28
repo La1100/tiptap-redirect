@@ -19,7 +19,9 @@
 @keyframes b3w{50%{opacity:.35}}
 .stage>.b3-cv,.hero-ico>.b3-cv{-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(#0000,#000 5%,#000 93%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(#0000,#000 5%,#000 93%,#0000);mask-composite:intersect}
 .stage.b3-on,.stage.b3-wait{background:none}
-.stage.b3-on .tap{right:44px;left:12px;font-size:12px;letter-spacing:.03em}
+.stage.b3-on,.stage.b3-wait{overflow:visible;margin-bottom:42px}
+.stage.b3-on .tap{right:46px;left:4px;bottom:-27px;font-size:12px;letter-spacing:.03em}
+.stage>.b3-re{bottom:-41px}
 .stage.b3-on:not(.b3-end) .tap,.stage.b3-wait .tap{opacity:0;animation:none}
 @media (max-width:359px){.stage.b3-on.ex .tap{display:none}}
 .stage.b3-on .glass,.stage.b3-wait .glass{display:none}
