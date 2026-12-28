@@ -6346,9 +6346,10 @@ html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--
   const CIST = N('Prvo ga probaj čistog, uz led.', 'Try it neat first, over ice.'), C2 = ['cola', 'zero'];
   const P = [
     [/single barrel/, C2, null, 0, CIST, null],
-    // Lario (28. 12.): muška pića (viski, rum, Stock, Jäger, pelinkovac) bez limuna i bez slamke u čaši
+    // Lario (28. 12.): muška pića (viski, rum, Stock, pelinkovac) bez limuna i bez slamke u čaši; uz Jäger ide limun, uz Black Label Cola Zero, uz Red Label cola
     [/gentleman|jack daniel|jim beam|stock|jameson|southern|bacardi|havana/, C2, null, 0, COLA, 'cola'],
-    [/red label/, ['cola', 'zero', 'voda'], null, 0, COLA, 'cola'],
+    [/red label/, ['cola'], null, 0, COLA, 'cola'],
+    [/black label/, ['zero'], null, 0, N('Puno leda i Cola Zero.', 'Plenty of ice and Coke Zero.'), 'zero'],
     [/johnnie|walker|chivas/, ['voda', 'cola', 'zero'], null, 0, N('Puno leda i mineralna.', 'Plenty of ice and sparkling water.'), 'voda'],
     [/altius/, VOTKA, null, 0, V, null],
     [/grey goose|belvedere/, VOTKA, 'lemon', 0, V, 'voda'],
@@ -6359,7 +6360,7 @@ html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--
     [/fiero/, [], 'orange', 0, null, null],
     [/^martini/, [], 'lemon', 0, null, null],
     [/pelinkovac/, ['cola', 'zero', 'strukani'], null, 0, N('Dobro ohlađen, uz puno leda.', 'Well chilled, with plenty of ice.'), 'cola'],
-    [/jager/, ['cola', 'zero', 'strukani'], null, 0, N('Ledeno hladan, uz colu ili štrukani limun.', 'Ice cold, with cola or squeezed lemon.'), 'cola'],
+    [/jager/, ['cola', 'zero', 'strukani'], 'lemon', 0, N('Ledeno hladan, uz krišku limuna.', 'Ice cold, with a slice of lemon.'), 'cola'],
     [/tequil|tekil/, ['sol', 'limun'], 'lemon', 0, null, null],
     [/slivovic|sljivovic|travaric|william|viljam|visnjev|medica/, ['obicna'], null, 0, N('Pije se čista i ohlađena, a voda ide sa strane.', 'Served neat and chilled, with water on the side.'), null]
   ];
