@@ -133,7 +133,7 @@
     const casa = () => { if (cur) cur.stop(); cisto(); window.TTB.pice(it, d, h); };
     const mk = () => {
       if (cur) cur.stop(); cisto(); const sl = [photo(it, d), mx ? slika(mx.id, h.img[mx.id]) : null];
-      const s = cur = new Stage(el, 'b:' + it.id + h.lang, async m => { const o = await m.bocaIz({ it, mix: mx, theme: K.theme, logo: K.logo, garn: p.garn, straw: p.straw ? ['#f4e6c4', '#c89a3c'] : null, clear: p.clear }, { fold: h.fold }, sl); if (o) return o; bezBoce.add(it.id); return m.piceIz(it, { ingredients: h.I, L: h.L, amt: h.amt, fold: h.fold }, await sl[0]); }, { fail() { if (sw) sw.remove(); } });
+      const s = cur = new Stage(el, 'b:' + it.id + h.lang, async m => { const o = await m.bocaIz({ it, mix: mx, theme: K.theme, logo: K.logo, garn: p.garn, straw: !!p.straw, clear: p.clear }, { fold: h.fold }, sl); if (o) return o; bezBoce.add(it.id); return m.piceIz(it, { ingredients: h.I, L: h.L, amt: h.amt, fold: h.fold }, await sl[0]); }, { fail() { if (sw) sw.remove(); } });
       s.ready.then(() => { if (!sw || !s.o) return; if (bezBoce.has(it.id)) sw.remove(); else sw.classList.add('on'); }); drag(el, s); el.appendChild(gumb(h.lang, () => s.seek(0))); el.onclick = () => { if (cur === s && !s.moved && s.ended) s.seek(0); };
     };
     if (p.glass) {

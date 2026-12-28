@@ -241,7 +241,7 @@ def build_pages():
 
 
 def build_photos():
-    """Oštre slike Cappy sokova i karafa (tools/live/slike, izrada: tools/slike): još jedan paket u v/hi i nova mala slika na stranici."""
+    """Oštre slike Cappy sokova, karafa i kokteli (tools/live/slike, izrada: tools/slike): još jedan paket u v/hi i nova mala slika na stranici."""
     d = os.path.join(PAKET.HERE, 'live', 'slike')
     uri = lambda f: 'data:image/webp;base64,' + base64.b64encode(open(os.path.join(d, f), 'rb').read()).decode()
     names = sorted(f[:-5] for f in os.listdir(d) if f.endswith('.webp') and not f.endswith('-malo.webp'))
@@ -254,13 +254,16 @@ def build_photos():
         hi, end = json.JSONDecoder().raw_decode(s, i)
         n = len(hi['v'])
         js = f'TTHI.put({n},{json.dumps(big)});'
-        used = [x for x in names if re.search(rf'"{x}":_P\.p\d+', s)]
+        # isto ime pića, a slika vrijedi samo za jedan lokal
+        samo = {'hawaiian-bure': ('bure-bar', 'hawaiian'), 'caipiroska-brooklyn': ('brooklyn', 'finlandia-caipiroska'), 'antique-brooklyn': ('brooklyn', 'antique-summer-mix')}
+        piece = {(samo[x][1] if x in samo else x): x for x in names if x not in samo or samo[x][0] == slug}
+        used = [x for x in piece if re.search(rf'"{x}":_P\.p\d+', s)]
         hi['v'].append(hashlib.sha256(js.encode()).hexdigest()[:8])
-        hi['m'].update({x: [n, x] for x in used})
+        hi['m'].update({x: [n, piece[x]] for x in used})
         s = s[:i] + json.dumps(hi, separators=(',', ':')) + s[end:]
         for x in used:
             k = re.search(rf'"{x}":_P\.(p\d+)', s)[1]
-            s, c = re.subn(rf'"{k}":\s*"data:image/[^"]+"', lambda _: f'"{k}":"{uri(x + "-malo.webp")}"', s)
+            s, c = re.subn(rf'"{k}":\s*"data:image/[^"]+"', lambda _: f'"{k}":"{uri(piece[x] + "-malo.webp")}"', s)
             if c != 1:
                 sys.exit(f'GREŠKA: slika {x} u {slug}: {c}')
         open(p, 'w', encoding='utf-8').write(s)

@@ -27,7 +27,7 @@ export class Boca extends Kibla {
       if (c.ice) for (const k of kockice(G, bt + H * (this.neat ? .5 : .6), c.ice)) { const m = MAKE.cube(k.s); m.position.set(k.x, k.y, k.z); m.rotation.set(...k.r); uCasi(G, m, k.s); g.add(m); led.push([m, m.position.y]); }
       const o = { g, G, l, x, z: zz, i, bt, H, f1, f2, led, add: [] };
       if (c.garn) { const m = MAKE.wheel(c.garn, Math.min(1.12, .55 + R0 * .32)); g.add(m); o.add.push({ m, p: [sd * (R0 + .02), G.h + .28, 0], r: [0, sd * .32, .3], d: 0 }); }
-      if (c.straw) { const L = G.h + 2.4 - bt, m = MAKE.straw(c.straw[0], L, c.straw[1]); m.renderOrder = 9; m.traverse(k => { k.renderOrder = 9; }); g.add(m); o.add.push({ m, p: [-sd * R0 * .30, bt + L / 2, -.3], r: [-.05, 0, sd * Math.min(.2, R0 * .5 / G.h + .04)], d: .22 }); }
+      if (c.straw) { const L = G.h + 2.4 - bt, m = MAKE.straw(L); m.renderOrder = 9; m.traverse(k => { k.renderOrder = 9; }); g.add(m); o.add.push({ m, p: [-sd * R0 * .30, bt + L / 2, -.3], r: [-.05, 0, sd * Math.min(.2, R0 * .5 / G.h + .04)], d: .22 }); }
       const s = new T.Mesh(new T.PlaneGeometry(1, 1), shadowMat(.8)); s.rotation.x = -PI / 2; s.scale.set(3.6, 2.6, 1); s.renderOrder = -2; W.add(s); o.sh = s; this.gl.push(o);
     }
     this.stream = new T.Mesh(streamGeo(), streamMat(c.liq)); this.stream.frustumCulled = false; this.stream.renderOrder = 60; W.add(this.stream);
