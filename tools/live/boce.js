@@ -19,15 +19,14 @@
   /* Lariov popis (27. 12.), ne mijenjati bez njega.
      [ime, što ide uz bocu, ukras u čaši, slamka, savjet, što se toči u animaciji (null = samo boca)] */
   const VOTKA = ['jabuka', 'naranca', 'cijedeni', 'ribiz', 'voda', 'strukani', 'rb', 'rbsf', 'peach', 'bitter', 'tonik'];
-  const COLA = N('Puno leda, cola i kriška limuna.', 'Plenty of ice, cola and a slice of lemon.'), V = N('Puno leda i kriška limuna, a uz nju što najviše voliš.', 'Plenty of ice, a slice of lemon and whichever mixer you like best.');
+  const COLA = N('Puno leda i cola.', 'Plenty of ice and cola.'), V = N('Puno leda i kriška limuna, a uz nju što najviše voliš.', 'Plenty of ice, a slice of lemon and whichever mixer you like best.');
   const CIST = N('Prvo ga probaj čistog, uz led.', 'Try it neat first, over ice.'), C2 = ['cola', 'zero'];
   const P = [
     [/single barrel/, C2, null, 0, CIST, null],
-    [/gentleman/, C2, 'lemon', 0, COLA, 'cola'],
-    [/jack daniel|jim beam|stock/, C2, 'lemon', 1, COLA, 'cola'],
-    [/jameson|southern|bacardi|havana/, C2, 'lime', 1, N('Puno leda, cola i kriška limete.', 'Plenty of ice, cola and a slice of lime.'), 'cola'],
-    [/red label/, ['cola', 'zero', 'voda'], 'lemon', 1, COLA, 'cola'],
-    [/johnnie|walker|chivas/, ['voda', 'cola', 'zero'], 'lemon', 0, N('Puno leda, mineralna i kriška limuna.', 'Plenty of ice, sparkling water and a slice of lemon.'), 'voda'],
+    // Lario (28. 12.): muška pića (viski, rum, Stock, Jäger, pelinkovac) bez limuna i bez slamke u čaši
+    [/gentleman|jack daniel|jim beam|stock|jameson|southern|bacardi|havana/, C2, null, 0, COLA, 'cola'],
+    [/red label/, ['cola', 'zero', 'voda'], null, 0, COLA, 'cola'],
+    [/johnnie|walker|chivas/, ['voda', 'cola', 'zero'], null, 0, N('Puno leda i mineralna.', 'Plenty of ice and sparkling water.'), 'voda'],
     [/altius/, VOTKA, null, 0, V, null],
     [/grey goose|belvedere/, VOTKA, 'lemon', 0, V, 'voda'],
     [/vodka|absolut/, VOTKA, 'lemon', 1, V, 'jabuka naranca ribiz'],
@@ -36,8 +35,8 @@
     [/hennessy/, [], null, 0, null, null],
     [/fiero/, [], 'orange', 0, null, null],
     [/^martini/, [], 'lemon', 0, null, null],
-    [/pelinkovac/, ['cola', 'zero', 'strukani'], 'lemon', 0, N('Dobro ohlađen, uz led i krišku limuna.', 'Well chilled, with ice and a slice of lemon.'), 'cola'],
-    [/jager/, ['cola', 'zero', 'strukani'], 'lemon', 1, N('Ledeno hladan, uz colu ili štrukani limun.', 'Ice cold, with cola or squeezed lemon.'), 'cola'],
+    [/pelinkovac/, ['cola', 'zero', 'strukani'], null, 0, N('Dobro ohlađen, uz puno leda.', 'Well chilled, with plenty of ice.'), 'cola'],
+    [/jager/, ['cola', 'zero', 'strukani'], null, 0, N('Ledeno hladan, uz colu ili štrukani limun.', 'Ice cold, with cola or squeezed lemon.'), 'cola'],
     [/tequil|tekil/, ['sol', 'limun'], 'lemon', 0, null, null],
     [/slivovic|sljivovic|travaric|william|viljam|visnjev|medica/, ['obicna'], null, 0, N('Pije se čista i ohlađena, a voda ide sa strane.', 'Served neat and chilled, with water on the side.'), null]
   ];
