@@ -1,3 +1,4 @@
+import { LATTE } from './latte-slike.js';
 import { T, U, printTex, natpisSpreman, v3c, mood, rng, clamp, lerp } from './jezgra.js';
 import { Drink } from './pice.js';
 import { KOKTELI, BEZ, casa, vrsta, cep } from './karta.js';
@@ -31,12 +32,14 @@ export async function spremi(o) {
 }
 const loadTex = src => new Promise(res => { if (!src) return res(null); const i = new Image(); i.onload = async () => { try { await i.decode(); } catch (e) { } const t = new T.Texture(i); t.colorSpace = T.NoColorSpace; t.needsUpdate = true; t.generateMipmaps = true; t.anisotropy = 4; t._ar = i.naturalWidth / i.naturalHeight; res(t); }; i.onerror = () => res(null); i.src = src; });
 
+const lattes = {};
 /** piće iz cjenika → scena */
 export async function piceIz(it, ctx, src) {
   const { ingredients: I, L, amt, fold } = ctx; let r = it.recipe || BEZ[it.id], k = KOKTELI[it.id];
   if (r && k) {
     const sp = k(r), ings = r.ings.map(([q, a]) => { const g = I[q] || I.secret || { color: '#d9ad5b' }; return { name: L(g), amt: a ? amt(a) : '', color: g.color }; });
     let layers = r.layers.map(l => l.slice()); if (sp.strip) layers = [layers[0], ...layers.slice(1).filter(() => false)].map(l => [l[0], .72]); const o = {}; if (sp.coffee) layers = [[layers[Math.min(1, layers.length - 1)][0], sp.fill || .74]]; if (r.glass === 'cup') sp.head = 3.4;
+    const crtez = sp.ops.find(q => q[0] === 'latte'); if (crtez) sp.latte = lattes[crtez[1]] = lattes[crtez[1]] || await loadTex(LATTE[crtez[1]]);
     return new Drink({ glass: casa(it.id, r.glass), layers, ings, spec: sp, mood: sp.mood, foamC: sp.coffee ? sp.foamC || '#e8c796' : null, photo: null });
   }
   if (it.recipe) { const ings = r.ings.map(([q, a]) => { const g = I[q] || I.secret || { color: '#d9ad5b' }; return { name: L(g), amt: a ? amt(a) : '', color: g.color }; }); const n = ings.length; return new Drink({ glass: casa(it.id, r.glass), layers: r.layers, ings, mood: [r.layers[0][0], '#8a5a3a'], spec: { ops: [['ice', 'cubes'], ...ings.map((_, i) => ['pour', i, (i + 1) / n]), ...(r.garnish ? [['garnish', r.garnish]] : []), ['fx', 'burst']] } }); }
