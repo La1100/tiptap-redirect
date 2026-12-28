@@ -1,5 +1,6 @@
 /* TipTap × BHT — što se događa u kojoj čaši. Sastojci, količine i boje uvijek dolaze iz cjenika (it.recipe);
    ovdje su samo čaša, koraci i ugođaj. Za tajne recepte ne imenujemo sastojke. */
+import { raskos, raskosMood } from './raskos.js';
 const all = r => r.ings.map((_, i) => i);
 const at = (r, k) => { const i = r.ings.findIndex(x => x[0] === k || x[0].startsWith(k)); return i < 0 ? 0 : i; };
 const but = (r, ...ks) => r.ings.map((x, i) => [x[0], i]).filter(([k]) => !ks.some(q => k.startsWith(q))).map(x => x[1]);
@@ -61,6 +62,7 @@ const CEP = [[/red bull/, 0], [/juicy/, .10], [/cappy/, .076], [/fuze/, .068], [
 export const cep = (n, ic) => ic === 'champagne' ? .125 : ic === 'wine' ? .02 : (CEP.find(q => q[0].test(n)) || [0, ic === 'beer' || ic === 'pint' || ic === 'soda' ? .045 : .085])[1];
 export function vrsta(it, fold) {
   const v = vrstaPica(it, fold), n = fold((it.name && it.name.hr || it.name || '') + ''), ic = it.icon || (it.cat || {}).icon, c = cep(n, ic); for (const o of v.spec.ops) if (o[0] === 'bottle') o[2] = Object.assign({}, o[2], { cap: c, kruna: c === .045 });
+  const rs = raskos(n); if (rs) { v.raskos = rs; v.mood = raskosMood(rs); v.spec.ops.unshift(['raskos', rs, ic === 'champagne' ? 10.4 : 9.4]); }
   return v;
 }
 function vrstaPica(it, fold) {

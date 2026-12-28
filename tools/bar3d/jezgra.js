@@ -52,7 +52,7 @@ p=instanceMatrix*p;n=mat3(instanceMatrix)*n;vL+=float(gl_InstanceID)*vec3(3.7,1.
 #endif
 vec4 w=modelMatrix*p;vW=w.xyz;vN=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*w;}`;
 const HEAD = 'precision highp float;varying vec3 vN,vW,vL;varying vec2 vUv;' + ENV;
-function mat(frag, uni = {}, o = {}) {
+export function mat(frag, uni = {}, o = {}) {
   return new T.ShaderMaterial(Object.assign({ vertexShader: VERT, fragmentShader: HEAD + frag, uniforms: Object.assign({}, U, uni), transparent: true, premultipliedAlpha: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneMinusSrcAlphaFactor, depthWrite: false }, o));
 }
 /** staklo: tamni rubovi, sjajni odsjaji, proziran centar */
@@ -149,7 +149,7 @@ export const foamMat = (c = '#fff4dc') => mat(`uniform vec3 uBase;uniform float 
 const RAD = 'float r=clamp(length(vUv-.5)*2.,0.,1.),q=1.-r,a=(q*q*(3.-2.*q)*.45+q*q*q*q*.55+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.012*step(r,.98))*uO;a=max(a,0.);';
 export function glow(c, o = 1) { return mat(`uniform vec3 uBase;uniform float uO;void main(){${RAD}vec3 c=uBase*a;gl_FragColor=vec4(c,max(c.r,max(c.g,c.b))*.55);}`, { uBase: { value: v3c(c) }, uO: { value: o } }, { side: T.DoubleSide }); }
 export function shadowMat(o = .6) { return mat(`uniform float uO;void main(){${RAD}gl_FragColor=vec4(0.,0.,0.,a);}`, { uO: { value: o } }); }
-export function photoMat(tex) { return mat(`uniform sampler2D uMap;uniform float uO,uSh,uCap,uLow;void main(){vec4 m=texture2D(uMap,vUv);if(m.a<.01||vUv.y>1.-uCap||vUv.y<uLow)discard;vec3 c=m.rgb*(.94+uFlash*.35);c*=mix(1.,smoothstep(-.05,.35,vUv.y),uSh);float e=smoothstep(.0,.5,vUv.x)*smoothstep(1.,.5,vUv.x);c+=uA*.10*(1.-e)*m.a+uB*.08*(1.-e)*step(.5,1.-vUv.x);c+=m.rgb*vec3(1.,.62,.28)*uFire.w*.35;gl_FragColor=vec4(c*m.a,m.a)*uO;}`, { uMap: { value: tex }, uO: { value: 1 }, uSh: { value: 0 }, uCap: { value: 0 }, uLow: { value: 0 } }, { side: T.DoubleSide, depthWrite: true }); }
+export function photoMat(tex) { return mat(`uniform sampler2D uMap;uniform float uO,uSh,uCap,uLow,uSj;uniform vec3 uSc;void main(){vec4 m=texture2D(uMap,vUv);if(m.a<.01||vUv.y>1.-uCap||vUv.y<uLow)discard;vec3 c=m.rgb*(.94+uFlash*.35);c*=mix(1.,smoothstep(-.05,.35,vUv.y),uSh);float e=smoothstep(.0,.5,vUv.x)*smoothstep(1.,.5,vUv.x);c+=uA*.10*(1.-e)*m.a+uB*.08*(1.-e)*step(.5,1.-vUv.x);float sd=(vUv.x+vUv.y*.6-uSj)*6.;c+=uSc*exp(-sd*sd)*(.16+.55*dot(m.rgb,vec3(.33)))*(1.15-dot(m.rgb,vec3(.33)))*1.5;c+=m.rgb*vec3(1.,.62,.28)*uFire.w*.35;gl_FragColor=vec4(c*m.a,m.a)*uO;}`, { uSj: { value: -9 }, uSc: { value: new T.Vector3() }, uMap: { value: tex }, uO: { value: 1 }, uSh: { value: 0 }, uCap: { value: 0 }, uLow: { value: 0 } }, { side: T.DoubleSide, depthWrite: true }); }
 /** gdje je grlo na slici boce: [sredina, širina] u dijelovima širine slike, na visini v (0 = vrh) */
 export function grlo(tex, v) {
   try { const i = tex.image, w = 200, c = document.createElement('canvas'); c.width = w; c.height = 1; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, i.naturalHeight * v, i.naturalWidth, 1, 0, 0, w, 1); const d = x.getImageData(0, 0, w, 1).data; let a = -1, b = -1; for (let k = 0; k < w; k++) if (d[k * 4 + 3] > 110) { if (a < 0) a = k; b = k; } if (a >= 0) return [(a + b + 1) / 2 / w, (b - a + 1) / w]; } catch (e) { } return [.5, .3];

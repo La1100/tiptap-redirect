@@ -6305,6 +6305,8 @@ html .orb .t i{white-space:nowrap}
 html .tile .tn,html .chead h1,html .tk-name,html .d-name{line-height:1.14}
 html .b{font-size:12px}
 @media (max-width:359px){html #catTitle{font-size:16px;letter-spacing:0}}
+/* najskuplja pića: tiha zlatna crta oko kartice (isti popis kao raskos() u tools/bar3d/raskos.js) */
+.card:is([data-id^="armand-de-brignac"],[data-id^="dom-perignon"],[data-id*="altius"],[data-id*="moet"][data-id*="ice"],[data-id*="moet"][data-id*="rose"],[data-id="jd-single-barrel"],[data-id^="jack-daniel-s-single-barrel"],[data-id="star-of-bombay"]){background-image:radial-gradient(120% 140% at 0 50%,rgba(233,190,104,.13),rgba(233,190,104,0) 62%);box-shadow:inset 0 0 0 1px rgba(233,190,104,.46),0 6px 22px -12px rgba(233,190,104,.45)}
 /* "Preporučujemo uz bocu": do tri pića u redu, votka ih ima više */
 .ttp{margin-top:10px}
 /* gost ne smije pomisliti da su ova pića u cijeni boce */
@@ -6419,7 +6421,7 @@ html .b{font-size:12px}
    Ako mobitel nema WebGL ili se datoteka ne učita, ostaju dosadašnji crteži. */
 (function () {
   'use strict';
-  const SRC = '/v/bar/bar3d.4003e6a414.js', RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SRC = '/v/bar/bar3d.f5d9a452e1.js', RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ok = (() => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return false; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; } })();
   const net = navigator.connection || {};
   if (!ok || net.saveData || /2g/.test(net.effectiveType || '') || (navigator.deviceMemory || 4) < 1) return;   // štednja podataka, jako spora veza ili jako slab mobitel: ostaju crteži

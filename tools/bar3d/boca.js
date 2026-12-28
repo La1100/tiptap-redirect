@@ -4,6 +4,7 @@ import { T, PI, clamp, lerp, seg, smooth, outCubic, outBack, inOut, U, v3c, shad
 import { streamGeo, streamMat, setStream } from './pice.js';
 import { Kibla } from './kibla.js';
 import { Prica } from './guske.js';
+import { Raskos } from './raskos.js';
 
 const VEL = { visoka: .50, niska: .62, amerikanka: .66, shot: .60, martini: .40, wine: .46 };
 const MJ = [[1.42, 1.5], [4.62, 1.1]];            // mjesta čaša
@@ -34,6 +35,8 @@ export class Boca extends Kibla {
     if (c.mix) { this.stream2 = new T.Mesh(streamGeo(), streamMat(c.mix.color)); this.stream2.frustumCulled = false; this.stream2.renderOrder = 60; W.add(this.stream2); }
     this.kraj = this.neat ? 4.6 : 7.2; if (this.th.mood && c.theme === 'q') this.mk_q(); else if (c.theme === 'kafana') this.mk_kafana();
     if (c.guske) { this.geese = true; this.mood = ['#7ab8ff', '#5a6ad8']; this.prica = new Prica(W, { moon: [1.6, 7.5, 2.7], c: [-.6, 0], r: 5.0, y0: 6.2, y1: 9.4, s: .8, fs: .32, mc: [.56, .64, .80], t0: this.kraj - .6, tf: .2, burst: [this.kraj + 2, this.bx, this.H + 1.6, 1], W: 13, top: 12 }); }
+    if (c.raskos) { this.halo.material.uniforms.uBase.value.copy(v3c(c.mood[1])); this.rf.material.uniforms.uBase.value.copy(v3c(c.mood[0])); if (c.guske) this.mood = c.mood; }
+    if (c.raskos) this.sjaj = new Raskos(W, c.raskos, { x: this.bx, z: 0, h: q.y + q.hc, cx: .1, cz: .2, R: 6.4, sq: .74, L: 15, ly: 5.2, mj: [1.6, 7.5, 2.7], slike: () => [q.p, q.up].filter(Boolean) });
     this.T = this.kraj + (c.guske ? 3.6 : .9);
   }
   /** nagnuta boca: usta su iznad čaše, a tijelo ostaje lijevo */
@@ -68,5 +71,5 @@ export class Boca extends Kibla {
     this.stream.visible = !!on; if (this.stream2) this.stream2.visible = !!on2;
     return { fire: 0 };
   }
-  draw(t, e, yaw, cam, aspect) { this.az = yaw + Math.sin(t * .38) * .10 + (1 - outCubic(seg(t, 0, 2.2))) * .5; super.draw(t, e, yaw, cam, aspect); }
+  draw(t, e, yaw, cam, aspect) { this.az = yaw + Math.sin(t * .38) * .10 + (1 - outCubic(seg(t, 0, 2.2))) * .5; if (this.sjaj) this.sjaj.draw(t); super.draw(t, e, yaw, cam, aspect); }
 }

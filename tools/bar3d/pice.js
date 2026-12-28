@@ -10,6 +10,7 @@ function state(G, layers, o = {}) {
 }
 const mixS = (a, b, k) => { const s = Object.assign({}, b); for (const q of ['lv', 'soft', 'swirl', 'cloud', 'al', 'glow', 'foam', 'wave', 'fizz']) s[q] = lerp(a[q], b[q], k); s.c = a.c.map((c, i) => c.clone().lerp(b.c[i], k)); s.p = b.p.map((p, i) => a.p[i] > 90 && p > 90 ? 99 : lerp(Math.min(a.p[i], a.lv + .6), Math.min(p, b.lv + .6), k)); return s; };
 
+import { Raskos } from './raskos.js';
 const SW = (() => { const R = rng(77); return Array.from({ length: 80 }, () => [R(), R(), R(), R()]); })();
 export class Drink {
   /** d: { glass, layers, ings:[{name,amt,color}], spec, photo(texture), ar, mood } */
@@ -180,6 +181,8 @@ export class Drink {
   }
 
   /** Grey Goose: mjesec, jato i guska koja obleti bocu */
+  /** najskuplja pića: pozornica, zlatni luk i odsjaj; boca najprije kratko stoji sama u svjetlu */
+  op_raskos(k, h = 9.4) { if (!this.d.photo) return; const w = h * this.d.ar, x = -2.9 - Math.min(w, 3) * .32, p = this.sjaj = new Raskos(this.world, k, { x, z: -1.6, h, cx: -1, cz: -.5, R: 6, sq: .56, L: 16, ly: 5.5, mj: [1.7, 7.7, 2.5], slike: () => this.slike || [] }); this.ops.push({ t0: 0, d: .01, fn: (_, t) => p.draw(t, 1 - this.e * .85) }); this.at += 1.5; }
   op_guske() { const t1 = this.at, G = this.G, p = this.prica = new Prica(this.world, { moon: [1.7, 7.7, 2.5], c: [-.4, -.4], r: 3.6, y0: 4.9, y1: 8.4, s: .74, fs: .25, t0: t1 - .9, tf: .1, burst: [t1 + .1, 1.5, G.h + .6, .6], land: [3.6, 1.6], lt: t1 + .3, W: 10, top: 10.5, ps: .72 }); this.ops.push({ t0: 0, d: .01, fn: (_, t) => p.draw(t, 1 - this.e) }); this.at += 3.6; }
 
   /* ---------- jedan kadar ---------- */

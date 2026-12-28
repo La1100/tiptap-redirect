@@ -70,3 +70,5 @@ html .orb .t i{white-space:nowrap}
 html .tile .tn,html .chead h1,html .tk-name,html .d-name{line-height:1.14}
 html .b{font-size:12px}
 @media (max-width:359px){html #catTitle{font-size:16px;letter-spacing:0}}
+/* najskuplja pića: tiha zlatna crta oko kartice (isti popis kao raskos() u tools/bar3d/raskos.js) */
+.card:is([data-id^="armand-de-brignac"],[data-id^="dom-perignon"],[data-id*="altius"],[data-id*="moet"][data-id*="ice"],[data-id*="moet"][data-id*="rose"],[data-id="jd-single-barrel"],[data-id^="jack-daniel-s-single-barrel"],[data-id="star-of-bombay"]){background-image:radial-gradient(120% 140% at 0 50%,rgba(233,190,104,.13),rgba(233,190,104,0) 62%);box-shadow:inset 0 0 0 1px rgba(233,190,104,.46),0 6px 22px -12px rgba(233,190,104,.45)}

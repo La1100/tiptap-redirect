@@ -56,7 +56,7 @@ export async function bocaIz(o, ctx, slike) {
   const [logo, b, m0] = await Promise.all([loadLogo(o.logo), slike[0], slike[1]].map((p, i) => i ? Promise.resolve(p).then(loadTex) : p)); if (!b || b._ar > .62) return null;
   const m = o.mix && m0 && m0._ar < .62 ? m0 : null, mv = m && vrsta(o.mix, fold), h = b._ar > .42 ? 6.0 : 7.7, col = m && mv.layers[0][0], op = v.spec.ops.find(q => q[0] === 'bottle');
   const bis = m && /tonic|sprite|romerq|jamnic/.test(ime(o.mix)), liq = o.clear ? '#eef5f8' : v.layers[0][0];
-  const c = { theme: o.theme, kind: 'boca', logo: o.logo, tex: { b, m }, cap: op && op[2] && op[2].cap || .08, glass: v.glass, ice: m || v.spec.ops.some(q => q[0] === 'ice') ? v.glass === 'martini' ? 2 : 7 : 0, liq, clear: !!o.clear, garn: o.garn, straw: m ? o.straw : null, guske: /grey goose/.test(ime(o.it)),
+  const c = { theme: o.theme, kind: 'boca', logo: o.logo, tex: { b, m }, cap: op && op[2] && op[2].cap || .08, glass: v.glass, ice: m || v.spec.ops.some(q => q[0] === 'ice') ? v.glass === 'martini' ? 2 : 7 : 0, liq, clear: !!o.clear, garn: o.garn, straw: m ? o.straw : null, guske: /grey goose/.test(ime(o.it)), raskos: v.raskos, mood: v.raskos && v.mood,
     mix: m && { h: m._ar > .4 ? 3.6 : 4.7, cap: cep(ime(o.mix), ik(o.mix)), color: col, fizz: (mv.spec.liq.fizz || 0) > 0, clear: bis, mut: bis && !o.clear ? v3h(liq, .55) : col }, scene: [['b', 146, 224, h * 30, .30, -5, 0]] };
   return new Boca(c, { b }, logo);
 }
