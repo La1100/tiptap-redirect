@@ -1,8 +1,8 @@
 /* TipTap × BHT — ocjena posjeta u digitalnom cjeniku (samo produkcija; ubacuje je tools/build_live.py)
    Gost dodirne zvjezdicu u kartici "Vaše mišljenje" ili gumb ⭐ na traci stola:
-   • 5 ★   → odmah se otvara Google recenzija lokala. Google ne dopušta unaprijed odabrane zvjezdice
+   • 5 ★ (u Q Clubu i 4 ★) → odmah se otvara Google recenzija lokala. Google ne dopušta unaprijed odabrane zvjezdice
              ni predložen tekst, pa gost tamo samo dodirne zvjezdice i "Objavi".
-   • 1–4 ★ → kratka poruka voditelju: tema, opis i broj za povratni poziv (sve neobavezno).
+   • niža ocjena → kratka poruka voditelju: tema, opis i broj za povratni poziv (sve neobavezno).
              Stiže u upravu lokala (Poruke) i u pregled grupe za direktore; ako su postavljeni,
              i obavijest na WhatsApp / e-mail. Gumb za Google ostaje vidljiv i ovdje: Googleova pravila
              zabranjuju da se recenzije traže samo od zadovoljnih gostiju
@@ -13,6 +13,7 @@
   if (window.TTR) return;
   const V = window.TT_CFG || {};
   const TTR = window.TTR = {};
+  const OD = V.venue === 'qclub' ? 4 : 5;   // od koliko zvjezdica se odmah otvara Google (Lario, 28. 12.)
   const KEY = 'ttr_' + (V.venue || 'x');
   const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/></svg>';
   const T = {
@@ -84,7 +85,7 @@
   /* isti prikaz u kartici i u listu s trake stola */
   function stateHTML(big, lg) {
     const t = tx(lg), n = st.n || 0;
-    if (n === 5) return `${stars(5, false, big, lg)}<p class="ttr-hint"><b>${t.thanks}</b> ${t.opened}</p><button type="button" class="${big ? 'tt-big gold' : 'bigbtn gold'}" data-ttr-g>${STAR} ${t.openG}</button>`;
+    if (n >= OD) return `${stars(n, false, big, lg)}<p class="ttr-hint"><b>${t.thanks}</b> ${t.opened}</p><button type="button" class="${big ? 'tt-big gold' : 'bigbtn gold'}" data-ttr-g>${STAR} ${t.openG}</button>`;
     // poslana poruka: zvjezdice ostaju za dodir (npr. voditelj je riješio problem pa gost promijeni ocjenu)
     if (n && st.sent) return `${stars(n, true, big, lg)}<p class="ttr-hint"><b>${t.cardSent}</b></p><button type="button" class="ttr-link" data-ttr-g>${t.alsoG} ›</button>`;
     return `${stars(n, true, big, lg)}<p class="ttr-hint${big ? ' c' : ''}">${t.hint}</p>`;
@@ -109,7 +110,7 @@
     return d;
   }
   TTR.open = () => {
-    if (st.n && st.n < 5 && !st.sent) return low(st.n);
+    if (st.n && st.n < OD && !st.sent) return low(st.n);
     sheet(tx().sheetT, stateHTML(true), 'state');
   };
 
@@ -127,7 +128,7 @@
     st.n = n; st.sent = false; st.c = st.c || {};
     if (!st.c[n]) { st.c[n] = 1; hit({ t: 'r' + n }); }
     save();
-    if (n === 5) { openGoogle(); paint(); return; }
+    if (n >= OD) { openGoogle(); paint(); return; }
     paint(); low(n);
   }
 

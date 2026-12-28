@@ -3643,7 +3643,7 @@ window.TT_VENUES = { "qclub": { "name": "Q Club", "slug": "q-club", "theme": { "
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const mName = m => { const [y, mo] = m.split('-').map(Number); return `${cap(MO[mo - 1])} ${y}.`; };
   const sum = (a, f) => a.reduce((x, v) => x + (+f(v) || 0), 0);
-  const R = t => { const n = [1, 2, 3, 4, 5].map(i => +t['r' + i] || 0), c = n.reduce((a, b) => a + b, 0); return { n, c, low: n[0] + n[1] + n[2] + n[3], avg: c ? n.reduce((a, x, i) => a + x * (i + 1), 0) / c : null }; };
+  const R = t => { const n = [1, 2, 3, 4, 5].map(i => +t['r' + i] || 0), c = n.reduce((a, b) => a + b, 0); return { n, c, low: n[0] + n[1] + n[2] + (t.q4 == null ? n[3] : n[3] - t.q4), hi: n[4] + (t.q4 || 0), avg: c ? n.reduce((a, x, i) => a + x * (i + 1), 0) / c : null }; };
   const recenzija = n => pl(n, 'recenzija', 'recenzije', 'recenzija');
   const theme = v => ((VS[v.id] || {}).theme) || {};
   const logo = v => { const c = VS[v.id] || {}; return c.logo ? `<svg viewBox="${esc(c.vb || '0 0 220 160')}" aria-hidden="true">${c.logo}</svg>` : ''; };
@@ -3678,8 +3678,8 @@ window.TT_VENUES = { "qclub": { "name": "Q Club", "slug": "q-club", "theme": { "
       const vb = V.slice().sort((a, b) => b.total.open - a.total.open)[0];
       out.push(`Otvaranja cjenika: <b>${nf(T.open)}</b>${T.table ? `, od toga dodirom kartice na stolu <b>${nf(T.table)}</b>` : ''}. Najjači dan: ${DN[wd(best.date)]} ${dm(best.date)} (<b>${nf(best.n)}</b>), a najviše otvaranja ima ${esc(vb.name)} (<b>${nf(vb.total.open)}</b>).`);
     }
-    if (r.c) out.push(`Ocjene gostiju u cjeniku: <b>${nf(r.c)}</b>, prosjek <b>${f1(r.avg)}</b>. S 5★ upućeno ravno na Google recenziju: <b>${nf(r.n[4])}</b>.`);
-    if (r.low) out.push(`Slabije ocjene (1–4★) izravno voditeljima: <b>${nf(r.low)}</b>${fb.rated ? `; poruka s opisom: ${nf(fb.rated)}` : ''}${fb.withPhone ? `; s brojem za povratni poziv: ${nf(fb.withPhone)}` : ''}${fb.done ? `; riješeno: ${nf(fb.done)}` : ''}.`);
+    if (r.c) out.push(`Ocjene gostiju u cjeniku: <b>${nf(r.c)}</b>, prosjek <b>${f1(r.avg)}</b>. Upućeno ravno na Google recenziju: <b>${nf(r.hi)}</b>.`);
+    if (r.low) out.push(`Slabije ocjene izravno voditeljima: <b>${nf(r.low)}</b>${fb.rated ? `; poruka s opisom: ${nf(fb.rated)}` : ''}${fb.withPhone ? `; s brojem za povratni poziv: ${nf(fb.withPhone)}` : ''}${fb.done ? `; riješeno: ${nf(fb.done)}` : ''}.`);
     const tp = {}; V.forEach(v => Object.entries(v.feedback.topics || {}).forEach(([k, n]) => { tp[k] = (tp[k] || 0) + n; }));
     const tt = Object.entries(tp).sort((a, b) => b[1] - a[1])[0];
     if (tt && tt[1] > 1) out.push(`Najčešća tema u porukama gostiju: <b>${esc(TOP[tt[0]] || tt[0])}</b> (${nf(tt[1])}).`);
@@ -3712,7 +3712,7 @@ window.TT_VENUES = { "qclub": { "name": "Q Club", "slug": "q-club", "theme": { "
   }
 
   function venueCard(v) {
-    const th = theme(v), r = R(v.total), fb = v.feedback, o = v.offers;
+    const th = theme(v), q4 = v.id === 'qclub', r = R(q4 ? { ...v.total, q4: v.total.r4 || 0 } : v.total), fb = v.feedback, o = v.offers;
     const tp = Object.entries(fb.topics || {}).sort((a, b) => b[1] - a[1]).slice(0, 3);
     const now = gNow(v.google, D.to), b = v.google.base;
     const box4 = v.offersOn
@@ -3720,12 +3720,12 @@ window.TT_VENUES = { "qclub": { "name": "Q Club", "slug": "q-club", "theme": { "
       : `<div class="r-box"><h3>Google</h3><p><span class="mut">polazno</span> <b>${f1(b.rating)}</b> <span class="mut">· ${nf(b.count)} ${recenzija(b.count)}</span></p><p>${now ? `<span class="mut">sada</span> <b>${f1(now.rating)}</b> <span class="mut">· ${nf(now.count)} ${recenzija(now.count)}</span>` : '<span class="mut">čeka prvo očitanje</span>'}</p></div>`;
     return `<article class="vc" style="--a:${th.gold2 || '#f2d08c'};--a2:${th.gold || '#d9b25f'};--vb:${th.card || '#15151c'}">
       <div class="hd">${logo(v)}<div class="nm">${esc(v.name)}<small>${v.offersOn ? 'cjenik · ocjene · ponude za stol' : 'cjenik · ocjene'}</small></div></div>
-      <div class="nums"><div><b>${nf(v.total.open)}</b><span>otvaranja cjenika</span></div><div><b>${nf(v.total.table)}</b><span>dodira na stolu</span></div><div><b>${f1(r.avg)}</b><span>prosjek · ${nf(r.c)} ${pl(r.c, 'ocjena', 'ocjene', 'ocjena')}</span></div><div><b>${nf(r.n[4])}</b><span>5★ → Google</span></div></div>
+      <div class="nums"><div><b>${nf(v.total.open)}</b><span>otvaranja cjenika</span></div><div><b>${nf(v.total.table)}</b><span>dodira na stolu</span></div><div><b>${f1(r.avg)}</b><span>prosjek · ${nf(r.c)} ${pl(r.c, 'ocjena', 'ocjene', 'ocjena')}</span></div><div><b>${nf(r.hi)}</b><span>${q4 ? '4–5★' : '5★'} → Google</span></div></div>
       ${bars(v.days, d => d.open, { sm: true, c: th.gold2, unit: 'otvaranja', label: `Otvaranja cjenika po danu: ${v.name}` })}
       <div class="r-two">
         <div class="r-box"><h3>Ocjene gostiju</h3>${r.c ? dist(r) : '<p class="r-empty">Još nema ocjena.</p>'}</div>
         <div class="r-box"><h3>Najgledanije u cjeniku</h3>${v.top.length ? `<ul class="r-list">${v.top.map(x => `<li><span>${esc(x.name)}</span><b>${nf(x.n)}</b></li>`).join('')}</ul>` : '<p class="r-empty">Još nema pregleda.</p>'}</div>
-        <div class="r-box"><h3>Slabije ocjene i poruke</h3>${r.low || fb.n ? `<p><b>${nf(r.low)}</b> <span class="mut">${pl(r.low, 'ocjena', 'ocjene', 'ocjena')} 1–4★ voditelju</span></p><p><b>${nf(fb.n)}</b> <span class="mut">${pl(fb.n, 'poruka', 'poruke', 'poruka')}</span> · <b>${nf(fb.withPhone)}</b> <span class="mut">s brojem</span> · <b>${nf(fb.done)}</b> <span class="mut">riješeno</span></p>${tp.length ? `<p class="mut">Teme: ${tp.map(([k, n]) => `${esc(TOP[k] || k)} (${n})`).join(', ')}</p>` : ''}` : '<p class="r-empty">Nijedna slabija ocjena ni poruka.</p>'}</div>
+        <div class="r-box"><h3>Slabije ocjene i poruke</h3>${r.low || fb.n ? `<p><b>${nf(r.low)}</b> <span class="mut">${pl(r.low, 'ocjena', 'ocjene', 'ocjena')} ${q4 ? '1–3★' : '1–4★'} voditelju</span></p><p><b>${nf(fb.n)}</b> <span class="mut">${pl(fb.n, 'poruka', 'poruke', 'poruka')}</span> · <b>${nf(fb.withPhone)}</b> <span class="mut">s brojem</span> · <b>${nf(fb.done)}</b> <span class="mut">riješeno</span></p>${tp.length ? `<p class="mut">Teme: ${tp.map(([k, n]) => `${esc(TOP[k] || k)} (${n})`).join(', ')}</p>` : ''}` : '<p class="r-empty">Nijedna slabija ocjena ni poruka.</p>'}</div>
         ${box4}
       </div>
     </article>`;
@@ -3734,7 +3734,7 @@ window.TT_VENUES = { "qclub": { "name": "Q Club", "slug": "q-club", "theme": { "
   function render() {
     const V = D.venues;
     const T = { open: sum(V, v => v.total.open), table: sum(V, v => v.total.table), review: sum(V, v => v.total.review) };
-    const r = R(Object.fromEntries([1, 2, 3, 4, 5].map(i => ['r' + i, sum(V, v => v.total['r' + i])])));
+    const r = R({ ...Object.fromEntries([1, 2, 3, 4, 5].map(i => ['r' + i, sum(V, v => v.total['r' + i])])), q4: sum(V, v => (v.id === 'qclub' ? v.total.r4 || 0 : 0)) });   // u Q Clubu i 4★ ide na Google
     const acked = sum(V, v => v.offers.acked);
     const off = { n: sum(V, v => v.offers.n), avg: acked ? sum(V, v => (v.offers.avgAck || 0) * v.offers.acked) / acked : null };
     const fb = { rated: sum(V, v => v.feedback.rated), withPhone: sum(V, v => v.feedback.withPhone), done: sum(V, v => v.feedback.done), n: sum(V, v => v.feedback.n) };
@@ -3749,7 +3749,7 @@ window.TT_VENUES = { "qclub": { "name": "Q Club", "slug": "q-club", "theme": { "
     const kp = [
       [nf(T.open), 'otvaranja cjenika', `${nf(T.table)} dodirom kartice na stolu`],
       [f1(r.avg), 'prosječna ocjena gostiju', `${nf(r.c)} ${pl(r.c, 'ocjena', 'ocjene', 'ocjena')} u cjeniku`],
-      [nf(r.n[4]), 'ocjena 5★ → Google', `Google recenzija otvorena ${nf(T.review)} ${pl(T.review, 'put', 'puta', 'puta')}`],
+      [nf(r.hi), 'ocjena → Google', `Google recenzija otvorena ${nf(T.review)} ${pl(T.review, 'put', 'puta', 'puta')}`],
       [nf(r.low), 'slabijih ocjena → voditelji', `${nf(fb.n)} ${pl(fb.n, 'poruka', 'poruke', 'poruka')} · ${nf(fb.done)} riješeno`],
       [nf(off.n), 'ponuda za stol', off.n ? `prosječno ${mmss(off.avg)} do slanja konobara` : 'Q Club, Kafanica i Bure Bar'],
       [gN.length ? `${gD >= 0 ? '+' : '−'}${nf(Math.abs(gD))}` : '—', 'novih Google recenzija', gN.length ? `od ${dm(V[0].google.base.date)}, ${gN.length} od 4 lokala očitano` : 'čeka prvo očitanje']

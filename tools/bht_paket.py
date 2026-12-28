@@ -149,10 +149,12 @@ def guest_script():
 
 
 # ---------------------------------------------------------------- uprava lokala (lokal/admin/index.html)
-ADMIN_RATE_CARD = r"""function rateCard(T){const n=[1,2,3,4,5].map(i=>T['r'+i]||0),tot=n.reduce((a,b)=>a+b,0);
- if(!tot)return `<div class="card"><h2 style="font-size:18px">⭐ Ocjene gostiju</h2><p class="small" style="margin:0">Još nema ocjena. Gost ocjenjuje u cjeniku: 5 zvjezdica odmah otvara Google recenziju, slabija ocjena stiže vama u Poruke.</p></div>`;
- const avg=n.reduce((a,c,i)=>a+c*(i+1),0)/tot,mx=Math.max(1,...n),lo=tot-n[4];
- return `<div class="card"><h2 style="font-size:18px">⭐ Ocjene gostiju</h2><p class="small" style="margin:0 0 10px">Gost ocjenjuje u cjeniku: 5 zvjezdica odmah otvara Google recenziju, slabija ocjena stiže vama u Poruke.</p><div class="kpis"><div class="stat gold"><b>${avg.toFixed(1).replace('.',',')}</b><span>prosjek · ${tot} ${pl(tot,'ocjena','ocjene','ocjena')}</span></div><div class="stat"><b>${n[4]}</b><span>${pl(n[4],'ocjena','ocjene','ocjena')} 5★ → Google</span></div><div class="stat"><b>${lo}</b><span>${pl(lo,'ocjena','ocjene','ocjena')} 1–4★ → Poruke</span></div><div class="stat"><b>${T.review}</b><span>${pl(T.review,'otvaranje','otvaranja','otvaranja')} Google recenzije</span></div></div><div class="bars">${[5,4,3,2,1].map(i=>`<div class="b"><div><span>${'★'.repeat(i)}</span><i style="width:${Math.round(n[i-1]/mx*100)}%"></i></div><b>${n[i-1]}</b></div>`).join('')}</div></div>`}
+ADMIN_RATE_CARD = r"""/* od koliko zvjezdica gost ide ravno na Google: Q Club 4, ostali 5 */
+const G_OD=(window.TT_CFG||{}).venue==='qclub'?4:5,G_T=G_OD===4?'4 ili 5 zvjezdica':'5 zvjezdica',G_Z=G_OD===4?'4–5★':'5★',G_N=G_OD===4?'1–3★':'1–4★';
+function rateCard(T){const n=[1,2,3,4,5].map(i=>T['r'+i]||0),tot=n.reduce((a,b)=>a+b,0);
+ if(!tot)return `<div class="card"><h2 style="font-size:18px">⭐ Ocjene gostiju</h2><p class="small" style="margin:0">Još nema ocjena. Gost ocjenjuje u cjeniku: ${G_T} odmah otvara Google recenziju, slabija ocjena stiže vama u Poruke.</p></div>`;
+ const avg=n.reduce((a,c,i)=>a+c*(i+1),0)/tot,mx=Math.max(1,...n),hi=n[4]+(G_OD===4?n[3]:0),lo=tot-hi;
+ return `<div class="card"><h2 style="font-size:18px">⭐ Ocjene gostiju</h2><p class="small" style="margin:0 0 10px">Gost ocjenjuje u cjeniku: ${G_T} odmah otvara Google recenziju, slabija ocjena stiže vama u Poruke.</p><div class="kpis"><div class="stat gold"><b>${avg.toFixed(1).replace('.',',')}</b><span>prosjek · ${tot} ${pl(tot,'ocjena','ocjene','ocjena')}</span></div><div class="stat"><b>${hi}</b><span>${pl(hi,'ocjena','ocjene','ocjena')} ${G_Z} → Google</span></div><div class="stat"><b>${lo}</b><span>${pl(lo,'ocjena','ocjene','ocjena')} ${G_N} → Poruke</span></div><div class="stat"><b>${T.review}</b><span>${pl(T.review,'otvaranje','otvaranja','otvaranja')} Google recenzije</span></div></div><div class="bars">${[5,4,3,2,1].map(i=>`<div class="b"><div><span>${'★'.repeat(i)}</span><i style="width:${Math.round(n[i-1]/mx*100)}%"></i></div><b>${n[i-1]}</b></div>`).join('')}</div></div>`}
 async function renderStats(){"""
 
 ADMIN = [
@@ -182,15 +184,15 @@ ADMIN = [
      "${LIVE?`<div class=\"setrow\"><span>Obavijest za ponude sa stola<br><span class=\"small\">Gumb „Obavijestite osoblje” uz kombo i 1AM Special u cjeniku</span></span><input type=\"checkbox\" class=\"tog\" id=\"fTable\" ${EC.features&&EC.features.tableMode?'checked':''}></div>`:''}", 1),
     ("{tableMode:$('#fTable').checked}", "{tableMode:$('#fTable')?$('#fTable').checked:!!(EC.features&&EC.features.tableMode)}", 1),
     ("<p class=\"small\">Nova rezervacija stiže osoblju na WhatsApp i e-mail. Postavlja se na serveru (upute u README).</p>",
-     "<p class=\"small\">Ponuda sa stola i ocjena ispod 5 zvjezdica stižu voditelju na WhatsApp, a poruke gostiju i na e-mail. Postavlja se na serveru (upute u README).</p>", 1),
+     "<p class=\"small\">Ponuda sa stola i slabija ocjena stižu voditelju na WhatsApp, a poruke gostiju i na e-mail. Postavlja se na serveru (upute u README).</p>", 1),
     # poruke: zvjezdice, poziv gostu jednim dodirom
     ("Anonimne poruke iz digitalnog cjenika. Problem saznate isti dan — prije nego završi kao loša Google recenzija.",
-     "Ocjene ispod 5 zvjezdica i poruke gostiju iz digitalnog cjenika. Ako je gost ostavio broj, nazovite ga isti dan i riješite problem dok je još svjež.", 1),
+     "Slabije ocjene i poruke gostiju iz digitalnog cjenika. Ako je gost ostavio broj, nazovite ga isti dan i riješite problem dok je još svjež.", 1),
     ("<div class=\"top\"><span class=\"tp\">${esc(TOP[x.topic]||x.topic)}</span>",
      "<div class=\"top\">${x.stars?`<span class=\"tp\" style=\"color:var(--gold2,#f2c872)\">${'★'.repeat(x.stars)}<span style=\"opacity:.25\">${'★'.repeat(5-x.stars)}</span>&nbsp;${x.stars}/5</span>`:''}<span class=\"tp\">${esc(TOP[x.topic]||x.topic)}</span>", 1),
     ("x.contact&&'Kontakt: '+esc(x.contact)",
      "x.contact&&(/^\\+?[\\d\\s\\/-]{6,}$/.test(x.contact.trim())?`<a href=\"tel:${esc(x.contact.replace(/[^\\d+]/g,''))}\" style=\"color:var(--gold2);font-weight:800;text-decoration:none\">📞 Nazovite ${esc(x.contact)}</a>`:'Kontakt: '+esc(x.contact))", 1),
-    ("Kad gost pošalje anonimnu poruku iz cjenika, pojavit će se ovdje.", "Kad gost da ocjenu ispod 5 zvjezdica ili pošalje poruku iz cjenika, pojavit će se ovdje.", 1),
+    ("Kad gost pošalje anonimnu poruku iz cjenika, pojavit će se ovdje.", "Kad gost da slabiju ocjenu ili pošalje poruku iz cjenika, pojavit će se ovdje.", 1),
     ("toast('✉️ Nova anonimna poruka upravi')", "toast(d.list.some(x=>!S.seenFb.includes(x.id)&&x.stars)?'⭐ Nova ocjena gosta — pogledajte Poruke':'✉️ Nova poruka gosta')", 1),
     ("setInterval(()=>{if(document.visibilityState==='visible')loadFb()},30000);", "setInterval(()=>{if(document.visibilityState==='visible')loadFb()},15000);", 1),
     # statistika: ocjene gostiju
@@ -201,11 +203,11 @@ ADMIN = [
 # ---------------------------------------------------------------- pregled za direktore (grupa/index.html)
 GRUPA_HELPERS = r"""let D=null;
 /* paket BHT: bez rezervacija — na vrhu cjenik, ocjene i pozivi; ocjene su zbroj zadnjih 7 dana */
-const RT=v=>{const s=v.stats||{},n=[1,2,3,4,5].map(i=>s['r'+i]||0),t=n.reduce((a,b)=>a+b,0);return {n,t,avg:t?n.reduce((a,c,i)=>a+c*(i+1),0)/t:null}};
+const RT=v=>{const s=v.stats||{},n=[1,2,3,4,5].map(i=>s['r'+i]||0),t=n.reduce((a,b)=>a+b,0),q=v.id==='qclub';return {n,t,hi:n[4]+(q?n[3]:0),z:q?'4–5★':'5★',avg:t?n.reduce((a,c,i)=>a+c*(i+1),0)/t:null}};
 const f1=x=>x==null?'—':x.toFixed(1).replace('.',',');
-function KP2(V,sum,openNow,U_){const R=V.map(RT),T=R.reduce((a,r)=>a+r.t,0),S5=R.reduce((a,r)=>a+r.n[4],0),A=T?R.reduce((a,r)=>a+r.n.reduce((x,c,i)=>x+c*(i+1),0),0)/T:null;
- return [[sum(v=>v.stats.open||0),'otvaranja cjenika · 7 dana'],[sum(v=>v.stats.table||0),'dodira NFC/QR na stolu · 7 dana'],[f1(A),`prosječna ocjena · ${T} ${pl(T,'ocjena','ocjene','ocjena')}`],[S5,`${pl(S5,'ocjena','ocjene','ocjena')} 5★ → Google`],[openNow,pl(openNow,'ponuda čeka','ponude čekaju','ponuda čeka')+' konobara',openNow>0],[U_,pl(U_,'nepročitana poruka','nepročitane poruke','nepročitanih poruka'),U_>0]]}
-function NUMS2(v){const r=RT(v);return `<div><b>${f1(r.avg)}</b><span>prosječna ocjena</span></div><div><b>${r.t}</b><span>${pl(r.t,'ocjena','ocjene','ocjena')} · 7 dana</span></div><div><b>${r.n[4]}</b><span>5★ → Google</span></div><div><b>${v.stats.open||0}</b><span>otvaranja · 7 dana</span></div>`}
+function KP2(V,sum,openNow,U_){const R=V.map(RT),T=R.reduce((a,r)=>a+r.t,0),S5=R.reduce((a,r)=>a+r.hi,0),A=T?R.reduce((a,r)=>a+r.n.reduce((x,c,i)=>x+c*(i+1),0),0)/T:null;
+ return [[sum(v=>v.stats.open||0),'otvaranja cjenika · 7 dana'],[sum(v=>v.stats.table||0),'dodira NFC/QR na stolu · 7 dana'],[f1(A),`prosječna ocjena · ${T} ${pl(T,'ocjena','ocjene','ocjena')}`],[S5,`${pl(S5,'ocjena','ocjene','ocjena')} → Google`],[openNow,pl(openNow,'ponuda čeka','ponude čekaju','ponuda čeka')+' konobara',openNow>0],[U_,pl(U_,'nepročitana poruka','nepročitane poruke','nepročitanih poruka'),U_>0]]}
+function NUMS2(v){const r=RT(v);return `<div><b>${f1(r.avg)}</b><span>prosječna ocjena</span></div><div><b>${r.t}</b><span>${pl(r.t,'ocjena','ocjene','ocjena')} · 7 dana</span></div><div><b>${r.hi}</b><span>${r.z} → Google</span></div><div><b>${v.stats.open||0}</b><span>otvaranja · 7 dana</span></div>`}
 """
 
 GRUPA = [
@@ -223,7 +225,7 @@ GRUPA = [
     ("· ${esc(TOP[f.topic]||f.topic)} ·", "· ${f.stars?`<span style=\"color:var(--gold2,#f2c872)\">${'★'.repeat(f.stars)}<span style=\"opacity:.28\">${'★'.repeat(5-f.stars)}</span></span> ${f.stars}/5 · `:''}${esc(TOP[f.topic]||f.topic)} ·", 1),
     ("'bez rezervacija · '+dayLbl", "dayLbl", 1),
     ("[['📖 Digitalni cjenik','cijene, rasprodano i akcije mijenja voditelj sam'],['📅 Rezervacije s tlocrtom','gost bira stol i jamči karticom — hostesa skenira ulaznicu, voditelj odmah zna tko je stigao'],['🔔 Poziv konobara','gost zove konobara jednim dodirom — vidi se brzina reakcije'],['⭐ Recenzije i poruke','Google recenzije + anonimne poruke voditelju i direktorima'],['🔐 Voditelji i direktori','voditelj vidi svoj lokal, direktori sve — svatko svojim PIN-om']]",
-     "[['📖 Digitalni cjenik','cijene, rasprodano i akcije mijenja voditelj sam'],['⭐ Ocjene i Google recenzije','gost ocjenjuje u cjeniku: 5★ vodi ravno na Google, slabija ocjena stiže voditelju i direktorima'],['🍾 Ponude za stol','gost odabere kombo ili 1AM Special i obavijesti osoblje — voditelj šalje konobara (Q Club, Kafanica, Bure Bar)'],['Mjesečni izvještaj','otvaranja cjenika, ocjene, Google recenzije i ponude po lokalu — za ispis ili PDF'],['🔐 Voditelji i direktori','voditelj vidi svoj lokal, direktori sve — svatko svojim PIN-om']]", 1),
+     "[['📖 Digitalni cjenik','cijene, rasprodano i akcije mijenja voditelj sam'],['⭐ Ocjene i Google recenzije','gost ocjenjuje u cjeniku: 5★ (u Q Clubu i 4★) vodi ravno na Google, slabija ocjena stiže voditelju i direktorima'],['🍾 Ponude za stol','gost odabere kombo ili 1AM Special i obavijesti osoblje — voditelj šalje konobara (Q Club, Kafanica, Bure Bar)'],['Mjesečni izvještaj','otvaranja cjenika, ocjene, Google recenzije i ponude po lokalu — za ispis ili PDF'],['🔐 Voditelji i direktori','voditelj vidi svoj lokal, direktori sve — svatko svojim PIN-om']]", 1),
     ("Rezervacije, gosti, pozivi sa stolova i poruke gostiju iz sva četiri lokala — na jednom ekranu.",
      "Cjenik, ocjene gostiju, ponude sa stolova i poruke iz sva četiri lokala — na jednom ekranu.", 1),
 ]
