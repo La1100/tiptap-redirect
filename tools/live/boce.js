@@ -19,7 +19,7 @@
   /* Lariov popis (27. 12.), ne mijenjati bez njega. Cijeđenog soka nema u noćnoj smjeni, pa se uz boce ne nudi (28. 12.).
      [ime, što ide uz bocu, ukras u čaši, slamka, savjet, što se toči u animaciji (null = samo boca)] */
   const VOTKA = ['jabuka', 'naranca', 'ribiz', 'voda', 'strukani', 'rb', 'rbsf', 'peach', 'bitter', 'tonik'];
-  const COLA = N('Puno leda i cola.', 'Plenty of ice and cola.'), V = N('Puno leda i kriška limuna, a uz nju što najviše voliš.', 'Plenty of ice, a slice of lemon and whichever mixer you like best.');
+  const COLA = N('Puno leda i cola.', 'Plenty of ice and cola.'), V = N('Puno leda i kriška limuna.', 'Plenty of ice and a slice of lemon.');
   const CIST = N('Prvo ga probaj čistog, uz led.', 'Try it neat first, over ice.'), C2 = ['cola', 'zero'];
   const P = [
     [/single barrel/, C2, null, 0, CIST, null],
@@ -31,15 +31,15 @@
     [/altius/, VOTKA, null, 0, V, null],
     [/grey goose|belvedere/, VOTKA, 'lemon', 0, V, 'voda'],
     [/vodka|absolut/, VOTKA, 'lemon', 1, V, 'jabuka naranca ribiz'],
-    [/hendrick/, ['tonik'], 'krastavac', 0, N('Puno leda, tonik i kriška krastavca.', 'Plenty of ice, tonic and a slice of cucumber.'), 'tonik'],
-    [/\bgin\b|bombay|botanist/, ['tonik'], 'lime', 0, N('Puno leda, tonik i kriška limete.', 'Plenty of ice, tonic and a slice of lime.'), 'tonik'],
+    [/hendrick/, ['tonik'], 'krastavac', 0, N('Puno leda, tonik i kriška krastavca.', 'Ice, tonic and a slice of cucumber.'), 'tonik'],
+    [/\bgin\b|bombay|botanist/, ['tonik'], 'lime', 0, N('Puno leda, tonik i kriška limete.', 'Ice, tonic and a slice of lime.'), 'tonik'],
     [/hennessy/, [], null, 0, null, null],
     [/fiero/, [], 'orange', 0, null, null],
     [/^martini/, [], 'lemon', 0, null, null],
     [/pelinkovac/, ['cola', 'zero', 'strukani'], null, 0, N('Dobro ohlađen, uz puno leda.', 'Well chilled, with plenty of ice.'), 'cola'],
     [/jager/, ['cola', 'zero', 'strukani'], 'lemon', 0, N('Ledeno hladan, uz krišku limuna.', 'Ice cold, with a slice of lemon.'), 'cola'],
     [/tequil|tekil/, ['sol', 'limun'], 'lemon', 0, null, null],
-    [/slivovic|sljivovic|travaric|william|viljam|visnjev|medica/, ['obicna'], null, 0, N('Pije se čista i ohlađena, a voda ide sa strane.', 'Served neat and chilled, with water on the side.'), null]
+    [/slivovic|sljivovic|travaric|william|viljam|visnjev|medica/, ['obicna'], null, 0, N('Čista i ohlađena, voda sa strane.', 'Neat and chilled, water on the side.'), null]
   ];
   const BIS = /vodka|absolut|goose|belvedere|\bgin\b|bombay|botanist|hendrick|blanca|william|viljam/;
   const fold = s => String(s || '').toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -61,7 +61,7 @@
     const p = za(it, by); if (!p || !p.par.length) return o;
     const cij = x => { const q = x.prices.find(p => p.unit === 'bottle') || x.prices[x.prices.length - 1], M = window.TTM; return money((M && M.shown ? M.shown(q, x) : q).eur); }, n = p.par.length;
     const pl = (x, i) => { const cl = `ttp-i${!i && n < 4 && x.it && n > 1 ? ' top' : ''}${x.it || x.src ? '' : ' ik'}`, sl = x.src ? `<img src="${esc(x.src)}" alt="">` : x.it ? thumb(x.it) : IKONA[x.k], t = `<span class="ph">${sl}</span><b>${esc(L(x.ime))}</b>`; return x.it ? `<button type="button" class="${cl}" data-ttp="${esc(x.it.id)}" data-od="${esc(it.id)}">${t}<small>+ ${cij(x.it)}</small></button>` : `<div class="${cl}">${t}</div>`; };
-    return o + `<div class="box ttp"><h4>${hr ? 'Preporučujemo uz bocu' : 'We recommend with it'}</h4>${p.par.some(x => x.it) ? `<p class="ttp-n">${hr ? 'Nije uključeno u cijenu boce, naručuje se posebno.' : 'Not included in the bottle price, ordered separately.'}</p>` : ''}<div class="ttp-l ${n > 3 ? `puno o${n % 3}` : 'n' + n}">${p.par.map(pl).join('')}</div>${p.tip ? `<p class="ttp-t">${esc(L(p.tip))}</p>` : ''}</div>`;
+    return o + `<div class="box ttp"><h4>${hr ? 'Preporučujemo uz bocu' : 'We recommend with it'}</h4>${p.par.some(x => x.it) ? `<p class="ttp-n">${hr ? 'Nije uključeno u cijenu boce.' : 'Not included in the bottle price.'}</p>` : ''}<div class="ttp-l ${n > 2 ? `puno o${n % 2}` : 'n' + n}">${p.par.map(pl).join('')}</div>${p.tip ? `<p class="ttp-t">${esc(L(p.tip))}</p>` : ''}</div>`;
   }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-ttp]'); if (!b || !window.TTM) return; const it = TTM.BYID[b.dataset.ttp]; if (!it) return; e.preventDefault(); e.stopPropagation();
