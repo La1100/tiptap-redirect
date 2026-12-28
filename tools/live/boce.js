@@ -1,4 +1,4 @@
-/* TipTap × BHT — "Uz ovu bocu ide": što se toči uz koju bocu.
+/* TipTap × BHT — "Preporučujemo uz bocu": što se toči uz koju bocu.
    Nudi samo sokove koje taj lokal ima u cjeniku. Popis je Lariov; ostali izvori: tools/live/boce.izvori.md */
 (function () {
   'use strict';
@@ -60,8 +60,8 @@
     if (natrag && natrag.to === it.id && by[natrag.id]) { o += `<button type="button" class="ttp-back" data-ttp="${esc(natrag.id)}" data-back="1">${svg} <span>${hr ? 'Natrag na' : 'Back to'} ${esc(nm(by[natrag.id]))}</span></button>`; }
     const p = za(it, by); if (!p || !p.par.length) return o;
     const cij = x => { const q = x.prices.find(p => p.unit === 'bottle') || x.prices[x.prices.length - 1], M = window.TTM; return money((M && M.shown ? M.shown(q, x) : q).eur); }, n = p.par.length;
-    const pl = (x, i) => { const cl = `ttp-i${!i && n < 4 && x.it && n > 1 ? ' top' : ''}${x.it || x.src ? '' : ' ik'}`, sl = x.src ? `<img src="${esc(x.src)}" alt="">` : x.it ? thumb(x.it) : IKONA[x.k], t = `<span class="ph">${sl}</span><b>${esc(L(x.ime))}</b>`; return x.it ? `<button type="button" class="${cl}" data-ttp="${esc(x.it.id)}" data-od="${esc(it.id)}">${t}<small>${cij(x.it)}</small></button>` : `<div class="${cl}">${t}</div>`; };
-    return o + `<div class="box ttp"><h4>${hr ? 'Uz ovu bocu ide' : 'Goes well with'}</h4><div class="ttp-l ${n > 3 ? `puno o${n % 3}` : 'n' + n}">${p.par.map(pl).join('')}</div>${p.tip ? `<p class="ttp-t">${esc(L(p.tip))}</p>` : ''}</div>`;
+    const pl = (x, i) => { const cl = `ttp-i${!i && n < 4 && x.it && n > 1 ? ' top' : ''}${x.it || x.src ? '' : ' ik'}`, sl = x.src ? `<img src="${esc(x.src)}" alt="">` : x.it ? thumb(x.it) : IKONA[x.k], t = `<span class="ph">${sl}</span><b>${esc(L(x.ime))}</b>`; return x.it ? `<button type="button" class="${cl}" data-ttp="${esc(x.it.id)}" data-od="${esc(it.id)}">${t}<small>+ ${cij(x.it)}</small></button>` : `<div class="${cl}">${t}</div>`; };
+    return o + `<div class="box ttp"><h4>${hr ? 'Preporučujemo uz bocu' : 'We recommend with it'}</h4>${p.par.some(x => x.it) ? `<p class="ttp-n">${hr ? 'Nije uključeno u cijenu boce, naručuje se posebno.' : 'Not included in the bottle price, ordered separately.'}</p>` : ''}<div class="ttp-l ${n > 3 ? `puno o${n % 3}` : 'n' + n}">${p.par.map(pl).join('')}</div>${p.tip ? `<p class="ttp-t">${esc(L(p.tip))}</p>` : ''}</div>`;
   }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-ttp]'); if (!b || !window.TTM) return; const it = TTM.BYID[b.dataset.ttp]; if (!it) return; e.preventDefault(); e.stopPropagation();

@@ -5115,8 +5115,10 @@ html .tk-dock{gap:10px}html .tk-dock span b{font-size:25px}html .tk-dock .tt-big
 }
 @media (prefers-reduced-motion:reduce){html .ttst .p .ring{animation:none}}
 html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--dock:#141210}
-/* "Uz ovu bocu ide": do tri pića u redu, votka ih ima više */
+/* "Preporučujemo uz bocu": do tri pića u redu, votka ih ima više */
 .ttp{margin-top:10px}
+/* gost ne smije pomisliti da su ova pića u cijeni boce */
+.ttp-n{margin:-4px 0 12px;font-size:14.5px;line-height:1.4;color:var(--text,inherit);text-wrap:balance}
 .ttp-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ttp-l.n1{grid-template-columns:minmax(0,1fr)}
 .ttp-l.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -5145,7 +5147,7 @@ html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--
 })();
 </script>
 <script>
-/* TipTap × BHT — "Uz ovu bocu ide": što se toči uz koju bocu.
+/* TipTap × BHT — "Preporučujemo uz bocu": što se toči uz koju bocu.
    Nudi samo sokove koje taj lokal ima u cjeniku. Popis je Lariov; ostali izvori: tools/live/boce.izvori.md */
 (function () {
   'use strict';
@@ -5207,8 +5209,8 @@ html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--
     if (natrag && natrag.to === it.id && by[natrag.id]) { o += `<button type="button" class="ttp-back" data-ttp="${esc(natrag.id)}" data-back="1">${svg} <span>${hr ? 'Natrag na' : 'Back to'} ${esc(nm(by[natrag.id]))}</span></button>`; }
     const p = za(it, by); if (!p || !p.par.length) return o;
     const cij = x => { const q = x.prices.find(p => p.unit === 'bottle') || x.prices[x.prices.length - 1], M = window.TTM; return money((M && M.shown ? M.shown(q, x) : q).eur); }, n = p.par.length;
-    const pl = (x, i) => { const cl = `ttp-i${!i && n < 4 && x.it && n > 1 ? ' top' : ''}${x.it || x.src ? '' : ' ik'}`, sl = x.src ? `<img src="${esc(x.src)}" alt="">` : x.it ? thumb(x.it) : IKONA[x.k], t = `<span class="ph">${sl}</span><b>${esc(L(x.ime))}</b>`; return x.it ? `<button type="button" class="${cl}" data-ttp="${esc(x.it.id)}" data-od="${esc(it.id)}">${t}<small>${cij(x.it)}</small></button>` : `<div class="${cl}">${t}</div>`; };
-    return o + `<div class="box ttp"><h4>${hr ? 'Uz ovu bocu ide' : 'Goes well with'}</h4><div class="ttp-l ${n > 3 ? `puno o${n % 3}` : 'n' + n}">${p.par.map(pl).join('')}</div>${p.tip ? `<p class="ttp-t">${esc(L(p.tip))}</p>` : ''}</div>`;
+    const pl = (x, i) => { const cl = `ttp-i${!i && n < 4 && x.it && n > 1 ? ' top' : ''}${x.it || x.src ? '' : ' ik'}`, sl = x.src ? `<img src="${esc(x.src)}" alt="">` : x.it ? thumb(x.it) : IKONA[x.k], t = `<span class="ph">${sl}</span><b>${esc(L(x.ime))}</b>`; return x.it ? `<button type="button" class="${cl}" data-ttp="${esc(x.it.id)}" data-od="${esc(it.id)}">${t}<small>+ ${cij(x.it)}</small></button>` : `<div class="${cl}">${t}</div>`; };
+    return o + `<div class="box ttp"><h4>${hr ? 'Preporučujemo uz bocu' : 'We recommend with it'}</h4>${p.par.some(x => x.it) ? `<p class="ttp-n">${hr ? 'Nije uključeno u cijenu boce, naručuje se posebno.' : 'Not included in the bottle price, ordered separately.'}</p>` : ''}<div class="ttp-l ${n > 3 ? `puno o${n % 3}` : 'n' + n}">${p.par.map(pl).join('')}</div>${p.tip ? `<p class="ttp-t">${esc(L(p.tip))}</p>` : ''}</div>`;
   }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-ttp]'); if (!b || !window.TTM) return; const it = TTM.BYID[b.dataset.ttp]; if (!it) return; e.preventDefault(); e.stopPropagation();

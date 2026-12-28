@@ -94,7 +94,7 @@ GUEST = [
     ("function explode(st,on){st.classList.toggle('ex',on);", "function explode(st,on){st.classList.toggle('ex',on);if(st._b3)st._b3.explode(on);", 1),
     ("  function hiSwap(it, d) {", "  if (HI) TTX.hi = hiChunk;\n  function hiSwap(it, d) {", 1),
     ("    return api;\n  }\n  /* split-flap", "    if (window.TTB) TTB.combo(api, c, el);\n    return api;\n  }\n  /* split-flap", TABLES),
-    # "Uz ovu bocu ide": odmah ispod cijena
+    # "Preporučujemo uz bocu": odmah ispod cijena
     (" if(R){\n  h+=`<div class=\"meta\">", " if(window.TTP)h+=TTP.html(it,{by:BYID,L,esc,nm,money,lang,thumb:x=>thumbFor(x,false),svg:svg('<path d=\"M15 6l-6 6 6 6\"/>',20)});\n if(R){\n  h+=`<div class=\"meta\">", 1),
     # posebno radno vrijeme
     ("    OV = Object.assign({ soldOut: {}, price: {}, promo: null }, ov || {});",
