@@ -5154,7 +5154,7 @@ html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--
 (function () {
   'use strict';
   const N = (hr, en) => ({ hr, en });
-  // piće → [kako ga prepoznati u cjeniku, kratko ime]; bez cijene u cjeniku ne nudi se (osim soli, limuna, štrukanog limuna i obične vode)
+  // piće → [kako ga prepoznati u cjeniku, kratko ime]; bez cijene u cjeniku ne nudi se (osim soli, limuna i obične vode); Q Club zasad nema štrukani limun (Lario, 28. 12.)
   const PICE = {
     cola: [/^coca-cola$/, N('Coca-Cola', 'Coca-Cola')], zero: [/^coca-cola-zero/, N('Coca-Cola Zero', 'Coca-Cola Zero')], tonik: [/^schweppes-tonic/, N('Tonik', 'Tonic')], bitter: [/^schweppes-bitter/, N('Bitter Lemon', 'Bitter Lemon')],
     jabuka: [/^(juicy|cappy)-jabuka$/, N('Sok od jabuke', 'Apple juice')], naranca: [/^(juicy|cappy)-naranca$/, N('Sok od naranče', 'Orange juice')], ribiz: [/^(juicy|cappy)-(crni-)?ribiz$/, N('Crni ribiz', 'Black-currant')],
@@ -5202,9 +5202,9 @@ html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--
     const ids = Object.keys(by), u = k => { const x = PICE[k][0] && by[ids.find(i => PICE[k][0].test(i) && by[i].prices.length)]; return x && !x._so ? x : null; };
     // Q Club okuse Red Bulla ima u ponudi za stol, a u cjeniku su pod jednim imenom
     const okus = k => { if (k !== 'rbsf' && k !== 'peach') return null; const c = (window.TT_COMBOS || []).find(c => c.imgs && c.imgs[k]), x = c && u('rb'); return x ? { it: x, src: c.imgs[k].src } : null; };
-    // Bure Bar ima Red Bull Peach (Lario, 28. 12.), ali ga u cjeniku još nema: bez cijene dok je ne potvrdi
+    // Bure Bar ima Red Bull Peach (Lario, 28. 12.), u cjeniku je pod imenom Red Bull; cijena je ista kao za ostale okuse
     const bure = ((window.TT_COMBOS || [])[0] || {}).theme === 'pilot';
-    const par = r[1].map(k => { const x = u(k); if (x) return { k, it: x }; const o = okus(k); if (o) return Object.assign({ k }, o); if (k === 'peach' && bure) return { k, src: '/v/hi/red-bull-peach.webp' }; if (k === 'strukani') return { k, src: '/v/hi/strukani-limun.webp' }; return IKONA[k] ? { k } : null; }).filter(Boolean);
+    const par = r[1].map(k => { const x = u(k); if (x) return { k, it: x }; const o = okus(k); if (o) return Object.assign({ k }, o); if (k === 'peach' && bure && u('rb')) return { k, it: u('rb'), src: '/v/hi/red-bull-peach.webp' }; return IKONA[k] ? { k } : null; }).filter(Boolean);
     const mix = (r[5] || '').split(' ').filter(Boolean).map(u).find(Boolean) || null;
     return { par: par.map(x => Object.assign(x, { ime: PICE[x.k][1] })), mix, garn: r[2], straw: r[3], tip: r[4], neat: !mix, clear: BIS.test(n) && !/pink|borovnic/.test(n), glass: it.prices.some(p => p.unit === 'glass') };
   }
