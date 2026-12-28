@@ -228,6 +228,7 @@ def build_pages():
     open(os.path.join(OUT, 'bar', name), 'wb').write(bundle)
     shutil.copytree(os.path.join(DEMO, 'hi'), os.path.join(OUT, 'hi'))
     shutil.copy2(os.path.join(PAKET.HERE, 'live', 'slike', 'strukani-limun-malo.webp'), os.path.join(OUT, 'hi', 'strukani-limun.webp'))   # Q Club ga nema u cjeniku, ali stoji uz boce
+    shutil.copy2(os.path.join(PAKET.HERE, 'live', 'slike', 'red-bull-peach-malo.webp'), os.path.join(OUT, 'hi', 'red-bull-peach.webp'))   # Bure Bar: stoji uz votke, u cjeniku ga nema
     print('v/:', n, 'stranica,', st, 'preusmjeravanja (nije u paketu)')
 
 
