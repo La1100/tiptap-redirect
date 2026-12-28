@@ -139,7 +139,7 @@ export const metalMat = (tint = '#ffffff', brush = 0, dark = .0) => mat(`uniform
 /** površina kave s crtežem u mlijeku: tekstura nosi R = mlijeko, G = kad se pojavi (0..1) */
 export const latteMat = map => mat(`uniform sampler2D uMap;uniform float uP,uO;void main(){vec2 p=vUv*2.-1.;float r=length(p);if(r>1.)discard;
   vec2 w=vec2(ns(vec3(p*3.2,1.)),ns(vec3(p*3.2,9.)))-.5;vec4 q=texture2D(uMap,vUv+w*.022);float n=fbm(vec3(p*9.,3.)),sp=smoothstep(.62,.8,ns(vec3(p*46.,2.)));
-  float on=smoothstep(-.02,.05,uP*1.08-q.g),m=q.r*on;vec3 cr=mix(vec3(.60,.33,.14),vec3(.36,.17,.065),smoothstep(.35,1.,r+(n-.5)*.35));cr*=.86+.28*n;cr=mix(cr,cr*1.28,sp*.35);
+  float on=smoothstep(-.02,.05,uP*1.08-q.g),m=q.r*on;vec3 cr=mix(vec3(.68,.42,.19),vec3(.46,.24,.095),smoothstep(.35,1.,r+(n-.5)*.35));cr*=.86+.28*n;cr=mix(cr,cr*1.28,sp*.35);
   vec3 ml=mix(vec3(.93,.82,.66),vec3(1.,.965,.90),smoothstep(.55,1.,m));vec3 c=mix(cr,ml,smoothstep(.25,.75,m));float ed=smoothstep(.90,1.,r);c=mix(c,vec3(.80,.55,.32),ed*.55);
   c+=vec3(1.,.93,.82)*pow(max(0.,1.-length(p-vec2(-.42,.46))*1.5),3.)*.10;gl_FragColor=vec4(c,uO);}`, { uMap: { value: map }, uP: { value: 0 }, uO: { value: 1 } });
 export const foamMat = (c = '#fff4dc') => mat(`uniform vec3 uBase;uniform float uO;void main(){vec3 V=normalize(cameraPosition-vW);vec3 q=vW*7.;vec3 N=normalize(vN+(vec3(ns(q),ns(q+9.),ns(q+17.))-.5)*.34);
@@ -241,7 +241,10 @@ export function buildGlass(name, o = {}) {
     const m = lit({ color: o.cup || '#f4efe6', gloss: .55 }); back.add(lathe([...G.out, ...G.inn], m));
     const sa = lathe([[0, .02], [1.6, 0], [3.0, .2], [3.35, .38], [3.32, .46], [2.9, .3], [1.5, .12], [0, .12]], m); sa.scale.setScalar(G.h / 2.9); back.add(sa);
     const h = new T.Mesh(new T.TorusGeometry(G.handle[2], G.handle[3], 12, 32), m); h.position.set(G.handle[0], G.handle[1], 0); back.add(h);
-    back.children.forEach(c => c.renderOrder = 1); return { G, back, front, mats: [m] };
+    back.children.forEach(c => c.renderOrder = 1);
+    // prvo samo dubina: kad šalica izblijedi, kroz nju se ne vide pruge stražnjih ploha
+    const z = mat('void main(){gl_FragColor=vec4(0.);}', {}, { colorWrite: false, depthWrite: true, side: T.DoubleSide }); back.children.slice().forEach(c => { const q = c.clone(); q.material = z; q.renderOrder = .5; back.add(q); });
+    return { G, back, front, mats: [m] };
   }
   const mb = glassMat(T.BackSide, o.tint, o.frost), mf = glassMat(T.FrontSide, o.tint, o.frost), rm = glassMat(T.DoubleSide, o.tint, 0); rm.uniforms.uK.value = 1.5;
   const cb = G.cut ? cutGlassMat(T.BackSide, o.tint, G.cut) : mb, cf = G.cut ? cutGlassMat(T.FrontSide, o.tint, G.cut) : mf;
@@ -304,17 +307,31 @@ function citTex(k) {
   });
 }
 const pick = (g, order = 9) => { g.traverse(o => { if (o.isMesh) o.renderOrder = order; }); return g; };
-/** crteži u mlijeku; redoslijed crtanja = redoslijed nastanka */
+/** latte art po Lariovoj slici (28. 12.): široki zaobljeni listovi s tankim linijama kreme, prema vrhu sve manja srca.
+    crvena = mlijeko, zelena = kada se taj dio natoči */
 export function latteTex(k) {
-  return tex('latte-' + k, 768, 768, x => {
-    x.fillStyle = 'rgb(0,255,0)'; x.fillRect(0, 0, 768, 768); x.translate(384, 384); x.scale(384, 384); x.lineCap = x.lineJoin = 'round'; x.filter = 'blur(2.2px)';
-    const mlijeko = t => `rgb(255,${Math.round(t * 235)},0)`, kava = t => `rgb(0,${Math.round(t * 235)},0)`;
-    const srce = (cx, cy, s, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(cx, cy - .42 * s); x.bezierCurveTo(cx + .22 * s, cy - .86 * s, cx + 1.02 * s, cy - .70 * s, cx + .90 * s, cy - .10 * s); x.bezierCurveTo(cx + .80 * s, cy + .36 * s, cx + .26 * s, cy + .62 * s, cx, cy + .98 * s); x.bezierCurveTo(cx - .26 * s, cy + .62 * s, cx - .80 * s, cy + .36 * s, cx - .90 * s, cy - .10 * s); x.bezierCurveTo(cx - 1.02 * s, cy - .70 * s, cx - .22 * s, cy - .86 * s, cx, cy - .42 * s); x.fill(); };
-    if (k === 'srce') { [[.80, 0], [.665, 0], [.565, 0], [.44, 0], [.35, 0]].forEach(([s], i) => srce(0, -.06 + (.80 - s) * .06, s, i % 2 ? kava(i * .2) : mlijeko(i * .2))); return; }
-    // rozeta: listovi od dna prema vrhu, malo srce na vrhu i povučena crta kroz sredinu
-    const n = 9; for (let i = 0; i < n; i++) { const f = i / (n - 1), y = .60 - f * 1.02, w = .74 * Math.pow(Math.sin(PI * (.20 + .66 * f)), .8), h = .30 - .08 * f; x.fillStyle = mlijeko(f * .72);
-      for (const d of [1, -1]) { x.beginPath(); x.moveTo(0, y + .11); x.bezierCurveTo(d * w * .45, y + .06, d * w * .95, y - .04, d * w, y - h); x.bezierCurveTo(d * w * .80, y - h * .52, d * w * .40, y - .03, 0, y + .035); x.fill(); } }
-    srce(0, -.60, .20, mlijeko(.8)); x.strokeStyle = mlijeko(.96); x.lineWidth = .028; x.beginPath(); x.moveTo(0, -.52); x.lineTo(0, .70); x.stroke(); x.fillStyle = mlijeko(.98); x.beginPath(); x.moveTo(-.03, .66); x.quadraticCurveTo(0, .92, .03, .66); x.fill();
+  return tex('latte-' + k, 1024, 1024, x => {
+    x.fillStyle = 'rgb(0,255,0)'; x.fillRect(0, 0, 1024, 1024); x.translate(512, 512); x.scale(512, 512); x.lineCap = x.lineJoin = 'round'; x.filter = 'blur(1.6px)';
+    const boja = (m, t) => `rgb(${Math.round(m * 255)},${Math.round(t * 235)},0)`;
+    // oblik s linijama koje prate rub: [udaljenost od ruba, širina linije kreme]
+    const slojevi = (put, t, linije, rub) => { x.save(); x.fillStyle = boja(1, t); put(); x.fill(); x.lineWidth = rub || .02; x.strokeStyle = boja(1, t); x.stroke(); put(); x.clip(); for (const [d, w, m] of linije.slice().sort((a, b) => b[0] - a[0])) { x.strokeStyle = boja(m || 0, t); x.lineWidth = 2 * (d + w); put(); x.stroke(); x.strokeStyle = boja(1, t); x.lineWidth = 2 * d; put(); x.stroke(); } x.restore(); };
+    const list = (d, [yb, yt, tx, ty]) => () => { x.beginPath(); x.moveTo(-d * .2, yb + .06); x.lineTo(0, yb); x.bezierCurveTo(d * tx * .52, yb - .09, d * tx * 1.24, yb - (yb - ty) * .42, d * tx * .84, ty); x.bezierCurveTo(d * tx * .92, ty + (yt - ty) * .50, d * tx * .46, yt - .10, 0, yt); x.lineTo(-d * .2, yt + .06); x.closePath(); };
+    const srce = (cy, s) => () => { x.beginPath(); x.moveTo(0, cy - .40 * s); x.bezierCurveTo(.20 * s, cy - .88 * s, 1.04 * s, cy - .74 * s, .92 * s, cy - .10 * s); x.bezierCurveTo(.82 * s, cy + .36 * s, .26 * s, cy + .60 * s, 0, cy + .98 * s); x.bezierCurveTo(-.26 * s, cy + .60 * s, -.82 * s, cy + .36 * s, -.92 * s, cy - .10 * s); x.bezierCurveTo(-1.04 * s, cy - .74 * s, -.20 * s, cy - .88 * s, 0, cy - .40 * s); x.closePath(); };
+    const prsten = (r, a, b, w, m) => { x.strokeStyle = boja(m, .02); x.lineWidth = w; x.beginPath(); x.arc(0, 0, r, a, b); x.stroke(); };
+    if (k === 'srce') {
+      prsten(.87, .1, PI - .1, .012, .55); prsten(.82, -.1, PI + .1, .014, .7);
+      slojevi(srce(-.03, .80), 0, [[.034, .014], [.092, .016]]); x.fillStyle = boja(0, .4); srce(-.05, .575)(); x.fill();
+      slojevi(srce(-.06, .50), .45, [[.045, .015]]); x.fillStyle = boja(0, .7); srce(-.08, .285)(); x.fill(); slojevi(srce(-.085, .225), .75, []); return;
+    }
+    prsten(.885, .25, PI - .25, .012, .5); prsten(.835, -.15, PI + .15, .013, .65);
+    // [dno, vrh na sredini, širina, visina vrha], linije; oko svakog lista ostaje pojas kreme
+    const L = [[[.72, .36, .80, -.34], [[.006, .012], [.042, .013], [.092, .014]]],
+      [[.38, .02, .60, -.50], [[.010, .013], [.058, .014]]]];
+    const strana = f => { for (const d of [1, -1]) { x.save(); x.beginPath(); x.rect(d > 0 ? 0 : -1, -1, 1, 2); x.clip(); f(d); x.restore(); } };
+    const pojas = (put, w, t) => { x.strokeStyle = x.fillStyle = boja(0, t); x.lineWidth = w; put(); x.fill(); x.stroke(); };
+    L.forEach(([p, l], i) => strana(d => { const put = list(d, p); if (i) pojas(put, .15, i * .2); slojevi(put, i * .2, l, .05); }));
+    [[-.19, .345, .13, [[.018, .013], [.068, .014]]], [-.53, .185, .10, [[.018, .012]]], [-.785, .095, .07, []]].forEach(([y, v, h, l], i) => { pojas(srce(y, v), h, .4 + i * .18); slojevi(srce(y, v), .45 + i * .18, l, .03); });
+    x.fillStyle = boja(1, .97); x.beginPath(); x.moveTo(-.004, -.30); x.lineTo(.004, -.30); x.lineTo(.016, .70); x.quadraticCurveTo(.03, .80, 0, .84); x.quadraticCurveTo(-.03, .80, -.016, .70); x.fill();
   });
 }
 /** ista kocka za sve jednake veličine; zajednička geometrija se ne briše sa scenom */
