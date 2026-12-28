@@ -6378,7 +6378,7 @@ html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--
   // piće → [kako ga prepoznati u cjeniku, kratko ime]; bez cijene u cjeniku ne nudi se (osim soli, limuna, štrukanog limuna i obične vode)
   const PICE = {
     cola: [/^coca-cola$/, N('Coca-Cola', 'Coca-Cola')], zero: [/^coca-cola-zero/, N('Coca-Cola Zero', 'Coca-Cola Zero')], tonik: [/^schweppes-tonic/, N('Tonik', 'Tonic')], bitter: [/^schweppes-bitter/, N('Bitter Lemon', 'Bitter Lemon')],
-    jabuka: [/^(juicy|cappy)-jabuka$/, N('Sok od jabuke', 'Apple juice')], naranca: [/^(juicy|cappy)-naranca$/, N('Sok od naranče', 'Orange juice')], cijedeni: [/^cijedeni-sok$/, N('Cijeđeni sok', 'Fresh juice')], ribiz: [/^(juicy|cappy)-(crni-)?ribiz$/, N('Crni ribiz', 'Black-currant')],
+    jabuka: [/^(juicy|cappy)-jabuka$/, N('Sok od jabuke', 'Apple juice')], naranca: [/^(juicy|cappy)-naranca$/, N('Sok od naranče', 'Orange juice')], ribiz: [/^(juicy|cappy)-(crni-)?ribiz$/, N('Crni ribiz', 'Black-currant')],
     voda: [/^romerquelle-gazirana|^rq-gaz-033$/, N('Mineralna', 'Sparkling water')], obicna: [/^romerquelle-negazirana|^rq-neg-033$/, N('Obična voda', 'Still water')], strukani: [/^strukani-limun$/, N('Štrukani limun', 'Squeezed lemon')],
     rb: [/^red-bull$/, N('Red Bull', 'Red Bull')], rbsf: [/^red-bull-(sugarfree|sf)$/, N('Red Bull Sugarfree', 'Red Bull Sugarfree')], peach: [/^red-bull-peach$/, N('Red Bull Peach', 'Red Bull Peach')], sol: [null, N('Sol', 'Salt')], limun: [null, N('Limun', 'Lemon')]
   };
@@ -6388,9 +6388,9 @@ html .tk-c-q{--dock:#110e16}html .tk-c-kafana{--dock:#140c0e}html .tk-c-pilot{--
     limun: crtez('<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="13.4"/><path d="M24 24V10.6M24 24l11.6-6.7M24 24l11.6 6.7M24 24v13.4M24 24l-11.6 6.7M24 24l-11.6-6.7"/>'),
     obicna: crtez('<path d="M13 8h22l-3 32a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2z"/><path d="M14.2 20c3.3-2 6.5 2 9.8 0s6.5-2 9.8 0"/>')
   };
-  /* Lariov popis (27. 12.), ne mijenjati bez njega.
+  /* Lariov popis (27. 12.), ne mijenjati bez njega. Cijeđenog soka nema u noćnoj smjeni, pa se uz boce ne nudi (28. 12.).
      [ime, što ide uz bocu, ukras u čaši, slamka, savjet, što se toči u animaciji (null = samo boca)] */
-  const VOTKA = ['jabuka', 'naranca', 'cijedeni', 'ribiz', 'voda', 'strukani', 'rb', 'rbsf', 'peach', 'bitter', 'tonik'];
+  const VOTKA = ['jabuka', 'naranca', 'ribiz', 'voda', 'strukani', 'rb', 'rbsf', 'peach', 'bitter', 'tonik'];
   const COLA = N('Puno leda i cola.', 'Plenty of ice and cola.'), V = N('Puno leda i kriška limuna, a uz nju što najviše voliš.', 'Plenty of ice, a slice of lemon and whichever mixer you like best.');
   const CIST = N('Prvo ga probaj čistog, uz led.', 'Try it neat first, over ice.'), C2 = ['cola', 'zero'];
   const P = [
