@@ -180,10 +180,12 @@ def live_page(path, rel):
 
 def strukani(s, rel):
     """Štrukani limun je iscijeđeni limun u karafi (Lario, 27. 12.), a u demu piše kao liker s pelinkovcem: premjesti ga u sokove i ispravi podatke."""
-    m = re.findall(r'(?<="items": \[)\{ ?"id": "strukani-limun", "name": "Štrukani [lL]imun",', s)
+    # isto piće stoji i na popisu za probne podatke (bez "prices"); premješta se samo ono iz cjenika
+    dec = json.JSONDecoder()
+    m = [x.start() for x in re.finditer(r'(?<="items": \[)\{ ?"id": "strukani-limun", "name": "Štrukani [lL]imun",', s) if 'prices' in dec.raw_decode(s, x.start())[0]]
     if len(m) != 1:
         sys.exit(f'GREŠKA: štrukani limun u {rel}: {len(m)}')
-    dec, i = json.JSONDecoder(), s.index(m[0])
+    i = m[0]
     it, end = dec.raw_decode(s, i)
     s = s[:i] + s[re.compile(r',\s*').match(s, end).end():]
     it['name'] = 'Štrukani limun'

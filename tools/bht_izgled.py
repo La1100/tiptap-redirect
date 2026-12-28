@@ -177,6 +177,7 @@ function renderMenu(){
 """
 
 ADMIN = [
+    (".mi .pc small{color:var(--muted);", ".mi .pc small{font-size:12px;color:var(--muted);", 1),
     # čisti gumbi i naslovi bez emojija
     ('id="saveCfg">💾 Spremi', 'id="saveCfg">Spremi', 1),
     ('<span style="font-size:28px;line-height:1">🏰</span>', '', {'q-club': 0, 'kafanica': 0, 'bure-bar': 1, 'brooklyn': 0}),
