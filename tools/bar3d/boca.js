@@ -40,12 +40,12 @@ export class Boca extends Kibla {
   nad(q, t, r, a0, b0, b1, z0, od, doo) {
     const k = inOut(seg(t, a0, a0 + .7)) * (1 - inOut(seg(t, z0, z0 + .75))); if (k <= 0) return r;
     const b = inOut(seg(t, b0, b1)), g = this.gl, A = -1.9, mx = lerp(g[od].x, g[doo].x, b) - .30, my = g[0].G.h * this.z + 1.15, nx = q.nx || 0;
-    const tx = mx + Math.sin(A) * q.hc - Math.cos(A) * nx, ty = my - Math.cos(A) * q.hc - Math.sin(A) * nx;
-    return { x: lerp(r.x, tx, k), y: lerp(r.y, ty, k) + Math.sin(k * PI) * 1.9, rot: lerp(r.rot, A, smooth(seg(k, .3, 1))), z: lerp(r.z, 1.9, k), k };
+    const lx = Math.cos(A) * nx - Math.sin(A) * q.hc, tx = mx - lx * Math.cos(this.az || 0), ty = my - Math.cos(A) * q.hc - Math.sin(A) * nx;
+    return { x: lerp(r.x, tx, k), y: lerp(r.y, ty, k) + Math.sin(k * PI) * 1.9, rot: lerp(r.rot, A, smooth(seg(k, .3, 1))), z: lerp(r.z, 1.9 + lx * Math.sin(this.az || 0), k), k };
   }
   poza(q, t, r) { return this.nad(q, t, r, S1[0] - .78, S1[0] + DUR + .04, S1[1] - .02, S1[1] + DUR + .06, 0, 1); }
   pozaM(t) { const m = this.mix; return this.nad(m, t, { x: m.x, y: 0, z: m.z, rot: 0 }, S2[0] - .74, S2[0] + DUR + .04, S2[1] - .02, S2[1] + DUR + .04, 1, 0); }
-  usta(q, p) { const c = Math.cos(p.rot), s = Math.sin(p.rot), nx = q.nx || 0; return [p.x + nx * c - q.hc * s, p.y + nx * s + q.hc * c, p.z]; }
+  usta(q, p) { const c = Math.cos(p.rot), s = Math.sin(p.rot), nx = q.nx || 0; const lx = nx * c - q.hc * s, a = this.az || 0; return [p.x + lx * Math.cos(a), p.y + nx * s + q.hc * c, p.z - lx * Math.sin(a)]; }
   cep(q, t, t0, yaw) {
     if (!q.ot) return; const a = t - t0, on = a > 0; q.ot.visible = on; q.mm.uniforms.uCap.value = on ? q.cut : 0; const u = q.up; u.visible = a > 0 && a < .6; if (!u.visible) return; const p = q.kad || (q.kad = [q.g.position.x, q.g.position.y, q.g.position.z, q.g.rotation.z]);
     u.position.set(p[0] + a * 1.0, p[1] + a * 6 - a * a * 3, p[2] + .5 + a * 2); u.rotation.set(0, yaw + a * 13, p[3]); u.material.uniforms.uO.value = 1 - smooth(seg(a, .3, .58));
@@ -62,11 +62,11 @@ export class Boca extends Kibla {
       if (fz && b > 0) for (let j = 0; j < 20; j++) { const w = this.W4[j + 24 * i], h = (t * (.45 + w[0] * .5) + w[1]) % 1, y = lerp(o.bt, lv, h), r = Math.max(0, radiusAt(o.G, y) - .12) * w[2], an = j * 2.4; X.put(o.x + Math.cos(an) * r * this.z, y * this.z, o.z + Math.sin(an) * r * this.z + .1, .05, 1, .96, .85, .7); }
       o.led.forEach(([e, y0], j) => { const d = seg(t, 1.15 + i * .15 + j * .05, 1.5 + i * .15 + j * .05); e.visible = d > 0; e.position.y = y0 + (1 - d * d) * 6; });
       const g0 = this.kraj - .35 + i * .16; for (const e of o.add) { const d = seg(t, g0 + e.d, g0 + e.d + .55), f2 = 1 - outCubic(d); e.m.visible = d > 0; e.m.position.set(e.p[0], e.p[1] + f2 * 4.5, e.p[2] + f2 * .6); e.m.rotation.set(e.r[0] + f2 * 1.4, e.r[1], e.r[2] + f2 * 1.2); }
-      const T1 = lv * this.z, tok = (str, u, s0) => setStream(str.geometry, u, [o.x, T1, o.z], lerp(u[1], T1, Math.pow(seg(t, s0 + DUR - .12, s0 + DUR + .02), 1.6)), lerp(u[1], T1, Math.pow(seg(t, s0, s0 + .14), 1.6)), .07, t);
+      const T1 = lv * this.z, tok = (str, u, s0) => setStream(str.geometry, u, [o.x, T1, o.z], u[1], lerp(u[1], T1, Math.pow(seg(t, s0, s0 + .14), 1.6)), .07 * (1 - .93 * smooth(seg(t, s0 + DUR - .18, s0 + DUR + .02))), t);
       if (t > s1 && t < s1 + DUR + .02) { on = 1; tok(this.stream, u1, s1); } if (m && t > s2 && t < s2 + DUR + .02) { on2 = 1; tok(this.stream2, u2, s2); }
     });
     this.stream.visible = !!on; if (this.stream2) this.stream2.visible = !!on2;
     return { fire: 0 };
   }
-  draw(t, e, yaw, cam, aspect) { const intro = 1 - outCubic(seg(t, 0, 2.2)); this.az = yaw + Math.sin(t * .38) * .10 + intro * .5; super.draw(t, e, yaw, cam, aspect); }
+  draw(t, e, yaw, cam, aspect) { this.az = yaw + Math.sin(t * .38) * .10 + (1 - outCubic(seg(t, 0, 2.2))) * .5; super.draw(t, e, yaw, cam, aspect); }
 }

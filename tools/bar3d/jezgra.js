@@ -319,6 +319,8 @@ export function latteTex(k) {
 const KG = {}; export const kockaGeo = s => { const k = s.toFixed(3); if (!KG[k]) { KG[k] = new RoundedBoxGeometry(s, s * .92, s, 2, s * .16); KG[k]._zaj = 1; } return KG[k]; };
 export const MAKE = {
   /** čelični vrč za mlijeko, izljev gleda ulijevo (−x), ishodište je u izljevu */
+  /** zlatna mjerica; ishodište je na rubu preko kojeg teče */
+  mjerica() { const g = new T.Group(), b = lathe([[0, 0], [.34, 0], [.38, .06], [.30, .42], [.17, .74], [.22, .86], [.52, 1.62], [.56, 1.66], [.52, 1.68], [.47, 1.62], [.16, .9], [0, .86]], metalMat('#ffcf72', .1), 48); b.position.set(.56, -1.66, 0); g.add(b); return pick(g, 25); },
   vrc() { const m = metalMat('#eef0f4', .1), g = new T.Group(), b = new T.Group(); const t = lathe([[0, 0], [1.0, 0], [1.12, .12], [1.16, .9], [.92, 2.0], [.86, 2.5], [.92, 2.75], [.98, 2.9], [.93, 2.9], [.87, 2.72], [.81, 2.5], [.87, 2.0], [1.1, .9], [1.05, .18], [0, .1]], m, 72), a = t.geometry.attributes.position;
     for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i), r = Math.hypot(x, z) || 1, c = Math.max(0, -x / r), k = Math.pow(c, 9) * smooth(seg(y, 1.7, 2.9)); a.setXYZ(i, x - k * .55, y + k * .12, z * (1 - k * .35)); } t.geometry.computeVertexNormals(); b.add(t); const h = new T.Mesh(new T.TorusGeometry(.72, .1, 14, 40, PI * 1.05), m); h.position.set(.98, 1.55, 0); h.rotation.z = -PI / 2 - .05; h.scale.set(1.05, .85, 1); b.add(h); b.position.set(1.5, -3.0, 0); g.add(b); return pick(g, 25); },
   /** kolut citrusa (stoji okomito, u ravnini XY) */

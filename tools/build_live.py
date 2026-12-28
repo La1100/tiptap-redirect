@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bht_paket as PAKET
 import bht_izgled as IZGLED
 import lagano as LAGANO
+import bure_logo as BURE_LOGO
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEMO = os.path.join(ROOT, 'demo')
@@ -288,4 +289,5 @@ if __name__ == '__main__':
     build_photos()
     build_report()
     build_catalog()
+    BURE_LOGO.run(OUT)
     LAGANO.run(OUT, ('q-club', 'kafanica', 'bure-bar', 'brooklyn'))
