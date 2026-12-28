@@ -149,7 +149,7 @@ export const foamMat = (c = '#fff4dc') => mat(`uniform vec3 uBase;uniform float 
 const RAD = 'float r=clamp(length(vUv-.5)*2.,0.,1.),q=1.-r,a=(q*q*(3.-2.*q)*.45+q*q*q*q*.55+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.012*step(r,.98))*uO;a=max(a,0.);';
 export function glow(c, o = 1) { return mat(`uniform vec3 uBase;uniform float uO;void main(){${RAD}vec3 c=uBase*a;gl_FragColor=vec4(c,max(c.r,max(c.g,c.b))*.55);}`, { uBase: { value: v3c(c) }, uO: { value: o } }, { side: T.DoubleSide }); }
 export function shadowMat(o = .6) { return mat(`uniform float uO;void main(){${RAD}gl_FragColor=vec4(0.,0.,0.,a);}`, { uO: { value: o } }); }
-export function photoMat(tex) { return mat(`uniform sampler2D uMap;uniform float uO,uSh,uCap,uLow,uSj;uniform vec3 uSc;void main(){vec4 m=texture2D(uMap,vUv);if(m.a<.01||vUv.y>1.-uCap||vUv.y<uLow)discard;vec3 c=m.rgb*(.94+uFlash*.35);c*=mix(1.,smoothstep(-.05,.35,vUv.y),uSh);float e=smoothstep(.0,.5,vUv.x)*smoothstep(1.,.5,vUv.x);c+=uA*.10*(1.-e)*m.a+uB*.08*(1.-e)*step(.5,1.-vUv.x);float sd=(vUv.x+vUv.y*.6-uSj)*6.;c+=uSc*exp(-sd*sd)*(.16+.55*dot(m.rgb,vec3(.33)))*(1.15-dot(m.rgb,vec3(.33)))*1.5;c+=m.rgb*vec3(1.,.62,.28)*uFire.w*.35;gl_FragColor=vec4(c*m.a,m.a)*uO;}`, { uSj: { value: -9 }, uSc: { value: new T.Vector3() }, uMap: { value: tex }, uO: { value: 1 }, uSh: { value: 0 }, uCap: { value: 0 }, uLow: { value: 0 } }, { side: T.DoubleSide, depthWrite: true }); }
+export function photoMat(tex) { return mat(`uniform sampler2D uMap;uniform float uO,uSh,uCap,uLow,uSj,uGl;uniform vec3 uSc;void main(){vec4 m=texture2D(uMap,vUv);if(m.a<.01||vUv.y>1.-uCap||vUv.y<uLow)discard;vec3 c=m.rgb*(.94+uFlash*.35);c*=mix(1.,smoothstep(-.05,.35,vUv.y),uSh);float e=smoothstep(.0,.5,vUv.x)*smoothstep(1.,.5,vUv.x);c+=uA*.10*(1.-e)*m.a+uB*.08*(1.-e)*step(.5,1.-vUv.x);float lu=dot(m.rgb,vec3(.33)),gb=pow(1.-vUv.y,1.6);c+=uGl*(vec3(.16,.44,1.)*(.16+gb*.85)*(.35+.65*lu)+vec3(.5,.75,1.)*gb*gb*.38*lu);float sd=(vUv.x+vUv.y*.6-uSj)*6.;c+=uSc*exp(-sd*sd)*(.16+.55*dot(m.rgb,vec3(.33)))*(1.15-dot(m.rgb,vec3(.33)))*1.5;c+=m.rgb*vec3(1.,.62,.28)*uFire.w*.35;gl_FragColor=vec4(c*m.a,m.a)*uO;}`, { uGl: { value: 0 }, uSj: { value: -9 }, uSc: { value: new T.Vector3() }, uMap: { value: tex }, uO: { value: 1 }, uSh: { value: 0 }, uCap: { value: 0 }, uLow: { value: 0 } }, { side: T.DoubleSide, depthWrite: true }); }
 /** gdje je grlo na slici boce: [sredina, širina] u dijelovima širine slike, na visini v (0 = vrh) */
 export function grlo(tex, v) {
   try { const i = tex.image, w = 200, c = document.createElement('canvas'); c.width = w; c.height = 1; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, i.naturalHeight * v, i.naturalWidth, 1, 0, 0, w, 1); const d = x.getImageData(0, 0, w, 1).data; let a = -1, b = -1; for (let k = 0; k < w; k++) if (d[k * 4 + 3] > 110) { if (a < 0) a = k; b = k; } if (a >= 0) return [(a + b + 1) / 2 / w, (b - a + 1) / w]; } catch (e) { } return [.5, .3];
@@ -163,6 +163,9 @@ export const flameMat = () => mat(`uniform float uO,uSeed;void main(){vec2 p=vUv
   float d=smoothstep(w,w*.25,abs(p.x));float k=d*smoothstep(1.,.45,p.y+n*.28);vec3 c=mix(vec3(.16,.32,1.)*.8,vec3(1.,.50,.10),smoothstep(.04,.34,p.y));c=mix(c,vec3(1.,.93,.62),pow(k,2.4)*smoothstep(.02,.3,p.y));gl_FragColor=vec4(c*k,k*.15)*uO;}`, { uO: { value: 1 }, uSeed: { value: 0 } }, { side: T.DoubleSide });
 export const smokeMat = (c = '#ffffff') => mat(`uniform float uO,uSeed;uniform vec3 uBase;void main(){vec2 p=vUv*2.-1.;float r=length(p*vec2(1.,.9));float n=fbm(vec3(p*1.5+vec2(0.,-uT*.35),uSeed+uT*.12));float a=smoothstep(1.,.1,r)*smoothstep(.36,.75,n)*uO;gl_FragColor=vec4(uBase*a,a*.7);}`, { uO: { value: 1 }, uSeed: { value: 0 }, uBase: { value: v3c(c) } }, { side: T.DoubleSide });
 
+/** prašina i iskre nikad ne lebde uz samu čašu, jer tamo izgledaju kao mjehurići koji izlaze pored nje: 0 uz čašu, 1 dalje od nje.
+    L = čaše [x, z, polumjer, visina], az = koliko je kamera okrenuta */
+export function daleko(x, y, z, L, az = 0) { let k = 1; const c = Math.cos(az), s = Math.sin(az); for (const [gx, gz, r, h] of L) if (y < h + 1.2) k = Math.min(k, Math.max(smooth(seg(Math.abs((x - gx) * c - (z - gz) * s), r + .35, r + 1.0)), smooth(seg(y, h + .5, h + 1.2)))); return k; }
 /* ---------- čestice ---------- */
 export class Dots extends T.Points {
   constructor(n, add = true) {
@@ -174,7 +177,9 @@ export class Dots extends T.Points {
     this.n = n; this.frustumCulled = false; this.i = 0;
   }
   begin() { this.i = 0; return this; }
-  put(x, y, z, s, r, g, b, a) { const i = this.i++; if (i >= this.n) return; const A = this.geometry.attributes; A.position.setXYZ(i, x, y, z); A.aC.setXYZW(i, r, g, b, a); A.aS.setX(i, s); }
+  /** cuva = [čaše, okret kamere]: čestice izvan čaše ne smiju lebdjeti uz nju; putU je za mjehuriće u čaši */
+  put(x, y, z, s, r, g, b, a) { this.putU(x, y, z, s, r, g, b, this.cuva && s < .5 ? a * daleko(x, y, z, this.cuva[0], this.cuva[1]) : a); }
+  putU(x, y, z, s, r, g, b, a) { const i = this.i++; if (i >= this.n) return; const A = this.geometry.attributes; A.position.setXYZ(i, x, y, z); A.aC.setXYZW(i, r, g, b, a); A.aS.setX(i, s); }
   end() { const A = this.geometry.attributes; for (let i = this.i; i < this.n; i++) { A.aC.setW(i, 0); A.aS.setX(i, 0); } A.position.needsUpdate = A.aC.needsUpdate = A.aS.needsUpdate = true; }
 }
 

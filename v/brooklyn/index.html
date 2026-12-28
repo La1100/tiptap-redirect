@@ -5239,7 +5239,7 @@ html .b{font-size:12px}
    Ako mobitel nema WebGL ili se datoteka ne učita, ostaju dosadašnji crteži. */
 (function () {
   'use strict';
-  const SRC = '/v/bar/bar3d.f5d9a452e1.js', RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SRC = '/v/bar/bar3d.e70342d4a9.js', RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ok = (() => { try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return false; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; } })();
   const net = navigator.connection || {};
   if (!ok || net.saveData || /2g/.test(net.effectiveType || '') || (navigator.deviceMemory || 4) < 1) return;   // štednja podataka, jako spora veza ili jako slab mobitel: ostaju crteži
