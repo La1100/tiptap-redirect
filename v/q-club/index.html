@@ -6725,7 +6725,16 @@ html .b{font-size:12px}
   const L = lg => (lg || (M() && M().lang)) === 'en' ? 'en' : 'hr';
   const tx = lg => T[L(lg)];
   const buzz = p => { try { window.TT && TT.buzz && TT.buzz(p); } catch (e) { } };
-  const hit = e => { try { window.TTX && TTX.hit && TTX.hit(e); } catch (e2) { } };
+  /* ocjena se upisuje odmah i preživi odlazak na Google (keepalive); red čekanja cjenika šalje tek nakon 4 s */
+  let red = [];
+  const hit = e => {
+    if (!window.TT || TT.mode !== 'live') { try { TTX.hit(e); } catch (e2) { } return; }
+    if (red.push(e) > 1) return;
+    Promise.resolve().then(() => {
+      const ev = red; red = [];
+      try { fetch('/api/' + V.venue + '/hit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ev }), keepalive: true, cache: 'no-store' }).catch(() => { }); } catch (e2) { }
+    });
+  };
   const table = () => { try { return (window.TTX && TTX.table && TTX.table()) || ''; } catch (e) { return ''; } };
   const toast = m => { try { M() && M().toast(m); } catch (e) { } };
 
