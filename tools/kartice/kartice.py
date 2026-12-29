@@ -6,7 +6,7 @@ import uharfbuzz as hb, segno, cairosvg
 from pypdf import PdfWriter, PdfReader
 from pypdf.generic import RectangleObject
 D = os.path.dirname(os.path.abspath(__file__))
-S, R, B = 80, 21, 3
+S, R, B, RUB = 80, 21, 3, 8   # RUB = bijeli rub ispod kartice s oznakom
 
 _f = {}
 def font(ime, w):
@@ -39,12 +39,27 @@ def logo(v, x, y, w=None, h=None, boja='#fff', sidro='l'):
     u = re.sub(r'^<svg[^>]*>|</svg>$', '', s).replace('currentColor', boja)
     return f'<g transform="translate({x:.3f} {y:.3f}) scale({k:.5f}) translate({-vb[0]} {-vb[1]})">{u}</g>'
 
-def qr(url, desno, dolje, tamno, svijetlo, t=14):
-    """tamni kod na svijetloj pločici: čitaju ga i stariji mobiteli (zlatni kod na crnom neki ne čitaju)"""
-    M = [list(r) for r in segno.make(url, error='m', micro=False, boost_error=False).matrix]; n = len(M); m = t / (n + 6)
-    x, y = desno - t, dolje - t
-    d = ''.join(f'M{x + (3 + a) * m:.3f} {y + (3 + r) * m:.3f}h{z * m:.3f}v{m:.3f}h{-z * m:.3f}z' for r in range(n) for a, z in nizovi(M[r]))
-    return f'<rect x="{x:.3f}" y="{y:.3f}" width="{t:.3f}" height="{t:.3f}" rx="1.3" fill="{svijetlo}"/><path d="{d}" fill="{tamno}"/>', x, t
+def qr(url, desno, dolje, boja, t=11.6):
+    """kod u boji kartice na tamnoj podlozi, kao na Larijevoj slici (malo veći radi čitanja)"""
+    M = [list(r) for r in segno.make(url, error='m', micro=False, boost_error=False).matrix]; n = len(M); m = t / n
+    x, y = desno - t, dolje - t; e = .012   # mrvica preklopa da se ne vide spojevi redova
+    d = ''.join(f'M{x + a * m:.3f} {y + r * m - e:.3f}h{z * m:.3f}v{m + 2 * e:.3f}h{-z * m:.3f}z' for r in range(n) for a, z in nizovi(M[r]))
+    return f'<path d="{d}" fill="{boja}"/>', x, t
+
+def most(x, y, w, boja):
+    """osječki pješački most iz profila: viseći most jednog raspona, dva pilona, kose vješaljke (structurae.net, Osijek Footbridge).
+    x = lijevi rub, y = razina vode; visina je malo naglašena da crtež bude čitljiv."""
+    a, b, vrh = x + w * .13, x + w * .87, y - 10.6; sr, pol = x + w / 2, (b - a) / 2
+    hod = lambda q: y - 2.3 - .75 * (1 - ((q - sr) / (w / 2)) ** 2)            # hodnik, blago izbočen
+    uze = lambda q: hod(sr) - .75 + (vrh - hod(sr) + .75) * ((q - sr) / pol) ** 2   # nosivo uže
+    linija = lambda f, p, k, n=40: 'M' + 'L'.join(f'{p + (k - p) * i / n:.3f} {f(p + (k - p) * i / n):.3f}' for i in range(n + 1))
+    N = 17; k = (b - a) / N
+    vj = ''.join(f'M{a + i * k:.3f} {hod(a + i * k):.3f}L{a + (i + .5) * k:.3f} {uze(a + (i + .5) * k):.3f}L{a + (i + 1) * k:.3f} {hod(a + (i + 1) * k):.3f}' for i in range(N))
+    pil = ''.join(f'M{q - .5} {y - .5}L{q - .24} {vrh}H{q + .24}L{q + .5} {y - .5}Z' for q in (a, b))
+    voda = lambda yy, p, k: f'M{p} {yy}' + ''.join(f'q.75 -.55 1.5 0t1.5 0' for _ in range(int((k - p) / 3)))
+    return (f'<g fill="none" stroke="{boja}" stroke-linecap="round" stroke-linejoin="round"><path d="{vj}" stroke-width=".17" stroke-opacity=".85"/>'
+            f'<path d="{linija(uze, a, b)}M{a} {vrh}L{x} {hod(x):.3f}M{b} {vrh}L{x + w} {hod(x + w):.3f}" stroke-width=".32"/><path d="{linija(hod, x - .6, x + w + .6)}" stroke-width=".55"/>'
+            f'<path d="{voda(y + .9, x + 1.5, x + w - 1)}{voda(y + 2.2, x + 7, x + w - 6)}" stroke-width=".26" stroke-opacity=".6"/></g><path d="{pil}" fill="{boja}"/>')
 
 def nizovi(r):
     o = []; a = None
@@ -58,10 +73,10 @@ def valovi(x, y, k, boja, kut=0, tocka=True):
     return f'<g transform="translate({x} {y}) rotate({kut}) scale({k})" fill="none" stroke="{boja}" stroke-width=".62" stroke-linecap="round">{p}' + (f'<circle r=".62" fill="{boja}" stroke="none"/>' if tocka else '') + '</g>'
 
 LOK = {
- 'q-club':   dict(poz=('#1b1c23', '#101014', '#0a0a0c'), sv='#f3f2f7', akc='#d9d8e2', sit='#a9a4b4', plo='#ece9f4', tam='#101014', disk='#1a1b21'),
- 'brooklyn': dict(poz=('#662a1f', '#4a1c14', '#2f100b'), sv='#f8ecd9', akc='#f0cf9a', sit='#d9c3ae', plo='#f3dcb4', tam='#2f100b', disk='#35100c'),
- 'kafanica': dict(poz=('#2b1b10', '#1c110b', '#100a06'), sv='#f5ead6', akc='#d3a75c', sit='#cdbfa9', plo='#e6c68a', tam='#1a0f08'),
- 'bure-bar': dict(poz=('#2a1b0e', '#1a110a', '#0e0905'), sv='#f5ead6', akc='#d9a548', sit='#cdbfa9', plo='#e8c47e', tam='#1a0f06'),
+ 'q-club':   dict(poz=('#1b1c23', '#101014', '#0a0a0c'), sv='#f3f2f7', akc='#d9d8e2', sit='#a9a4b4', disk='#1a1b21'),
+ 'brooklyn': dict(poz=('#662a1f', '#4a1c14', '#2f100b'), sv='#f8ecd9', akc='#f0cf9a', sit='#d9c3ae', disk='#35100c'),
+ 'kafanica': dict(poz=('#2b1b10', '#1c110b', '#100a06'), sv='#f5ead6', akc='#d3a75c', sit='#cdbfa9'),
+ 'bure-bar': dict(poz=('#2a1b0e', '#1a110a', '#0e0905'), sv='#f5ead6', akc='#d9a548', sit='#cdbfa9'),
 }
 
 def kartica(v, kod, broj, natpis, url):
@@ -74,11 +89,11 @@ def kartica(v, kod, broj, natpis, url):
         A(logo(v, 9, 6.9, w=34, boja='#f3d9ab') if v == 'brooklyn' else logo_q())
         A(tekst('Prisloni', 8.7, 35.5, 6.5, w=700, boja=c['sv'])); A(tekst('mobitel', 8.7, 42.6, 6.5, w=700, boja=c['sv']))
         A(tekst('Tap your phone', 8.9, 47.9, 2.7, w=500, boja=c['sit']))
-        X, Y = 58.2, 38.2
-        A(f'<circle cx="{X}" cy="{Y}" r="14.6" fill="none" stroke="{c["akc"]}" stroke-width=".22" stroke-opacity=".5"/><circle cx="{X}" cy="{Y}" r="12.3" fill="{c["poz"][2]}" fill-opacity=".55"/><circle cx="{X}" cy="{Y}" r="11.4" fill="{c["disk"]}" stroke="{c["akc"]}" stroke-width=".32"/>')
+        X, Y = 58.2, 39.1
+        A(f'<circle cx="{X}" cy="{Y}" r="14.9" fill="none" stroke="{c["akc"]}" stroke-width=".22" stroke-opacity=".5"/><circle cx="{X}" cy="{Y}" r="12.3" fill="{c["poz"][2]}" fill-opacity=".55"/><circle cx="{X}" cy="{Y}" r="11.4" fill="{c["disk"]}" stroke="{c["akc"]}" stroke-width=".32"/>')
         A(f'<g transform="translate({X - 1.1} {Y + 1.4}) rotate(-15)" fill="none" stroke="{c["sv"]}" stroke-width=".55" stroke-linecap="round"><rect x="-3.1" y="-5.4" width="6.2" height="10.8" rx="1.35"/><path d="M-1 -4H1"/></g>')
         A(valovi(X + .6, Y - 4.6, 1.25, c['akc'], -45, False))
-        lx, by, ly, dx = 8.8, 67.9, 72, 70.6
+        lx, by, ly, dx = 8.8, 68, 72, 71
         A(tekst('tiptap', 40, 77, 2.1, w=700, boja=c['akc'], sidro='c', op=.85))
     else:
         i, r = 4.1, R - 4.1; e = S - i; g = 5.6
@@ -88,17 +103,17 @@ def kartica(v, kod, broj, natpis, url):
         A(valovi(38.6, 33.6, .62, c['akc']))
         A(tekst('Prisloni mobitel', 40, 43.3, 8.1, ime='BigShouldersDisplay', w=800, boja=c['sv'], sidro='c') if v == 'bure-bar' else tekst('Prisloni mobitel', 40, 43.2, 6.2, ime='PlayfairDisplay', w=700, boja=c['sv'], sidro='c'))
         A(tekst('Tap your phone', 40, 48.1, 2.7, w=500, boja=c['sit'], sidro='c'))
-        lx, by, ly, dx = 11.2, 66, 70, 68.8
+        lx, by, ly, dx = 11.2, 66, 70, 69
         A(tekst('tiptap', 40, e + .7, 2.1, w=700, boja=c['akc'], sidro='c'))
-    q, qx, qt = qr(url, dx, by + .4, c['tam'], c['plo']); A(q)
-    rijec = len(broj) > 3   # Šank, Cjenik: manje, da slovo j ne dira red ispod
-    A(tekst(broj, lx, by - .9 * rijec, 9.6 if rijec else br['vel'], ime=br['ime'], w=br['w'], boja=c['sv'], sirina=qx - lx - 5))
+    q, qx, qt = qr(url, dx, by + .5, c['akc']); A(q)
+    if broj: A(tekst(broj, lx, by, br['vel'] * (.62 if broj == 'Šank' else 1), ime=br['ime'], w=br['w'], boja=c['sv'], sirina=qx - lx - 5))
+    else: A(most(lx + .6, by + .6, 40.5, c['akc']))
     if natpis: A(tekst(natpis, lx + .1, ly, 2.5, w=700, boja=c['akc'], razmak=.2))
     A(tekst('Skeniraj', qx + qt / 2, ly, 2.5, w=700, boja=c['akc'], sidro='c'))
-    # kod kartice sitno, uspravno uz QR
-    A(f'<g transform="translate({qx - 1.1:.3f} {by + .4:.3f}) rotate(-90)">' + tekst(kod, 0, 0, 1.7, w=600, boja=c['akc'], razmak=.15, op=.9) + '</g>')
-    W = S + 2 * B
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}mm" height="{W}mm" viewBox="-{B} -{B} {W} {W}">{"".join(o)}</svg>'
+    # oznaka za uparivanje čipa: na bijelom rubu stranice, izvan reza i napusta (na kartici se ne tiska)
+    W = S + 2 * B; A(f'<rect x="-{B}" y="{S + B}" width="{W}" height="{RUB}" fill="#fff"/>' + tekst(kod, -B + 1, S + B + 5.6, 4, w=800, boja='#000')
+      + tekst(url, W - B - 1, S + B + 3.4, 2.3, w=600, boja='#000', sidro='r') + tekst('Not printed: outside the cut line, for NFC pairing only', W - B - 1, S + B + 6.6, 1.9, w=500, boja='#000', sidro='r'))
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}mm" height="{W + RUB}mm" viewBox="-{B} -{B} {W} {W + RUB}">{"".join(o)}</svg>'
 
 def logo_q():
     return logo('q-club', *Q_LOGO, boja='#f3f2f7')
@@ -110,16 +125,15 @@ IME = {'q-club': 'Q Club', 'kafanica': 'Kafanica', 'bure-bar': 'Bure Bar', 'broo
 KODOVI = {'q-club': (1, 80), 'kafanica': (81, 130), 'bure-bar': (131, 180), 'brooklyn': (181, 220)}
 STOLOVI = {'q-club': [n for n in range(1, 51) if n not in (28, 30)] + ['46B', 'VIP'], 'kafanica': list(range(1, 36)),
            'bure-bar': list(range(1, 32))}   # Brooklyn nema brojeva stolova (Lario, 29. 12.)
-# bez broja (rezerva i cijeli Brooklyn) u kutu piše ime lokala, a ispod "Cjenik"
+# rezerva nosi broj 00, a Brooklyn umjesto broja crtež osječkog mosta (Lario, 29. 12.)
 
 def popis():
     """lokal -> [(kod, veliki natpis, mali natpis, stol ili '', rezerva?)], redom po kodovima"""
     P = {}
     for v, (a, z) in KODOVI.items():
-        ime = (IME[v], 'Cjenik', '')
-        if v not in STOLOVI: P[v] = [(f'BHT{n:03d}', *ime, False) for n in range(a, z + 1)]; continue
+        if v not in STOLOVI: P[v] = [(f'BHT{n:03d}', '', '', '', False) for n in range(a, z + 1)]; continue
         l = [(f'{n:02d}' if isinstance(n, int) else n, 'Broj stola' if n != 'VIP' else 'Stol', str(n), False) for n in STOLOVI[v]] + [('Šank', '', '', False)]
-        l += [(*ime, True)] * (z - a + 1 - len(l)); assert len(l) == z - a + 1, v
+        l += [('00', 'Broj stola', '', True)] * (z - a + 1 - len(l)); assert len(l) == z - a + 1, v
         P[v] = [(f'BHT{a + i:03d}', *k) for i, k in enumerate(l)]
     return P
 
@@ -128,19 +142,17 @@ def u_pdf(svgi, put):
     w = PdfWriter(); mm = 72 / 25.4
     for s in svgi:
         p = PdfReader(io.BytesIO(cairosvg.svg2pdf(bytestring=s.encode()))).pages[0]; H = float(p.mediabox.height); W = float(p.mediabox.width)
-        t = RectangleObject([B * mm, H - (B + S) * mm, (B + S) * mm, H - B * mm]); p.trimbox = t; p.bleedbox = RectangleObject([0, 0, W, H]); w.add_page(p)
+        t = RectangleObject([B * mm, H - (B + S) * mm, (B + S) * mm, H - B * mm]); p.trimbox = t; p.bleedbox = RectangleObject([0, H - (S + 2 * B) * mm, W, H]); w.add_page(p)
     w.compress_identical_objects(); w.write(put)
 
 if __name__ == '__main__':
     I = sys.argv[1]; os.makedirs(I, exist_ok=True); W = S + 2 * B
     from openpyxl import Workbook
     from openpyxl.styles import Font
-    x = Workbook(); t = x.active; t.title = 'Cards'; t.append(['Code (printed)', 'Link (QR code and NFC chip)', 'Venue', 'Printed in the corner', 'PDF file', 'Page'])
+    x = Workbook(); t = x.active; t.title = 'Cards'; t.append(['Code', 'Link (QR code and NFC chip)', 'Venue', 'Printed in the corner', 'PDF file', 'Page'])
     for v, l in popis().items():
-        for f, d in ((v, [k for k in l if not k[4]]), (v + '-spare', [k for k in l if k[4]])):
-            if not d: continue
-            u_pdf([kartica(v, k[0], k[1], k[2], BAZA + k[0]) for k in d], f'{I}/{f}.pdf'); print(f, len(d))
-            for n, k in enumerate(d, 1): t.append([k[0], BAZA + k[0], IME[v], k[1], f + '.pdf', n])
+        u_pdf([kartica(v, k[0], k[1], k[2], BAZA + k[0]) for k in l], f'{I}/{v}.pdf'); print(v, len(l))
+        for n, k in enumerate(l, 1): t.append([k[0], BAZA + k[0], IME[v], ('00 (spare)' if k[4] else k[1]) or 'Bridge drawing', v + '.pdf', n])
     for c in t[1]: c.font = Font(bold=True)
     for k, w in zip('ABCDEF', (15, 40, 12, 21, 20, 7)): t.column_dimensions[k].width = w
     t.freeze_panes = 'A2'; x.save(f'{I}/card-list-220.xlsx')
