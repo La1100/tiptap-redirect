@@ -130,7 +130,7 @@ def kartica(v, kod, broj, natpis, url):
     # jednako visoke i prirodno razmaknute, a natpis se razmakom slova prilagodi širini broja.
     NV = 2.5; a, b = tinta(broj, br['vel'], br['ime'], br['w']) if broj else (0, 0); n0, n1 = tinta('Broj stola', NV)
     blok = min(max(b - a, n1 - n0 + .2), 15.4)
-    if broj: A(lijevo(broj, lx, by, br['vel'], sirina=blok, ime=br['ime'], w=br['w'], boja=c['sv']))
+    if broj: A(lijevo(broj, lx, by, br['vel'], sirina=blok if natpis else None, ime=br['ime'], w=br['w'], boja=c['sv']))
     else: A(most(lx + .3, by + .8, 40.5, c['akc']))
     if natpis: A(lijevo(natpis, lx, ly, NV, w=700, boja=c['akc'], **(dict(sirina=blok) if natpis == 'Broj stola' else dict(razmak=.2))))
     A(tekst('Skeniraj', qx + qt / 2, ly, NV, w=700, boja=c['akc'], sidro='c'))
@@ -156,7 +156,7 @@ def popis():
     P = {}
     for v, (a, z) in KODOVI.items():
         if v not in STOLOVI: P[v] = [(f'BHT{n:03d}', '', '', '', False) for n in range(a, z + 1)]; continue
-        l = [(f'{n:02d}' if isinstance(n, int) else n, 'Broj stola' if n != 'VIP' else 'Stol', str(n), False) for n in STOLOVI[v]] + [('Šank', '', '', False)]
+        l = [(f'{n:02d}' if isinstance(n, int) else n, 'Broj stola' if n != 'VIP' else '', str(n), False) for n in STOLOVI[v]] + [('BAR', '', '', False)]
         l += [('00', 'Broj stola', '', True)] * (z - a + 1 - len(l)); assert len(l) == z - a + 1, v
         P[v] = [(f'BHT{a + i:03d}', *k) for i, k in enumerate(l)]
     return P
