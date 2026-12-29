@@ -109,7 +109,7 @@ def kartica(v, kod, broj, natpis, url):
         A(logo(v, 9, 6.9, w=34, boja='#f3d9ab') if v == 'brooklyn' else logo_q())
         A(lijevo('Prisloni', LX, 35.5, 6.5, w=700, boja=c['sv'])); A(lijevo('mobitel', LX, 42.6, 6.5, w=700, boja=c['sv']))
         A(lijevo('Tap your phone', LX, 47.9, 2.7, w=500, boja=c['sit']))
-        X, Y = 58.2, 39.1
+        X, Y = 59.8, 34.8
         A(f'<circle cx="{X}" cy="{Y}" r="14.9" fill="none" stroke="{c["akc"]}" stroke-width=".22" stroke-opacity=".5"/><circle cx="{X}" cy="{Y}" r="12.3" fill="{c["poz"][2]}" fill-opacity=".55"/><circle cx="{X}" cy="{Y}" r="11.4" fill="{c["disk"]}" stroke="{c["akc"]}" stroke-width=".32"/>')
         A(f'<g transform="translate({X - 1.1} {Y + 1.4}) rotate(-15)" fill="none" stroke="{c["sv"]}" stroke-width=".55" stroke-linecap="round"><rect x="-3.1" y="-5.4" width="6.2" height="10.8" rx="1.35"/><path d="M-1 -4H1"/></g>')
         A(valovi(X + .6, Y - 4.6, 1.25, c['akc'], -45, False))
@@ -130,7 +130,9 @@ def kartica(v, kod, broj, natpis, url):
     # jednako visoke i prirodno razmaknute, a natpis se razmakom slova prilagodi širini broja.
     NV = 2.5; a, b = tinta(broj, br['vel'], br['ime'], br['w']) if broj else (0, 0); n0, n1 = tinta('Broj stola', NV)
     blok = min(max(b - a, n1 - n0 + .2), 15.4)
-    if broj: A(lijevo(broj, lx, by, br['vel'], sirina=blok if natpis else None, ime=br['ime'], w=br['w'], boja=c['sv']))
+    # šank je nenametljiv: manja, tanja i razmaknuta slova u boji natpisa (Lario, 29. 12.)
+    if broj == 'BAR': A(lijevo(broj, lx, by, 5.4, ime='PlayfairDisplay-Italic' if v == 'kafanica' else 'Manrope', w=600, boja=c['akc'], razmak=.7, op=.9))
+    elif broj: A(lijevo(broj, lx, by, br['vel'], sirina=blok if natpis else None, ime=br['ime'], w=br['w'], boja=c['sv']))
     else: A(most(lx + .3, by + .8, 40.5, c['akc']))
     if natpis: A(lijevo(natpis, lx, ly, NV, w=700, boja=c['akc'], **(dict(sirina=blok) if natpis == 'Broj stola' else dict(razmak=.2))))
     A(tekst('Skeniraj', qx + qt / 2, ly, NV, w=700, boja=c['akc'], sidro='c'))
