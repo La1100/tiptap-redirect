@@ -88,9 +88,13 @@ def nizovi(r):
         if not v and a is not None: o.append((a, i - a)); a = None
     return o
 
-def valovi(x, y, k, boja, kut=0, tocka=True):
-    p = ''.join(f'<path d="M{r * .707:.3f} {-r * .707:.3f}A{r} {r} 0 0 1 {r * .707:.3f} {r * .707:.3f}" stroke-opacity="{o}"/>' for r, o in ((1.5, 1), (2.6, 1 if tocka else .8), (3.7, 1 if tocka else .6)))
-    return f'<g transform="translate({x} {y}) rotate({kut}) scale({k})" fill="none" stroke="{boja}" stroke-width=".62" stroke-linecap="round">{p}' + (f'<circle r=".62" fill="{boja}" stroke="none"/>' if tocka else '') + '</g>'
+def valovi(x, y, k, boja, kut=0, tocka=True, w=.62):
+    """lukovi signala kao ispunjeni oblici (bez debljine linije), s oblim krajevima"""
+    q, h = .5 ** .5, w / 2; o = ''
+    for r, op in ((1.5, 1), (2.6, 1 if tocka else .8), (3.7, 1 if tocka else .6)):
+        a, b = (r + h) * q, (r - h) * q
+        o += f'<path d="M{a:.3f} {-a:.3f}A{r + h:.3f} {r + h:.3f} 0 0 1 {a:.3f} {a:.3f}A{h} {h} 0 0 1 {b:.3f} {b:.3f}A{r - h:.3f} {r - h:.3f} 0 0 0 {b:.3f} {-b:.3f}A{h} {h} 0 0 1 {a:.3f} {-a:.3f}Z" fill-opacity="{op}"/>'
+    return f'<g transform="translate({x} {y}) rotate({kut}) scale({k})" fill="{boja}">{o}' + ('<circle r=".62"/>' if tocka else '') + '</g>'
 
 LOK = {
  'q-club':   dict(poz=('#1b1c23', '#101014', '#0a0a0c'), sv='#f3f2f7', akc='#d9d8e2', sit='#a9a4b4', disk='#1a1b21'),
@@ -99,11 +103,21 @@ LOK = {
  'bure-bar': dict(poz=('#2a1b0e', '#1a110a', '#0e0905'), sv='#f5ead6', akc='#d9a548', sit='#cdbfa9'),
 }
 
+def pozadina(boje, cx, cy, r=58, N=232):
+    """prijelaz boje kao krugovi jedan na drugom, svaki najviše jednu nijansu svjetliji. Namjerno bez PDF prijelaza (shading):
+    MuPDF na 635 dpi kroz njegovo središte nacrta tanku svijetlu crtu, a ne znamo čime tvornica tiska."""
+    rgb = [[int(b[i:i + 2], 16) for i in (1, 3, 5)] for b in boje]; o = []; zad = None
+    for n in range(N, -1, -1):
+        t = n / N; a, b, u = (rgb[0], rgb[1], t / .6) if t <= .6 else (rgb[1], rgb[2], (t - .6) / .4)
+        h = '#%02x%02x%02x' % tuple(round(x + (y - x) * u) for x, y in zip(a, b))
+        if h == zad: continue
+        zad = h; o.append(f'<circle cx="{cx}" cy="{cy}" r="{(n + .5) * r / N:.2f}" fill="{h}"/>' if n < N else f'<rect x="-{B + 1}" y="-{B + 1}" width="{S + 2 * B + 2}" height="{S + 2 * B + 2}" fill="{h}"/>')
+    return ''.join(o)
+
 def kartica(v, kod, broj, natpis, url):
     c = LOK[v]; o = []; A = o.append; r1 = v in ('q-club', 'brooklyn')
     cx, cy = (40, 26) if r1 else (40, 34)
-    A(f'<defs><radialGradient id="g" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="58"><stop offset="0" stop-color="{c["poz"][0]}"/><stop offset=".6" stop-color="{c["poz"][1]}"/><stop offset="1" stop-color="{c["poz"][2]}"/></radialGradient></defs>')
-    A(f'<rect x="-{B}" y="-{B}" width="{S + 2 * B}" height="{S + 2 * B}" fill="url(#g)"/>')
+    A(pozadina(c['poz'], cx, cy))
     br = dict(ime='PlayfairDisplay-Italic', w=800, vel=12.5) if v in ('brooklyn', 'kafanica') else dict(ime='Manrope', w=800, vel=12.4)
     if r1:
         A(logo(v, 9, 6.9, w=34, boja='#f3d9ab') if v == 'brooklyn' else logo_q())
@@ -153,12 +167,15 @@ STOLOVI = {'q-club': [n for n in range(1, 51) if n not in (28, 30)] + ['46B', 'V
            'bure-bar': list(range(1, 32))}   # Brooklyn nema brojeva stolova (Lario, 29. 12.)
 # rezerva nosi broj 00, a Brooklyn umjesto broja crtež osječkog mosta (Lario, 29. 12.)
 
+# koliko BAR kartica ima lokal (ostatak do pune serije je rezerva 00); nakon promjene: kartice.py, provjera.py, adrese.py
+BAR = {'q-club': 10, 'kafanica': 6, 'bure-bar': 6}
+
 def popis():
     """lokal -> [(kod, veliki natpis, mali natpis, stol ili '', rezerva?)], redom po kodovima"""
     P = {}
     for v, (a, z) in KODOVI.items():
         if v not in STOLOVI: P[v] = [(f'BHT{n:03d}', '', '', '', False) for n in range(a, z + 1)]; continue
-        l = [(f'{n:02d}' if isinstance(n, int) else n, 'Broj stola' if n != 'VIP' else '', str(n), False) for n in STOLOVI[v]] + [('BAR', '', '', False)]
+        l = [(f'{n:02d}' if isinstance(n, int) else n, 'Broj stola' if n != 'VIP' else '', str(n), False) for n in STOLOVI[v]] + [('BAR', '', '', False)] * BAR[v]
         l += [('00', 'Broj stola', '', True)] * (z - a + 1 - len(l)); assert len(l) == z - a + 1, v
         P[v] = [(f'BHT{a + i:03d}', *k) for i, k in enumerate(l)]
     return P

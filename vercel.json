@@ -357,6 +357,51 @@
       "permanent": false
     },
     {
+      "source": "/:b([bB][hH][tT])052",
+      "destination": "/v/q-club",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])053",
+      "destination": "/v/q-club",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])054",
+      "destination": "/v/q-club",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])055",
+      "destination": "/v/q-club",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])056",
+      "destination": "/v/q-club",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])057",
+      "destination": "/v/q-club",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])058",
+      "destination": "/v/q-club",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])059",
+      "destination": "/v/q-club",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])060",
+      "destination": "/v/q-club",
+      "permanent": false
+    },
+    {
       "source": "/:b([bB][hH][tT])081",
       "destination": "/v/kafanica?stol=1",
       "permanent": false
@@ -537,6 +582,31 @@
       "permanent": false
     },
     {
+      "source": "/:b([bB][hH][tT])117",
+      "destination": "/v/kafanica",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])118",
+      "destination": "/v/kafanica",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])119",
+      "destination": "/v/kafanica",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])120",
+      "destination": "/v/kafanica",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])121",
+      "destination": "/v/kafanica",
+      "permanent": false
+    },
+    {
       "source": "/:b([bB][hH][tT])131",
       "destination": "/v/bure-bar?stol=1",
       "permanent": false
@@ -693,6 +763,31 @@
     },
     {
       "source": "/:b([bB][hH][tT])162",
+      "destination": "/v/bure-bar",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])163",
+      "destination": "/v/bure-bar",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])164",
+      "destination": "/v/bure-bar",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])165",
+      "destination": "/v/bure-bar",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])166",
+      "destination": "/v/bure-bar",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])167",
       "destination": "/v/bure-bar",
       "permanent": false
     },
