@@ -2,7 +2,12 @@ module.exports = async (req, res) => {
   const { code } = req.query;
 
   const SHEET_CSV_URL = process.env.SHEET_CSV_URL;
-  const FALLBACK_URL = 'https://tiptapreviews.com';
+  // BHT kartice BHT001–BHT220: rezervne kartice vode na cjenik svog lokala dok im se u tablici ne upiše stol
+  // (stolovi su u vercel.json, izrada: tools/kartice)
+  const bht = /^bht(\d{3})$/i.exec(String(code || ''));
+  const n = bht ? +bht[1] : 0;
+  const lokal = n < 1 || n > 220 ? '' : n <= 80 ? 'q-club' : n <= 130 ? 'kafanica' : n <= 180 ? 'bure-bar' : 'brooklyn';
+  const FALLBACK_URL = 'https://tiptapreviews.com' + (lokal && '/v/' + lokal);
 
   if (!code) {
     res.writeHead(302, { Location: FALLBACK_URL });

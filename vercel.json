@@ -100,6 +100,801 @@
       "source": "/:k([kK])/:l([bB])",
       "destination": "/v/bure-bar",
       "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])001",
+      "destination": "/v/q-club?stol=1",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])002",
+      "destination": "/v/q-club?stol=2",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])003",
+      "destination": "/v/q-club?stol=3",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])004",
+      "destination": "/v/q-club?stol=4",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])005",
+      "destination": "/v/q-club?stol=5",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])006",
+      "destination": "/v/q-club?stol=6",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])007",
+      "destination": "/v/q-club?stol=7",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])008",
+      "destination": "/v/q-club?stol=8",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])009",
+      "destination": "/v/q-club?stol=9",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])010",
+      "destination": "/v/q-club?stol=10",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])011",
+      "destination": "/v/q-club?stol=11",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])012",
+      "destination": "/v/q-club?stol=12",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])013",
+      "destination": "/v/q-club?stol=13",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])014",
+      "destination": "/v/q-club?stol=14",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])015",
+      "destination": "/v/q-club?stol=15",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])016",
+      "destination": "/v/q-club?stol=16",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])017",
+      "destination": "/v/q-club?stol=17",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])018",
+      "destination": "/v/q-club?stol=18",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])019",
+      "destination": "/v/q-club?stol=19",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])020",
+      "destination": "/v/q-club?stol=20",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])021",
+      "destination": "/v/q-club?stol=21",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])022",
+      "destination": "/v/q-club?stol=22",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])023",
+      "destination": "/v/q-club?stol=23",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])024",
+      "destination": "/v/q-club?stol=24",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])025",
+      "destination": "/v/q-club?stol=25",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])026",
+      "destination": "/v/q-club?stol=26",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])027",
+      "destination": "/v/q-club?stol=27",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])028",
+      "destination": "/v/q-club?stol=29",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])029",
+      "destination": "/v/q-club?stol=31",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])030",
+      "destination": "/v/q-club?stol=32",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])031",
+      "destination": "/v/q-club?stol=33",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])032",
+      "destination": "/v/q-club?stol=34",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])033",
+      "destination": "/v/q-club?stol=35",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])034",
+      "destination": "/v/q-club?stol=36",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])035",
+      "destination": "/v/q-club?stol=37",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])036",
+      "destination": "/v/q-club?stol=38",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])037",
+      "destination": "/v/q-club?stol=39",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])038",
+      "destination": "/v/q-club?stol=40",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])039",
+      "destination": "/v/q-club?stol=41",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])040",
+      "destination": "/v/q-club?stol=42",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])041",
+      "destination": "/v/q-club?stol=43",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])042",
+      "destination": "/v/q-club?stol=44",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])043",
+      "destination": "/v/q-club?stol=45",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])044",
+      "destination": "/v/q-club?stol=46",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])045",
+      "destination": "/v/q-club?stol=47",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])046",
+      "destination": "/v/q-club?stol=48",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])047",
+      "destination": "/v/q-club?stol=49",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])048",
+      "destination": "/v/q-club?stol=50",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])049",
+      "destination": "/v/q-club?stol=46B",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])050",
+      "destination": "/v/q-club?stol=VIP",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])051",
+      "destination": "/v/q-club",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])081",
+      "destination": "/v/kafanica?stol=1",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])082",
+      "destination": "/v/kafanica?stol=2",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])083",
+      "destination": "/v/kafanica?stol=3",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])084",
+      "destination": "/v/kafanica?stol=4",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])085",
+      "destination": "/v/kafanica?stol=5",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])086",
+      "destination": "/v/kafanica?stol=6",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])087",
+      "destination": "/v/kafanica?stol=7",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])088",
+      "destination": "/v/kafanica?stol=8",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])089",
+      "destination": "/v/kafanica?stol=9",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])090",
+      "destination": "/v/kafanica?stol=10",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])091",
+      "destination": "/v/kafanica?stol=11",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])092",
+      "destination": "/v/kafanica?stol=12",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])093",
+      "destination": "/v/kafanica?stol=13",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])094",
+      "destination": "/v/kafanica?stol=14",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])095",
+      "destination": "/v/kafanica?stol=15",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])096",
+      "destination": "/v/kafanica?stol=16",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])097",
+      "destination": "/v/kafanica?stol=17",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])098",
+      "destination": "/v/kafanica?stol=18",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])099",
+      "destination": "/v/kafanica?stol=19",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])100",
+      "destination": "/v/kafanica?stol=20",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])101",
+      "destination": "/v/kafanica?stol=21",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])102",
+      "destination": "/v/kafanica?stol=22",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])103",
+      "destination": "/v/kafanica?stol=23",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])104",
+      "destination": "/v/kafanica?stol=24",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])105",
+      "destination": "/v/kafanica?stol=25",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])106",
+      "destination": "/v/kafanica?stol=26",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])107",
+      "destination": "/v/kafanica?stol=27",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])108",
+      "destination": "/v/kafanica?stol=28",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])109",
+      "destination": "/v/kafanica?stol=29",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])110",
+      "destination": "/v/kafanica?stol=30",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])111",
+      "destination": "/v/kafanica?stol=31",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])112",
+      "destination": "/v/kafanica?stol=32",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])113",
+      "destination": "/v/kafanica?stol=33",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])114",
+      "destination": "/v/kafanica?stol=34",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])115",
+      "destination": "/v/kafanica?stol=35",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])116",
+      "destination": "/v/kafanica",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])131",
+      "destination": "/v/bure-bar?stol=1",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])132",
+      "destination": "/v/bure-bar?stol=2",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])133",
+      "destination": "/v/bure-bar?stol=3",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])134",
+      "destination": "/v/bure-bar?stol=4",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])135",
+      "destination": "/v/bure-bar?stol=5",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])136",
+      "destination": "/v/bure-bar?stol=6",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])137",
+      "destination": "/v/bure-bar?stol=7",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])138",
+      "destination": "/v/bure-bar?stol=8",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])139",
+      "destination": "/v/bure-bar?stol=9",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])140",
+      "destination": "/v/bure-bar?stol=10",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])141",
+      "destination": "/v/bure-bar?stol=11",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])142",
+      "destination": "/v/bure-bar?stol=12",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])143",
+      "destination": "/v/bure-bar?stol=13",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])144",
+      "destination": "/v/bure-bar?stol=14",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])145",
+      "destination": "/v/bure-bar?stol=15",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])146",
+      "destination": "/v/bure-bar?stol=16",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])147",
+      "destination": "/v/bure-bar?stol=17",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])148",
+      "destination": "/v/bure-bar?stol=18",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])149",
+      "destination": "/v/bure-bar?stol=19",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])150",
+      "destination": "/v/bure-bar?stol=20",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])151",
+      "destination": "/v/bure-bar?stol=21",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])152",
+      "destination": "/v/bure-bar?stol=22",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])153",
+      "destination": "/v/bure-bar?stol=23",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])154",
+      "destination": "/v/bure-bar?stol=24",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])155",
+      "destination": "/v/bure-bar?stol=25",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])156",
+      "destination": "/v/bure-bar?stol=26",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])157",
+      "destination": "/v/bure-bar?stol=27",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])158",
+      "destination": "/v/bure-bar?stol=28",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])159",
+      "destination": "/v/bure-bar?stol=29",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])160",
+      "destination": "/v/bure-bar?stol=30",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])161",
+      "destination": "/v/bure-bar?stol=31",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])162",
+      "destination": "/v/bure-bar",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])181",
+      "destination": "/v/brooklyn?stol=1",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])182",
+      "destination": "/v/brooklyn?stol=2",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])183",
+      "destination": "/v/brooklyn?stol=3",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])184",
+      "destination": "/v/brooklyn?stol=4",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])185",
+      "destination": "/v/brooklyn?stol=5",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])186",
+      "destination": "/v/brooklyn?stol=6",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])187",
+      "destination": "/v/brooklyn?stol=7",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])188",
+      "destination": "/v/brooklyn?stol=8",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])189",
+      "destination": "/v/brooklyn?stol=9",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])190",
+      "destination": "/v/brooklyn?stol=10",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])191",
+      "destination": "/v/brooklyn?stol=11",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])192",
+      "destination": "/v/brooklyn?stol=12",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])193",
+      "destination": "/v/brooklyn?stol=13",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])194",
+      "destination": "/v/brooklyn?stol=14",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])195",
+      "destination": "/v/brooklyn?stol=15",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])196",
+      "destination": "/v/brooklyn?stol=16",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])197",
+      "destination": "/v/brooklyn?stol=17",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])198",
+      "destination": "/v/brooklyn?stol=18",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])199",
+      "destination": "/v/brooklyn?stol=19",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])200",
+      "destination": "/v/brooklyn?stol=20",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])201",
+      "destination": "/v/brooklyn?stol=21",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])202",
+      "destination": "/v/brooklyn?stol=22",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])203",
+      "destination": "/v/brooklyn?stol=23",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])204",
+      "destination": "/v/brooklyn?stol=24",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])205",
+      "destination": "/v/brooklyn?stol=25",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])206",
+      "destination": "/v/brooklyn?stol=26",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])207",
+      "destination": "/v/brooklyn?stol=27",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])208",
+      "destination": "/v/brooklyn?stol=28",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])209",
+      "destination": "/v/brooklyn?stol=29",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])210",
+      "destination": "/v/brooklyn?stol=30",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])211",
+      "destination": "/v/brooklyn?stol=31",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])212",
+      "destination": "/v/brooklyn?stol=32",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])213",
+      "destination": "/v/brooklyn?stol=33",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])214",
+      "destination": "/v/brooklyn?stol=34",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])215",
+      "destination": "/v/brooklyn?stol=35",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])216",
+      "destination": "/v/brooklyn?stol=36",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])217",
+      "destination": "/v/brooklyn?stol=37",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])218",
+      "destination": "/v/brooklyn?stol=38",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])219",
+      "destination": "/v/brooklyn?stol=39",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])220",
+      "destination": "/v/brooklyn",
+      "permanent": false
     }
   ],
   "rewrites": [
