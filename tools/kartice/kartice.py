@@ -163,25 +163,29 @@ Q_LOGO = (4.5, 6.4, None, 15.4)
 
 BAZA = 'https://tiptapreviews.com/'
 IME = {'q-club': 'Q Club', 'kafanica': 'Kafanica', 'bure-bar': 'Bure Bar', 'brooklyn': 'Brooklyn'}
-# Larijeva tablica za tvornicu (BHT-kartice-220.xlsx): lokal -> prvi i zadnji kod
-KODOVI = {'q-club': (1, 80), 'kafanica': (81, 130), 'bure-bar': (131, 180), 'brooklyn': (181, 220)}
-STOLOVI = {'q-club': [n for n in range(1, 51) if n not in (28, 30)] + ['46B', 'VIP'], 'kafanica': list(range(1, 36)),
-           'bure-bar': list(range(1, 32))}   # Brooklyn nema brojeva stolova (Lario, 29. 12.)
-# rezerva nosi broj 00, a Brooklyn umjesto broja crtež osječkog mosta (Lario, 29. 12.)
-
-# koliko BAR kartica ima lokal (ostatak do pune serije je rezerva 00); nakon promjene: kartice.py, provjera.py, adrese.py
-BAR = {'q-club': 15, 'kafanica': 11, 'bure-bar': 11}   # Bure Bar 11 je Lariova odluka (29. 12.), ostalo po istom pravilu
-
+# Kodovi po lokalima. U tablici koju tvornica ima BHT076–080 piše Q Club; dani su Kafanici jer joj je falilo kartica (29. 12.).
+r = lambda a, b: list(range(a, b + 1))
+KODOVI = {'q-club': r(1, 75), 'kafanica': r(81, 130) + r(76, 80), 'bure-bar': r(131, 180), 'brooklyn': r(181, 220)}
+# Raspored redom po kodovima: stolovi, BAR, pa dodatne kartice za veće stolove (isti broj, drugi kod). Ostatak je rezerva 00.
+# Brojevi stolova odgovaraju Larijevim tlocrtima; Bure Bar: 11 x BAR i 4 kartice za stol 31 traži Lario.
+# Nakon promjene pokrenuti: kartice.py, provjera.py, adrese.py. Brooklyn nema brojeva, nego crtež mosta.
+RASPORED = {'q-club': [n for n in r(1, 50) if n not in (28, 30)] + ['46B', 'VIP'] + ['BAR'] * 15 + ['VIP'] * 3,
+            'kafanica': r(1, 35) + ['BAR'] * 11 + [33, 34, 34, 35, 35],
+            'bure-bar': r(1, 31) + ['BAR'] * 11 + [31] * 3}
 VIP = {'kafanica': (35,), 'bure-bar': (31,)}   # uz broj piše i VIP (Lario, 29. 12.)
 
 def popis():
-    """lokal -> [(kod, veliki natpis, mali natpis, stol ili '', adresa preko api/redirect.js?)], redom po kodovima"""
+    """lokal -> [(kod, veliki natpis, mali natpis, stol ili '', adresa preko api/redirect.js?)]"""
     P = {}
-    for v, (a, z) in KODOVI.items():
-        if v not in STOLOVI: P[v] = [(f'BHT{n:03d}', '', '', '', False) for n in range(a, z + 1)]; continue
-        l = [((f'{n:02d}' if isinstance(n, int) else n) + (' VIP' if n in VIP.get(v, ()) else ''), 'Broj stola' if n != 'VIP' else '', str(n), False) for n in STOLOVI[v]] + [('BAR', '', '', n > 0) for n in range(BAR[v])]
-        l += [('00', 'Broj stola', '', True)] * (z - a + 1 - len(l)); assert len(l) == z - a + 1, v
-        P[v] = [(f'BHT{a + i:03d}', *k) for i, k in enumerate(l)]
+    for v, K in KODOVI.items():
+        l = []; bar = 0
+        for n in RASPORED.get(v, []):
+            if n == 'BAR': l.append(('BAR', '', '', bar > 0)); bar += 1
+            elif n == 'VIP': l.append(('VIP', '', 'VIP', False))
+            else: l.append(((f'{n:02d}' if isinstance(n, int) else n) + (' VIP' if n in VIP.get(v, ()) else ''), 'Broj stola', str(n), False))
+        assert len(l) <= len(K), v
+        l += [('00', 'Broj stola', '', True) if v in RASPORED else ('', '', '', False)] * (len(K) - len(l))
+        P[v] = [(f'BHT{n:03d}', *k) for n, k in zip(K, l)]
     return P
 
 REZ = f'<rect x="0" y="0" width="{S}" height="{S}" rx="{R}" fill="none" stroke="#ff00ff" stroke-width=".1"/>'
@@ -196,11 +200,11 @@ if __name__ == '__main__':
     I = sys.argv[1]; os.makedirs(I, exist_ok=True); W = S + 2 * B
     from openpyxl import Workbook
     from openpyxl.styles import Font
-    x = Workbook(); t = x.active; t.title = 'Cards'; t.append(['Code', 'Link (QR code and NFC chip)', 'Venue', 'Printed in the corner', 'PDF file', 'Page'])
+    x = Workbook(); t = x.active; t.title = 'Cards'; t.append(['Code', 'Link (QR code and NFC chip)', 'Venue', 'Printed in the corner', 'PDF file', 'Page', 'Note'])
     for v, l in popis().items():
         u_pdf([kartica(v, k[0], k[1], k[2], BAZA + k[0]) for k in l], f'{I}/{v}.pdf'); print(v, len(l))
-        for n, k in enumerate(l, 1): t.append([k[0], BAZA + k[0], IME[v], ('00 (spare)' if k[1] == '00' else k[1]) or 'Bridge drawing', v + '.pdf', n])
+        for n, k in enumerate(l, 1): t.append([k[0], BAZA + k[0], IME[v], ('00 (spare)' if k[1] == '00' else k[1]) or 'Bridge drawing', v + '.pdf', n, 'Kafanica card. The first order table says Q Club.' if 76 <= int(k[0][3:]) <= 80 else None])
     for c in t[1]: c.font = Font(bold=True)
-    for k, w in zip('ABCDEF', (15, 40, 12, 21, 20, 7)): t.column_dimensions[k].width = w
+    for k, w in zip('ABCDEFG', (15, 40, 12, 21, 20, 7, 50)): t.column_dimensions[k].width = w
     t.freeze_panes = 'A2'; x.save(f'{I}/card-list-220.xlsx')
     u_pdf([f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}mm" height="{W}mm" viewBox="-{B} -{B} {W} {W}">{REZ}</svg>'], f'{I}/cut-line-80x80-R21.pdf')

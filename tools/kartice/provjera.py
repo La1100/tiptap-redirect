@@ -2,7 +2,7 @@
 import sys, pymupdf, zxingcpp, openpyxl
 from PIL import Image
 I = sys.argv[1]; ok = bad = 0; D = {}; svi = set()
-for kod, url, lok, kut, f, n in list(openpyxl.load_workbook(f'{I}/card-list-220.xlsx').active.iter_rows(values_only=True))[1:]:
+for kod, url, lok, kut, f, n, _ in list(openpyxl.load_workbook(f'{I}/card-list-220.xlsx').active.iter_rows(values_only=True))[1:]:
     d = D.setdefault(f, pymupdf.open(f'{I}/{f}')); p = d[n - 1]; svi.add(kod)
     assert url == 'https://tiptapreviews.com/' + kod and not p.get_fonts() and round(p.trimbox.width / 72 * 25.4, 1) == 80.0
     for dpi in (300, 170):

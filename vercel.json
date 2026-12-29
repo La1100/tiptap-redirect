@@ -357,6 +357,21 @@
       "permanent": false
     },
     {
+      "source": "/:b([bB][hH][tT])066",
+      "destination": "/v/q-club?stol=VIP",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])067",
+      "destination": "/v/q-club?stol=VIP",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])068",
+      "destination": "/v/q-club?stol=VIP",
+      "permanent": false
+    },
+    {
       "source": "/:b([bB][hH][tT])081",
       "destination": "/v/kafanica?stol=1",
       "permanent": false
@@ -537,6 +552,31 @@
       "permanent": false
     },
     {
+      "source": "/:b([bB][hH][tT])127",
+      "destination": "/v/kafanica?stol=33",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])128",
+      "destination": "/v/kafanica?stol=34",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])129",
+      "destination": "/v/kafanica?stol=34",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])130",
+      "destination": "/v/kafanica?stol=35",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])076",
+      "destination": "/v/kafanica?stol=35",
+      "permanent": false
+    },
+    {
       "source": "/:b([bB][hH][tT])131",
       "destination": "/v/bure-bar?stol=1",
       "permanent": false
@@ -694,6 +734,21 @@
     {
       "source": "/:b([bB][hH][tT])162",
       "destination": "/v/bure-bar",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])173",
+      "destination": "/v/bure-bar?stol=31",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])174",
+      "destination": "/v/bure-bar?stol=31",
+      "permanent": false
+    },
+    {
+      "source": "/:b([bB][hH][tT])175",
+      "destination": "/v/bure-bar?stol=31",
       "permanent": false
     },
     {
