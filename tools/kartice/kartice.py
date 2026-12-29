@@ -168,7 +168,7 @@ STOLOVI = {'q-club': [n for n in range(1, 51) if n not in (28, 30)] + ['46B', 'V
 # rezerva nosi broj 00, a Brooklyn umjesto broja crtež osječkog mosta (Lario, 29. 12.)
 
 # koliko BAR kartica ima lokal (ostatak do pune serije je rezerva 00); nakon promjene: kartice.py, provjera.py, adrese.py
-BAR = {'q-club': 10, 'kafanica': 6, 'bure-bar': 6}
+BAR = {'q-club': 12, 'kafanica': 8, 'bure-bar': 10}
 
 def popis():
     """lokal -> [(kod, veliki natpis, mali natpis, stol ili '', adresa preko api/redirect.js?)], redom po kodovima"""
