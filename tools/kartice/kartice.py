@@ -109,15 +109,17 @@ IME = {'q-club': 'Q Club', 'kafanica': 'Kafanica', 'bure-bar': 'Bure Bar', 'broo
 # Larijeva tablica za tvornicu (BHT-kartice-220.xlsx): lokal -> prvi i zadnji kod
 KODOVI = {'q-club': (1, 80), 'kafanica': (81, 130), 'bure-bar': (131, 180), 'brooklyn': (181, 220)}
 STOLOVI = {'q-club': [n for n in range(1, 51) if n not in (28, 30)] + ['46B', 'VIP'], 'kafanica': list(range(1, 36)),
-           'bure-bar': list(range(1, 32)), 'brooklyn': list(range(1, 40))}
-REZERVA = ('Cjenik', 'Menu')   # što piše umjesto broja na rezervnim karticama
+           'bure-bar': list(range(1, 32))}   # Brooklyn nema brojeva stolova (Lario, 29. 12.)
+# bez broja (rezerva i cijeli Brooklyn) u kutu piše ime lokala, a ispod "Cjenik"
 
 def popis():
     """lokal -> [(kod, veliki natpis, mali natpis, stol ili '', rezerva?)], redom po kodovima"""
     P = {}
     for v, (a, z) in KODOVI.items():
+        ime = (IME[v], 'Cjenik', '')
+        if v not in STOLOVI: P[v] = [(f'BHT{n:03d}', *ime, False) for n in range(a, z + 1)]; continue
         l = [(f'{n:02d}' if isinstance(n, int) else n, 'Broj stola' if n != 'VIP' else 'Stol', str(n), False) for n in STOLOVI[v]] + [('Šank', '', '', False)]
-        l += [(*REZERVA, '', True)] * (z - a + 1 - len(l)); assert len(l) == z - a + 1, v
+        l += [(*ime, True)] * (z - a + 1 - len(l)); assert len(l) == z - a + 1, v
         P[v] = [(f'BHT{a + i:03d}', *k) for i, k in enumerate(l)]
     return P
 
