@@ -171,11 +171,11 @@ STOLOVI = {'q-club': [n for n in range(1, 51) if n not in (28, 30)] + ['46B', 'V
 BAR = {'q-club': 10, 'kafanica': 6, 'bure-bar': 6}
 
 def popis():
-    """lokal -> [(kod, veliki natpis, mali natpis, stol ili '', rezerva?)], redom po kodovima"""
+    """lokal -> [(kod, veliki natpis, mali natpis, stol ili '', adresa preko api/redirect.js?)], redom po kodovima"""
     P = {}
     for v, (a, z) in KODOVI.items():
         if v not in STOLOVI: P[v] = [(f'BHT{n:03d}', '', '', '', False) for n in range(a, z + 1)]; continue
-        l = [(f'{n:02d}' if isinstance(n, int) else n, 'Broj stola' if n != 'VIP' else '', str(n), False) for n in STOLOVI[v]] + [('BAR', '', '', False)] * BAR[v]
+        l = [(f'{n:02d}' if isinstance(n, int) else n, 'Broj stola' if n != 'VIP' else '', str(n), False) for n in STOLOVI[v]] + [('BAR', '', '', n > 0) for n in range(BAR[v])]
         l += [('00', 'Broj stola', '', True)] * (z - a + 1 - len(l)); assert len(l) == z - a + 1, v
         P[v] = [(f'BHT{a + i:03d}', *k) for i, k in enumerate(l)]
     return P
@@ -195,7 +195,7 @@ if __name__ == '__main__':
     x = Workbook(); t = x.active; t.title = 'Cards'; t.append(['Code', 'Link (QR code and NFC chip)', 'Venue', 'Printed in the corner', 'PDF file', 'Page'])
     for v, l in popis().items():
         u_pdf([kartica(v, k[0], k[1], k[2], BAZA + k[0]) for k in l], f'{I}/{v}.pdf'); print(v, len(l))
-        for n, k in enumerate(l, 1): t.append([k[0], BAZA + k[0], IME[v], ('00 (spare)' if k[4] else k[1]) or 'Bridge drawing', v + '.pdf', n])
+        for n, k in enumerate(l, 1): t.append([k[0], BAZA + k[0], IME[v], ('00 (spare)' if k[1] == '00' else k[1]) or 'Bridge drawing', v + '.pdf', n])
     for c in t[1]: c.font = Font(bold=True)
     for k, w in zip('ABCDEF', (15, 40, 12, 21, 20, 7)): t.column_dimensions[k].width = w
     t.freeze_panes = 'A2'; x.save(f'{I}/card-list-220.xlsx')
