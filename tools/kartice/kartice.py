@@ -139,6 +139,7 @@ def kartica(v, kod, broj, natpis, url):
         A(tekst('Tap your phone', 40, 48.1, 2.7, w=500, boja=c['sit'], sidro='c'))
         lx, by, ly, dx = 11.4, 65.8, 70, 69
         A(tekst('tiptap', 40, e + .7, 2.1, w=700, boja=c['akc'], sidro='c'))
+    vip = broj.endswith(' VIP'); broj = broj.removesuffix(' VIP')   # stol s brojem koji je ujedno VIP
     q, qx, qt = qr(url, dx, by + .1, c['akc']); A(q)
     # broj i natpis ispod čine jedan blok, s istim lijevim i istim desnim rubom. Brojke su na svim karticama
     # jednako visoke i prirodno razmaknute, a natpis se razmakom slova prilagodi širini broja.
@@ -148,6 +149,7 @@ def kartica(v, kod, broj, natpis, url):
     if broj == 'BAR': A(lijevo(broj, lx, by, 5.4, ime='PlayfairDisplay-Italic' if v == 'kafanica' else 'Manrope', w=600, boja=c['akc'], razmak=.7, op=.9))
     elif broj: A(lijevo(broj, lx, by, br['vel'], sirina=blok if natpis else None, ime=br['ime'], w=br['w'], boja=c['sv']))
     else: A(most(lx + .3, by + .8, 40.5, c['akc']))
+    if vip: A(lijevo('VIP', lx + blok + 2.6, by, 5.4, ime='PlayfairDisplay-Italic' if v == 'kafanica' else 'Manrope', w=600, boja=c['akc'], razmak=.7, op=.9))
     if natpis: A(lijevo(natpis, lx, ly, NV, w=700, boja=c['akc'], **(dict(sirina=blok) if natpis == 'Broj stola' else dict(razmak=.2))))
     A(tekst('Skeniraj', qx + qt / 2, ly, NV, w=700, boja=c['akc'], sidro='c'))
     # oznaka za uparivanje čipa: na bijelom rubu stranice, izvan reza i napusta (na kartici se ne tiska)
@@ -168,14 +170,16 @@ STOLOVI = {'q-club': [n for n in range(1, 51) if n not in (28, 30)] + ['46B', 'V
 # rezerva nosi broj 00, a Brooklyn umjesto broja crtež osječkog mosta (Lario, 29. 12.)
 
 # koliko BAR kartica ima lokal (ostatak do pune serije je rezerva 00); nakon promjene: kartice.py, provjera.py, adrese.py
-BAR = {'q-club': 12, 'kafanica': 8, 'bure-bar': 10}
+BAR = {'q-club': 15, 'kafanica': 11, 'bure-bar': 11}   # Bure Bar 11 je Lariova odluka (29. 12.), ostalo po istom pravilu
+
+VIP = {'kafanica': (35,), 'bure-bar': (31,)}   # uz broj piše i VIP (Lario, 29. 12.)
 
 def popis():
     """lokal -> [(kod, veliki natpis, mali natpis, stol ili '', adresa preko api/redirect.js?)], redom po kodovima"""
     P = {}
     for v, (a, z) in KODOVI.items():
         if v not in STOLOVI: P[v] = [(f'BHT{n:03d}', '', '', '', False) for n in range(a, z + 1)]; continue
-        l = [(f'{n:02d}' if isinstance(n, int) else n, 'Broj stola' if n != 'VIP' else '', str(n), False) for n in STOLOVI[v]] + [('BAR', '', '', n > 0) for n in range(BAR[v])]
+        l = [((f'{n:02d}' if isinstance(n, int) else n) + (' VIP' if n in VIP.get(v, ()) else ''), 'Broj stola' if n != 'VIP' else '', str(n), False) for n in STOLOVI[v]] + [('BAR', '', '', n > 0) for n in range(BAR[v])]
         l += [('00', 'Broj stola', '', True)] * (z - a + 1 - len(l)); assert len(l) == z - a + 1, v
         P[v] = [(f'BHT{a + i:03d}', *k) for i, k in enumerate(l)]
     return P
