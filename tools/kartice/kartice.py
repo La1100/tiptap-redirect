@@ -6,6 +6,7 @@ import uharfbuzz as hb, segno, cairosvg
 from pypdf import PdfWriter, PdfReader
 from pypdf.generic import RectangleObject
 D = os.path.dirname(os.path.abspath(__file__))
+LX = 9.2                    # lijevi rub svih natpisa na Q Clubu i Brooklynu
 S, R, B, RUB = 80, 21, 3, 8   # RUB = bijeli rub ispod kartice s oznakom
 
 _f = {}
@@ -61,6 +62,25 @@ def most(x, y, w, boja):
             f'<path d="{linija(uze, a, b)}M{a} {vrh}L{x} {hod(x):.3f}M{b} {vrh}L{x + w} {hod(x + w):.3f}" stroke-width=".32"/><path d="{linija(hod, x - .6, x + w + .6)}" stroke-width=".55"/>'
             f'<path d="{voda(y + .9, x + 1.5, x + w - 1)}{voda(y + 2.2, x + 7, x + w - 6)}" stroke-width=".26" stroke-opacity=".6"/></g><path d="{pil}" fill="{boja}"/>')
 
+def tinta(t, vel, ime='Manrope', w=700, razmak=0):
+    """vidljivi lijevi i desni rub teksta u mm (bez praznog ruba koji font ostavlja oko slova)"""
+    f, upem = font(ime, w); b = hb.Buffer(); b.add_str(t); b.guess_segment_properties(); hb.shape(f, b, {'lnum': True, 'kern': True}); k = vel / upem; pen = 0; L, D_ = [], []
+    for i, q in zip(b.glyph_infos, b.glyph_positions):
+        e = f.get_glyph_extents(i.codepoint)
+        if e and e.width: L.append((pen + q.x_offset + e.x_bearing) * k); D_.append(L[-1] + e.width * k)
+        pen += q.x_advance + razmak / k
+    return min(L), max(D_)
+
+def lijevo(t, x, y, vel, sirina=None, **o):
+    """tekst čiji je VIDLJIVI lijevi rub točno na x. Uz sirina: vidljiva širina je točno tolika
+    (najprije razmakom između znakova, a tek ako je i dalje preširok, manjim slovima)"""
+    m = {k: o[k] for k in ('ime', 'w') if k in o}; rz = o.pop('razmak', 0)
+    if sirina and len(t) > 1:
+        a, b = tinta(t, vel, **m); rz = (sirina - (b - a)) / (len(t) - 1)
+        if rz < -.35:
+            vel *= sirina / (b - a - .35 * (len(t) - 1)); a, b = tinta(t, vel, **m); rz = (sirina - (b - a)) / (len(t) - 1)
+    return tekst(t, x - tinta(t, vel, razmak=rz, **m)[0], y, vel, razmak=rz, **o)
+
 def nizovi(r):
     o = []; a = None
     for i, v in enumerate(list(r) + [0]):
@@ -84,16 +104,16 @@ def kartica(v, kod, broj, natpis, url):
     cx, cy = (40, 26) if r1 else (40, 34)
     A(f'<defs><radialGradient id="g" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="58"><stop offset="0" stop-color="{c["poz"][0]}"/><stop offset=".6" stop-color="{c["poz"][1]}"/><stop offset="1" stop-color="{c["poz"][2]}"/></radialGradient></defs>')
     A(f'<rect x="-{B}" y="-{B}" width="{S + 2 * B}" height="{S + 2 * B}" fill="url(#g)"/>')
-    br = dict(ime='PlayfairDisplay-Italic', w=800, vel=13.4) if v in ('brooklyn', 'kafanica') else dict(ime='Manrope', w=800, vel=13.2)
+    br = dict(ime='PlayfairDisplay-Italic', w=800, vel=12.5) if v in ('brooklyn', 'kafanica') else dict(ime='Manrope', w=800, vel=12.4)
     if r1:
         A(logo(v, 9, 6.9, w=34, boja='#f3d9ab') if v == 'brooklyn' else logo_q())
-        A(tekst('Prisloni', 8.7, 35.5, 6.5, w=700, boja=c['sv'])); A(tekst('mobitel', 8.7, 42.6, 6.5, w=700, boja=c['sv']))
-        A(tekst('Tap your phone', 8.9, 47.9, 2.7, w=500, boja=c['sit']))
+        A(lijevo('Prisloni', LX, 35.5, 6.5, w=700, boja=c['sv'])); A(lijevo('mobitel', LX, 42.6, 6.5, w=700, boja=c['sv']))
+        A(lijevo('Tap your phone', LX, 47.9, 2.7, w=500, boja=c['sit']))
         X, Y = 58.2, 39.1
         A(f'<circle cx="{X}" cy="{Y}" r="14.9" fill="none" stroke="{c["akc"]}" stroke-width=".22" stroke-opacity=".5"/><circle cx="{X}" cy="{Y}" r="12.3" fill="{c["poz"][2]}" fill-opacity=".55"/><circle cx="{X}" cy="{Y}" r="11.4" fill="{c["disk"]}" stroke="{c["akc"]}" stroke-width=".32"/>')
         A(f'<g transform="translate({X - 1.1} {Y + 1.4}) rotate(-15)" fill="none" stroke="{c["sv"]}" stroke-width=".55" stroke-linecap="round"><rect x="-3.1" y="-5.4" width="6.2" height="10.8" rx="1.35"/><path d="M-1 -4H1"/></g>')
         A(valovi(X + .6, Y - 4.6, 1.25, c['akc'], -45, False))
-        lx, by, ly, dx = 8.8, 68, 72, 71
+        lx, by, ly, dx = LX, 67.8, 72, 71
         A(tekst('tiptap', 40, 77, 2.1, w=700, boja=c['akc'], sidro='c', op=.85))
     else:
         i, r = 4.1, R - 4.1; e = S - i; g = 5.6
@@ -103,13 +123,17 @@ def kartica(v, kod, broj, natpis, url):
         A(valovi(38.6, 33.6, .62, c['akc']))
         A(tekst('Prisloni mobitel', 40, 43.3, 8.1, ime='BigShouldersDisplay', w=800, boja=c['sv'], sidro='c') if v == 'bure-bar' else tekst('Prisloni mobitel', 40, 43.2, 6.2, ime='PlayfairDisplay', w=700, boja=c['sv'], sidro='c'))
         A(tekst('Tap your phone', 40, 48.1, 2.7, w=500, boja=c['sit'], sidro='c'))
-        lx, by, ly, dx = 11.2, 66, 70, 69
+        lx, by, ly, dx = 11.4, 65.8, 70, 69
         A(tekst('tiptap', 40, e + .7, 2.1, w=700, boja=c['akc'], sidro='c'))
-    q, qx, qt = qr(url, dx, by + .5, c['akc']); A(q)
-    if broj: A(tekst(broj, lx, by, br['vel'] * (.62 if broj == 'Šank' else 1), ime=br['ime'], w=br['w'], boja=c['sv'], sirina=qx - lx - 5))
-    else: A(most(lx + .6, by + .6, 40.5, c['akc']))
-    if natpis: A(tekst(natpis, lx + .1, ly, 2.5, w=700, boja=c['akc'], razmak=.2))
-    A(tekst('Skeniraj', qx + qt / 2, ly, 2.5, w=700, boja=c['akc'], sidro='c'))
+    q, qx, qt = qr(url, dx, by + .1, c['akc']); A(q)
+    # broj i natpis ispod čine jedan blok, s istim lijevim i istim desnim rubom. Brojke su na svim karticama
+    # jednako visoke i prirodno razmaknute, a natpis se razmakom slova prilagodi širini broja.
+    NV = 2.5; a, b = tinta(broj, br['vel'], br['ime'], br['w']) if broj else (0, 0); n0, n1 = tinta('Broj stola', NV)
+    blok = min(max(b - a, n1 - n0 + .2), 15.4)
+    if broj: A(lijevo(broj, lx, by, br['vel'], sirina=blok, ime=br['ime'], w=br['w'], boja=c['sv']))
+    else: A(most(lx + .3, by + .8, 40.5, c['akc']))
+    if natpis: A(lijevo(natpis, lx, ly, NV, w=700, boja=c['akc'], **(dict(sirina=blok) if natpis == 'Broj stola' else dict(razmak=.2))))
+    A(tekst('Skeniraj', qx + qt / 2, ly, NV, w=700, boja=c['akc'], sidro='c'))
     # oznaka za uparivanje čipa: na bijelom rubu stranice, izvan reza i napusta (na kartici se ne tiska)
     W = S + 2 * B; A(f'<rect x="-{B}" y="{S + B}" width="{W}" height="{RUB}" fill="#fff"/>' + tekst(kod, -B + 1, S + B + 5.6, 4, w=800, boja='#000')
       + tekst(url, W - B - 1, S + B + 3.4, 2.3, w=600, boja='#000', sidro='r') + tekst('Not printed: outside the cut line, for NFC pairing only', W - B - 1, S + B + 6.6, 1.9, w=500, boja='#000', sidro='r'))
