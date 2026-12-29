@@ -60,6 +60,46 @@
       "source": "/bure",
       "destination": "/v/bure-bar",
       "permanent": false
+    },
+    {
+      "source": "/:k([kK])/:l([bB][kK])",
+      "destination": "/v/brooklyn",
+      "permanent": false
+    },
+    {
+      "source": "/:k([kK])/:l([bB][kK]):n(\\d{1,2}[bB]?)",
+      "destination": "/v/brooklyn",
+      "permanent": false
+    },
+    {
+      "source": "/:k([kK])/:l([qQ]):n(\\d{1,2}[bB]?|[vV][iI][pP])",
+      "destination": "/v/q-club?stol=:n",
+      "permanent": false
+    },
+    {
+      "source": "/:k([kK])/:l([qQ])",
+      "destination": "/v/q-club",
+      "permanent": false
+    },
+    {
+      "source": "/:k([kK])/:l([kK]):n(\\d{1,2}[bB]?)",
+      "destination": "/v/kafanica?stol=:n",
+      "permanent": false
+    },
+    {
+      "source": "/:k([kK])/:l([kK])",
+      "destination": "/v/kafanica",
+      "permanent": false
+    },
+    {
+      "source": "/:k([kK])/:l([bB]):n(\\d{1,2}[bB]?)",
+      "destination": "/v/bure-bar?stol=:n",
+      "permanent": false
+    },
+    {
+      "source": "/:k([kK])/:l([bB])",
+      "destination": "/v/bure-bar",
+      "permanent": false
     }
   ],
   "rewrites": [
