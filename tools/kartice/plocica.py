@@ -17,39 +17,47 @@ KVADRAT = {v: _polje(v) for v in QR}
 # lokal: (središte x, promjer), izračunato tako da je razmak do starog tiska i do zlatne linije jednak.
 _K = {'q-club': (14.15, 19.4), 'kafanica': (18.45, 20.0), 'bure-bar': (17.65, 18.8), 'brooklyn': (15.95, 19.6)}
 KRUG = {v: (x - d / 2, (QR[v][0] + QR[v][3] - d) / 2, d, d, d / 2) for v, (x, d) in _K.items()}
-POLJE = dict(KVADRAT)
+POLJE = dict(KRUG)
 def oblik(ime): POLJE.update({'square': KVADRAT, 'circle': KRUG}[ime])
-BOJA = {'q-club': '#101014', 'kafanica': '#140d08', 'bure-bar': '#120c07', 'brooklyn': '#2a1310'}
+# v4 (Lario, 30. 12.: "treba nam apple design"): samo krug, jedan tanak rub, puno zraka, ista visina brojeva na svim karticama.
+# Podloga je boja kartice na tom mjestu (iz našeg dizajna), malo tamnija, da krug izgleda kao udubljenje, a ne kao naljepnica.
+TAMNIJE = .86
+def _podloga(v):
+    x, d = _K[v]; a, b, c = [[int(q[i:i + 2], 16) for i in (1, 3, 5)] for q in K.LOK[v]['poz']]; cx, cy = (40, 26) if v in ('q-club', 'brooklyn') else (40, 34)
+    t = min(1, (((x - cx) ** 2 + ((QR[v][0] + QR[v][3]) / 2 - cy) ** 2) ** .5) / 58); p, q, u = (a, b, t / .6) if t <= .6 else (b, c, (t - .6) / .4)
+    return '#%02x%02x%02x' % tuple(round((m + (n - m) * u) * TAMNIJE) for m, n in zip(p, q))
+BOJA = {v: _podloga(v) for v in QR}
+RUB = dict(uvuk=.15, deb=.2, jak=.6)   # rub je na samom kraju kruga i prigušen, da se ne tuče sa zlatnom linijom kartice; razmak ruba od kraja kruga, debljina i jačina; tanje od 0,2 mm UV tisak možda ne otisne čisto
+VIS = 6.9      # visina nule u mm
+SIR = 11.6     # najveća širina broja; 46B se zato samo smanji, bez stiskanja
 
-def visok(t, m, y0, y1, sir, ime, w, boja):
-    """broj čija je nula točno od y0 do y1 (kao QR kod); ako je preširok, znakovi se malo približe pa stisnu"""
+def mijesaj(a, b, k):
+    return '#%02x%02x%02x' % tuple(round(int(a[i:i + 2], 16) * k + int(b[i:i + 2], 16) * (1 - k)) for i in (1, 3, 5))
+
+def visok(t, m, ys, ime, w, boja):
+    """broj visok VIS, sredina nule točno na ys; preširok broj se smanji oko iste sredine"""
     f, upem = K.font(ime, w); b = K.hb.Buffer(); b.add_str('0'); b.guess_segment_properties(); K.hb.shape(f, b, {'lnum': True}); e = f.get_glyph_extents(b.glyph_infos[0].codepoint)
-    g, d = e.y_bearing / upem, (e.y_bearing + e.height) / upem; vel = (y1 - y0) / (g - d); yb = y1 + d * vel; rz = -.35
-    a, z = K.tinta(t, vel, ime, w, rz); k = min(1, sir / (z - a))
-    if k < .75: n = k / .75; yb = (y0 + y1) / 2 + (yb - (y0 + y1) / 2) * n; vel *= n; rz *= n; a, z = K.tinta(t, vel, ime, w, rz); k = .75   # 46B: niži, ali na istoj sredini
-    return f'<g transform="translate({m:.3f} 0) scale({k:.4f} 1)">' + K.tekst(t, -(a + z) / 2, yb, vel, ime=ime, w=w, boja=boja, razmak=rz) + '</g>'
+    g, d = e.y_bearing / upem, (e.y_bearing + e.height) / upem; vel = VIS / (g - d)
+    a, z = K.tinta(t, vel, ime, w, -.03 * vel); vel *= min(1, SIR / (z - a)); a, z = K.tinta(t, vel, ime, w, -.03 * vel)
+    return K.tekst(t, m - (a + z) / 2, ys + (g + d) / 2 * vel, vel, ime=ime, w=w, boja=boja, razmak=-.03 * vel)
 
-def plocica(v, broj, natpis='Broj stola', rub=True, boja=None):
-    x, y, w, h, r = POLJE[v]; c = K.LOK[v]; f = boja or BOJA[v]; m = x + w / 2; d = .15
-    o = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{f}"/>'
-    ox, s = x + .55, w - 1.1; q0, q1, cr, _ = QR[v]
-    if rub: o += f'<rect x="{ox}" y="{y + .55}" width="{s}" height="{s}" rx="{r - .55}" fill="none" stroke="{c["akc"]}" stroke-width=".25"/>'
-    kur = v in ('kafanica', 'brooklyn'); F = dict(ime='PlayfairDisplay-Italic' if kur else 'Manrope')
-    def sred(t, yy, vel, sir=None, **k):
-        q = {a: k[a] for a in ('ime', 'w', 'razmak') if a in k}; a, b = K.tinta(t, vel, **q)
-        if sir and b - a > sir: vel *= sir / (b - a); a, b = K.tinta(t, vel, **q)
-        return K.tekst(t, m - (a + b) / 2, yy, vel, **k)
-    if v == 'brooklyn':   # most je na sredini pločice, dakle i na sredini QR bloka
-        o += f'<g transform="translate({m} {y + h / 2 + 1.8}) scale({.4 if r == w / 2 else .36})">{K.most(-17.5, 0, 35, c["akc"]).replace(".17", ".32").replace(".32", ".64").replace(".55", ".95")}</g>'
-    elif broj in ('BAR', 'VIP'): o += sred(broj, y + h / 2 + 1.75, 5, 11.4, w=700, boja=c['akc'], razmak=.6, **F)
+def plocica(v, broj, natpis='Broj stola'):
+    x, y, d, _, r = POLJE[v]; c = K.LOK[v]; f = BOJA[v]; m, n = x + r, y + r; u, q = RUB['uvuk'], RUB['deb']
+    o = f'<circle cx="{m}" cy="{n}" r="{r}" fill="{f}"/><circle cx="{m}" cy="{n}" r="{r - u - q / 2}" fill="none" stroke="{mijesaj(c["akc"], f, RUB["jak"])}" stroke-width="{q}"/>'
+    q0, q1, cr, _ = QR[v]; kur = v in ('kafanica', 'brooklyn'); ime = 'PlayfairDisplay-Italic' if kur else 'Manrope'
+    def sred(t, yy, vel, **k):
+        a, b = K.tinta(t, vel, **{z: k[z] for z in ('ime', 'w', 'razmak') if z in k}); return K.tekst(t, m - (a + b) / 2, yy, vel, **k)
+    if v == 'brooklyn':   # most je na sredini kruga, dakle i na sredini QR bloka
+        o += f'<g transform="translate({m} {n + 1.65}) scale(.37)">{K.most(-17.5, 0, 35, c["akc"]).replace(".17", ".32").replace(".32", ".64").replace(".55", ".95")}</g>'
+    elif broj in ('BAR', 'VIP'): o += sred(broj, n + 1.6, 4.6, w=700, boja=c['akc'], razmak=.7, ime=ime)
     else:
-        if r == w / 2: q0, q1 = (q0 + q1) / 2 - 3.8, (q0 + q1) / 2 + 3.8
-        o += visok(broj, m, q0, q1, 10.2 if r == w / 2 else 12.2, w=800, boja=c['sv'], **F)
-        o += sred(natpis, cr, 2.7 if natpis == 'VIP' else 2.15, 9.8 if r == w / 2 else 11, w=700, boja=c['akc'], razmak=.45 if natpis == 'VIP' else .12)
+        o += visok(broj, m, (q0 + q1) / 2, ime, 700, c['sv'])
+        o += sred(natpis, cr, 2.15, w=700, boja=c['akc'], razmak=.4 if natpis == 'VIP' else .12)
     return o
 
 def bijelo(v):
-    x, y, w, h, r = POLJE[v]; e = .15
+    x, y, w, h, r = POLJE[v]; e = .12   # bijela podloga ide i ispod ruba, ali ne viri
+   
     return f'<rect x="{x + e}" y="{y + e}" width="{w - 2 * e}" height="{h - 2 * e}" rx="{r - e}" fill="#000"/>'
 
 svg = lambda u: f'<svg xmlns="http://www.w3.org/2000/svg" width="80mm" height="80mm" viewBox="0 0 80 80">{u}</svg>'
