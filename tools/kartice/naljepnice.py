@@ -12,11 +12,14 @@ P._K['brooklyn'] = (15.95, 20.6); P.POLJE.update({v: (x - d / 2, (P.QR[v][0] + P
 NAPUST, KOR = 2, 26; MM = 72 / 25.4
 VISAK = {'BAR': 3, '00': 2, 'VIP': 2, '': 8}      # svaki drugi natpis ima jednu rezervu, jer se krivo zalijepljen broj ne može zamijeniti drugim
 
-def nijansa(f, k): return '#%02x%02x%02x' % tuple(min(255, round(int(f[i:i + 2], 16) * k)) for i in (1, 3, 5))
+# Nijanse prema fotografiji od 30. 12. (snimljeno odozgo): Kafanica i Bure Bar su u stvarnosti crni, ne smeđi kao u dizajnu, a Brooklyn je
+# prigušeno smeđ. A = zadana za glavne arke; C kod Kafanice, Bure Bara i Brooklyna je boja iz dizajna.
+BOJE = {'q-club': ('#0b0b0d', '#131317', '#1c1c21'), 'kafanica': ('#101012', '#19191c', '#170e09'), 'bure-bar': ('#101012', '#19191c', '#150e08'), 'brooklyn': ('#241817', '#33201c', '#33120d')}
+QRX = {'q-club': 61.5, 'kafanica': 58.6, 'bure-bar': 59.3, 'brooklyn': 60.1}   # lijevi rub QR koda; širina = visina
 def natpis(v, t):
     b, _, n = t.partition(' '); s = P.plocica(v, b, n or 'Broj stola'); return s[s.index('/>', s.index('/>') + 2) + 2:]   # bez podloge i ruba
-def naljepnica(v, t, cx, cy, k=1, napust=NAPUST):
-    x, y, d, _, r = P.POLJE[v]; return f'<circle cx="{cx:.3f}" cy="{cy:.3f}" r="{r + napust:.3f}" fill="{'#33201c' if v == 'brooklyn' and k == 2 else nijansa(P.BOJA[v], k)}"/><g transform="translate({cx - x - r:.3f} {cy - y - r:.3f})">{natpis(v, t)}</g>'
+def naljepnica(v, t, cx, cy, k=0, napust=NAPUST):
+    x, y, d, _, r = P.POLJE[v]; return f'<circle cx="{cx:.3f}" cy="{cy:.3f}" r="{r + napust:.3f}" fill="{BOJE[v][k]}"/><g transform="translate({cx - x - r:.3f} {cy - y - r:.3f})">{natpis(v, t)}</g>'
 def tekst(t, x, y, vel=3.2, boja='#444'): return P.K.tekst(t, x, y, vel, w=600, boja=boja)
 
 def krug_put(cx, cy, r, H):
@@ -50,8 +53,7 @@ def arci(v, L, po=7, reda=10):
             cx, cy = 14 + KOR / 2 + i % po * KOR, 17 + KOR / 2 + i // po * KOR; o.append(naljepnica(v, t, cx, cy)); rez.append(krug_put(cx, cy, r, 297))
         S.append((''.join(o), rez))
     return S
-# Brooklyn C je smeđa umjesto svjetlije crvene, jer kartica na fotografiji izgleda manje crvena nego u dizajnu
-NIJANSE = (('A', 1), ('B', 1.45), ('C', 2))
+NIJANSE = (('A', 0), ('B', 1), ('C', 2))
 # namjerno bez broja 12: na njemu se ne bi vidjelo prosijava li stari
 PROBNI = {'q-club': ['08', '46B', 'BAR', 'VIP'], 'kafanica': ['08', '20', '35 VIP', 'BAR'], 'bure-bar': ['08', '20', '31 VIP', 'BAR'], 'brooklyn': [''] * 4}
 def probni():
@@ -63,15 +65,17 @@ def probni():
         y += 69
     return [(''.join(o), rez)]
 def sablona():
-    """dva sloja istih vanjskih mjera 110x110: donji ima ležište za karticu, gornji rupu za naljepnicu"""
-    S = []
+    """Tisak je na nekim karticama pomaknut prema rubu do oko 0,6 mm (nova fotografija), pa se šablona ne oslanja na rub kartice nego na QR kod:
+    ležište je 1,4 mm šire, kartica se pomakne dok QR ne stoji na sredini prozora, a naljepnica je tada točno na svom mjestu."""
+    S = []; z = 1.4; m = .6
     for v in RASPORED_UV:
-        x, y, d, _, r = P.POLJE[v]; X = 50; o = []; rez = []; p = 15; z = .2; q = P.QR[v]
+        x, y, d, _, r = P.POLJE[v]; X = 50; p = 15; o = []; rez = []; q0, q1 = P.QR[v][:2]; w = q1 - q0
         for n, Y in ((1, 20), (2, 150)):
-            o.append(tekst(f'{IME[v]}   {n}. sloj: ' + ('ležište za karticu' if n == 1 else 'rupa za naljepnicu'), X, Y - 4)); rez.append(pravokutnik_put(X, Y, 110, 110, 4, 297))
-            if n == 1: rez.append(pravokutnik_put(X + p - z / 2, Y + p - z / 2, 80 + z, 80 + z, 21 + z / 2, 297)); o.append(tekst('GORE', X + 50, Y + 9))
+            o.append(tekst(f'{IME[v]}   {n}. sloj: ' + ('ležište za karticu' if n == 1 else 'rupa za naljepnicu i prozor za QR kod'), X, Y - 4)); rez.append(pravokutnik_put(X, Y, 110, 110, 4, 297)); o.append(tekst('GORE', X + 50, Y + 9))
+            if n == 1: rez.append(pravokutnik_put(X + p - z / 2, Y + p - z / 2, 80 + z, 80 + z, 21 + z / 2, 297))
             else:
-                rez.append(krug_put(X + p + x + r, Y + p + y + r, r + .15, 297)); o.append(tekst('GORE', X + 50, Y + 9)); rez.append(pravokutnik_put(X + p + 55, Y + p + 55, 20, 20, 2, 297)); o.append(tekst('ovdje se mora vidjeti QR kod', X + 60, Y + 104, 2.8))
+                rez.append(krug_put(X + p + x + r, Y + p + y + r, r + .15, 297)); rez.append(pravokutnik_put(X + p + QRX[v] - m, Y + p + q0 - m, w + 2 * m, w + 2 * m, .3, 297))
+                o.append(tekst('QR kod mora biti točno na sredini prozora', X + 28, Y + 104, 2.8))
         o.append(tekst('Kontrola: ova crta mora biti točno 100 mm', 55, 274)); o.append('<path d="M55 278H155M55 276V280M155 276V280" stroke="#444" stroke-width=".25" fill="none"/>'); S.append((''.join(o), rez))
     return S
 if __name__ == '__main__':
@@ -80,7 +84,7 @@ if __name__ == '__main__':
     for n, v in enumerate(RASPORED_UV, 2): L = popis(v); pdf(arci(v, L), f'{I}/{n}-{v}-{len(L)}-naljepnica.pdf'); red.append((v, len(RASPORED_UV[v]), len(L)))
     pdf(sablona(), f'{I}/6-SABLONA-za-lijepljenje.pdf'); print(red)
     ukupno = sum(r[2] for r in red); mj = ''.join(f'  {IME[v]:9} krug {P.POLJE[v][2]:.1f} mm   {b} kom ({a} za kartice + {b - a} rezerva)\n' for v, a, b in red)
-    open(f'{I}/OPIS-ZA-TISKARU.txt', 'w').write(f"""NALJEPNICE ZA NFC KARTICE - OPIS ZA TISKARU
+    open(f'{I}/OPIS-ZA-TISKARU.txt', 'w').write(f"""NALJEPNICE ZA NFC KARTICE - OPIS ZA TISKARU (verzija 2)
 
 Što je: male okrugle naljepnice koje na gotovim tamnim karticama prekrivaju stari broj.
 Lijepe se rukom, na glatku mat plastiku.
@@ -111,4 +115,5 @@ REDOSLIJED
 ŠABLONA (6-SABLONA-za-lijepljenje.pdf), ako je možete izrezati
 - Za svaki lokal dva sloja, 110 x 110 mm, plastika oko 1 mm.
 - Prvi sloj ne smije biti deblji od kartice. Slojevi se zalijepe jedan na drugi tako da se vanjski rubovi poklope.
+- Kartica u ležištu namjerno ima malo mjesta. Pomakne se dok QR kod ne stoji na sredini prozora, pa se tek onda lijepi.
 """)
