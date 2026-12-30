@@ -85,7 +85,7 @@ if __name__ == '__main__':
     for n, v in enumerate(RASPORED_UV, 2): L = popis(v); pdf(arci(v, L), f'{I}/{n}-{v}-{len(L)}-naljepnica.pdf'); red.append((v, len(RASPORED_UV[v]), len(L)))
     pdf(sablona(), f'{I}/6-SABLONA-za-lijepljenje.pdf'); print(red)
     ukupno = sum(r[2] for r in red); mj = ''.join(f'  {IME[v]:9} krug {P.POLJE[v][2]:.1f} mm   {b} kom ({a} za kartice + {b - a} rezerva)\n' for v, a, b in red)
-    open(f'{I}/OPIS-ZA-TISKARU.txt', 'w').write(f"""NALJEPNICE ZA NFC KARTICE - OPIS ZA TISKARU (verzija 3)
+    open(f'{I}/OPIS-ZA-TISKARU.txt', 'w').write(f"""NALJEPNICE ZA NFC KARTICE - OPIS ZA TISKARU (verzija 4)
 
 Što je: male okrugle naljepnice koje na gotovim tamnim karticama prekrivaju stari broj.
 Lijepe se rukom, na glatku mat plastiku.

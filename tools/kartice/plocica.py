@@ -50,6 +50,10 @@ def plocica(v, broj, natpis='Broj stola'):
     if v == 'brooklyn':   # most je na sredini kruga, dakle i na sredini QR bloka
         o += f'<g transform="translate({m} {n + 1.65}) scale(.37)">{K.most(-17.5, 0, 35, c["akc"]).replace(".17", ".32").replace(".32", ".64").replace(".55", ".95")}</g>'
     elif broj in ('BAR', 'VIP'): o += sred(broj, n + 1.6, 4.6, w=700, boja=c['akc'], razmak=.7, ime=ime)
+    elif natpis == 'VIP':   # stol 31 i 35: broj i VIP kao jedna cjelina u sredini kruga, VIP razmaknut na širinu broja (Lario: "clean look")
+        vis, cap, raz = 7, 2.4, 2; g = n - (vis + raz + cap) / 2; vel = cap / .72; o += visok(broj, m, g + vis / 2, ime, 700, c['sv'], vis, 13.4)
+        a, b = K.tinta(broj, vis / .72, ime, 700, -.03 * vis / .72); sir = min(b - a, 8.4); a, b = K.tinta('VIP', vel, 'Manrope', 700, 0)
+        o += sred('VIP', g + vis + raz + cap, vel, w=700, boja=c['akc'], razmak=(sir - b + a) / 2, ime='Manrope')
     elif not natpis: o += visok(broj, m, n, ime, 700, c['sv'], 7.8, 13.4)   # samo broj: veći i točno u sredini kruga
     else:
         o += visok(broj, m, (q0 + q1) / 2, ime, 700, c['sv'])
