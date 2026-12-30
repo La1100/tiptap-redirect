@@ -26,6 +26,8 @@
   /** Zatvoreno ovog petka? (najava "uTvrđiranje petkom" se tada ne prikazuje) */
   TTD.friClosed = () => { const b = TT.biz(), w = TT.wd(b.date); if (w < 1 || w > 5) return false; const x = TTD.sp[TT.addDays(b.date, 5 - w)]; return !!(x && x.closed); };
   /** " · otvaramo sutra u 22:00" iz stanja openState() */
+  /** uz akciju na boce: na što se popust odnosi (svaka rečenica u svom retku) */
+  TTD.only = lg => `<em class="ponly"><i>${lg === 'en' ? 'Applies to bottles only.' : 'Vrijedi samo za boce.'}</i><i>${lg === 'en' ? 'Mixers at regular price.' : 'Dodaci su po redovnoj cijeni.'}</i></em>`;
   TTD.when = (s, lg) => {
     if (!s.at) return '';
     const en = lg === 'en', k = s.day || 0, d = TT.addDays(TT.now().date, k), w = TT.wd(d);

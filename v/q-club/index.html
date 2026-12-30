@@ -856,7 +856,7 @@ if(typeof module!=='undefined')module.exports=qrMatrix;
 
 </script>
 <script>
-window.TT_CFG = { "mode": "live", "venue": "qclub", "slug": "q-club", "name": "Q Club", "address": "Franje Kuhača 17, 31000 Osijek", "phone": "+385 95 391 7530", "features": { "reservations": false, "preorder": false, "tableMode": true, "bill": false, "orders": false, "songs": false }, "page": "menu", "ev": { "hr": "DJ · turbo folk, trap i remixi", "en": "DJ · turbo folk, trap & remixes", "from": "22:00" }, "utv": { "name": "uTvrđiranje petkom", "ig": "https://www.instagram.com/utvrdjiranje_petkom/" } };
+window.TT_CFG = { "mode": "live", "venue": "qclub", "slug": "q-club", "name": "Q Club", "address": "Franje Kuhača 17, 31000 Osijek", "phone": "+385 95 391 7530", "features": { "reservations": false, "preorder": false, "tableMode": false, "bill": false, "orders": false, "songs": false }, "page": "menu", "ev": { "hr": "DJ · turbo folk, trap i remixi", "en": "DJ · turbo folk, trap & remixes", "from": "22:00" }, "utv": { "name": "uTvrđiranje petkom", "ig": "https://www.instagram.com/utvrdjiranje_petkom/" } };
 (function() {
   "use strict";
   const __m = {};
@@ -949,8 +949,8 @@ window.TT_CFG = { "mode": "live", "venue": "qclub", "slug": "q-club", "name": "Q
         hr: "VIP i stolovi na katu rezerviraju se uz narudžbu boce — možete je odabrati već sada, a plaća se u klubu. Pušiona na katu (stolovi 12 i 37) ne rezervira se.",
         en: "VIP and upstairs tables are booked with a bottle order — choose it now and pay at the club. The upstairs smoking room (tables 12 and 37) cannot be booked."
       },
-      features: { reservations: false, preorder: false, tableMode: true, bill: false, orders: false, songs: false }
-      // paket BHT 13. 11. 2026.: bez rezervacija, hostese i garderobe; obavijest voditelju samo uz velike ponude
+      features: { reservations: false, preorder: false, tableMode: false, bill: false, orders: false, songs: false }
+      // paket BHT 30. 12. 2026.: bez rezervacija, hostese, garderobe i poziva sa stola
     };
     const KAFANICA = {
       venue: "Kafanica",
@@ -1033,8 +1033,8 @@ window.TT_CFG = { "mode": "live", "venue": "qclub", "slug": "q-club", "name": "Q
         hr: "Petkom i subotom svira živa glazba. Stolovi u pušioni (19, 27 i 28) ne rezerviraju se — slobodni su za goste bez rezervacije.",
         en: "Live music on Fridays and Saturdays. Tables in the smoking room (19, 27 and 28) cannot be booked — they are kept for walk-in guests."
       },
-      features: { reservations: false, preorder: false, tableMode: true, bill: false, orders: false, songs: false }
-      // paket BHT 13. 11. 2026.: bez rezervacija, hostese i garderobe; obavijest voditelju samo uz velike ponude
+      features: { reservations: false, preorder: false, tableMode: false, bill: false, orders: false, songs: false }
+      // paket BHT 30. 12. 2026.: bez rezervacija, hostese, garderobe i poziva sa stola
     };
     const BROOKLYN = {
       venue: "Brooklyn",
@@ -1219,8 +1219,8 @@ window.TT_CFG = { "mode": "live", "venue": "qclub", "slug": "q-club", "name": "Q
         en: "The minimum spend applies per table."
       },
       // boca uz rezervaciju samo za VIP stol (čeka goste u kibli s ledom)
-      features: { reservations: false, preorder: false, tableMode: true, bill: false, orders: false, songs: false }
-      // paket BHT 13. 11. 2026.: bez rezervacija, hostese i garderobe; obavijest voditelju samo uz velike ponude
+      features: { reservations: false, preorder: false, tableMode: false, bill: false, orders: false, songs: false }
+      // paket BHT 30. 12. 2026.: bez rezervacija, hostese, garderobe i poziva sa stola
     };
     const VENUES = { qclub: QCLUB, kafanica: KAFANICA, bure: BURE, brooklyn: BROOKLYN };
     const VENUE_IDS = Object.keys(VENUES);
@@ -4102,7 +4102,7 @@ window.TT_KFONT = "@font-face{font-family:'TT Kafana';src:url(data:font/woff;bas
   function calc(c) {
     const ov = ovDoc(), pv = (ov.price || {})[c.id] || {};
     const price = pv[0] != null ? +pv[0] : c.eur;
-    let sep = 0, deal = false, so = !!(ov.soldOut || {})[c.id];
+    let sep = 0, reg = 0, btl = 0, extra = false, deal = false, so = !!(ov.soldOut || {})[c.id];
     const lines = c.items.map((x) => {
       const id = x.id || x.ref, it = id && M && M.BYID ? M.BYID[id] : null;
       let e = x.eur, was = null;
@@ -4116,10 +4116,13 @@ window.TT_KFONT = "@font-face{font-family:'TT Kafana';src:url(data:font/woff;bas
       }
       if (x.id && it && it._so) so = true;
       sep += e * x.n;
+      reg += (was || e) * x.n;
+      if (it && it.cat && it.cat.alcohol && it.prices[x.pi] && it.prices[x.pi].unit === "bottle") btl += (was || e) * x.n;
+      else extra = true;
       return { x, e, was, it };
     });
     sep = Math.round(sep * 100) / 100;
-    return { price, sep, save: Math.round((sep - price) * 100) / 100, deal, so, lines };
+    return { price, sep, save: Math.round((sep - price) * 100) / 100, pct: btl ? Math.floor((reg - price) / btl * 100) : 0, extra, deal, so, lines };
   }
   const COL = {
     q: { ice: "rgba(226,200,255,.55)", iceS: "#e2ccff", iceD: "#7a52b8", inner: "#160b22", wall: ["#3a2c4c", "#120a1a"] },
@@ -4907,6 +4910,8 @@ window.TT_KFONT = "@font-face{font-family:'TT Kafana';src:url(data:font/woff;bas
     if (c.kind === "special") return "";
     return `<small>${tx("save")}</small><b>${eur(k.save)}</b>`;
   }
+  const pctT = (k) => lang() === "en" ? `−${k.pct}%` : `−${k.pct} %`;
+  const offT = (k) => k.pct > 0 && k.save >= 1 ? `<p class="tk-off">${lang() === "en" ? "Bottles" : "Boce"} ${pctT(k)}</p>` : "";
   function bodyHTML(c, k) {
     const price = `<span class="tk-price"><b>${eur(k.price)}</b>${k.save >= 1 ? `<s>${eur2(k.sep)}</s>` : ""}</span>`;
     const so = k.so ? `<div class="tk-sob">${tx("so")}</div>` : "";
@@ -4917,11 +4922,11 @@ window.TT_KFONT = "@font-face{font-family:'TT Kafana';src:url(data:font/woff;bas
     if (c.theme === "pilot") {
       const t = X && X.table ? X.table() : "";
       return `<div class="tk-name">${esc(L(c.name))}</div><p class="tk-sum">${esc(L(c.sum)).replace(/ · /g, " · ")}</p>
-        <div class="tk-ticket"><div class="tk-perf"></div><div class="tk-tf"><span><small>${tx("flight")}</small>OP 02</span><span><small>${tx("seat")}</small>${esc(t || "—")}</span><span><small>${tx("dep")}</small>${tx("depV")}</span></div>
-        <div class="tk-row">${price}<span class="tk-go">${tx("go")} ›</span></div></div>${so}`;
+        <div class="tk-ticket"><div class="tk-perf"></div><div class="tk-tf"><span><small>${tx("flight")}</small>OP 02</span>${t ? `<span><small>${tx("seat")}</small>${esc(t)}</span>` : ""}<span><small>${tx("dep")}</small>${tx("depV")}</span></div>
+        ${offT(k)}<div class="tk-row">${price}<span class="tk-go">${tx("go")} ›</span></div></div>${so}`;
     }
     return `<div class="tk-name">${esc(L(c.name))}</div>${c.theme === "kafana" ? '<div class="tk-orn"><i></i><b>✦</b><i></i></div>' : ""}<p class="tk-sum">${esc(L(c.sum)).replace(/ · /g, " · ")}</p>
-      <div class="tk-row">${price}<span class="tk-go">${tx("go")} ›</span></div>${so}`;
+      ${offT(k)}<div class="tk-row">${price}<span class="tk-go">${tx("go")} ›</span></div>${so}`;
   }
   function paint() {
     const sec = document.getElementById("ttkombo");
@@ -5002,6 +5007,7 @@ window.TT_KFONT = "@font-face{font-family:'TT Kafana';src:url(data:font/woff;bas
       <div class="tk-tot"><span>${sp ? tx("reg") : k.deal ? tx("sepDeal") : tx("sep")}</span><s>${eur2(k.sep)}</s></div>
       <div class="tk-tot big"><span>${sp ? tx("priceS") : `${tx("price")} ${esc(L(c.name))}`}</span><b>${eur(k.price)}</b></div>
       ${k.save >= 1 ? `<div class="tk-savebar">${tx("save")} <b>${eur(k.save)}</b></div>` : ""}
+      ${k.pct > 0 && k.save >= 1 ? `<div class="tk-off2"><b>${pctT(k)}</b><span><i>${lang() === "en" ? "Discount on bottles only." : c.items.length === 1 ? "Popust je na redovnu cijenu." : "Popust je samo na boce."}</i>${k.extra ? `<i>${lang() === "en" ? "Mixers at regular price." : "Dodaci su po redovnoj cijeni."}</i>` : ""}</span></div>` : ""}
       ${k.so ? `<div class="tt-sonote">${tx("soSub")}</div>` : ""}${btn}`;
     info.querySelectorAll(".tk-th").forEach((s) => {
       const l = k.lines[+s.dataset.i], im = c.imgs[l.x.img];
@@ -5289,6 +5295,7 @@ window.TT_KFONT = "@font-face{font-family:'TT Kafana';src:url(data:font/woff;bas
       }
     }
   }
+  if (!(V.features && V.features.tableMode)) TABLE = null;
   TTX.table = () => TABLE;
   const SONGS = !!(V.features && V.features.songs);
   const BILL = !!(V.features && V.features.bill);
@@ -5754,12 +5761,12 @@ a.ttfort{display:block;text-decoration:none!important}
     document.head.appendChild(s);
   }
   function bar() {
-    if (!TABLE || document.getElementById("ttbar")) return;
+    if (CALL && !TABLE || document.getElementById("ttbar")) return;
     document.body.classList.add("tt-table");
     const b = document.createElement("div");
     b.id = "ttbar";
     b.className = "ttbar";
-    b.innerHTML = `<div class="ttst" id="ttst"></div><div class="in"><span class="tno"><small>${tx("table")}</small><b>${esc(TABLE)}</b></span>
+    b.innerHTML = `<div class="ttst" id="ttst"></div><div class="in">${TABLE ? `<span class="tno"><small>${tx("table")}</small><b>${esc(TABLE)}</b></span>` : ""}
       ${BILL ? `<button data-tt="bill"><span class="e">🧾</span>${tx("bill")}</button>` : ""}<button data-tt="rate"><span class="e">${TTD.ic("star")}</span>${M && M.lang === "en" ? "Rate us" : "Ocjena"}</button>
       <button data-tt="list"><span class="e">${TTD.ic("heart")}</span>${tx("list")}<i class="n" id="ttn"></i></button>${SONGS ? `<button data-tt="song"><span class="e">🎵</span>${tx("song")}</button>` : ""}</div>`;
     document.body.appendChild(b);
@@ -6191,7 +6198,7 @@ a.ttfort{display:block;text-decoration:none!important}
       } else if (k === "song") songSheet();
     });
     hit({ t: "open" });
-    if (TABLE && q.get("stol")) hit({ t: "table" });
+    if (q.get("stol")) hit({ t: "table" });
     if (window.TTK) TTK.init(M, { table: () => CALL ? TABLE : null, ov: () => OV, callSheet: offerCall, hit });
     setTimeout(() => {
       bar();
@@ -6244,6 +6251,8 @@ a.ttfort{display:block;text-decoration:none!important}
   /** Zatvoreno ovog petka? (najava "uTvrđiranje petkom" se tada ne prikazuje) */
   TTD.friClosed = () => { const b = TT.biz(), w = TT.wd(b.date); if (w < 1 || w > 5) return false; const x = TTD.sp[TT.addDays(b.date, 5 - w)]; return !!(x && x.closed); };
   /** " · otvaramo sutra u 22:00" iz stanja openState() */
+  /** uz akciju na boce: na što se popust odnosi (svaka rečenica u svom retku) */
+  TTD.only = lg => `<em class="ponly"><i>${lg === 'en' ? 'Applies to bottles only.' : 'Vrijedi samo za boce.'}</i><i>${lg === 'en' ? 'Mixers at regular price.' : 'Dodaci su po redovnoj cijeni.'}</i></em>`;
   TTD.when = (s, lg) => {
     if (!s.at) return '';
     const en = lg === 'en', k = s.day || 0, d = TT.addDays(TT.now().date, k), w = TT.wd(d);
@@ -6360,6 +6369,24 @@ html .b{font-size:12px}
 @media (max-width:359px){html #catTitle{font-size:16px;letter-spacing:0}}
 /* najskuplja pića: tiha zlatna crta oko kartice (isti popis kao raskos() u tools/bar3d/raskos.js) */
 .card:is([data-id^="armand-de-brignac"],[data-id^="dom-perignon"],[data-id*="altius"],[data-id*="moet"][data-id*="ice"],[data-id*="moet"][data-id*="rose"],[data-id="jd-single-barrel"],[data-id^="jack-daniel-s-single-barrel"],[data-id="star-of-bombay"]){background-image:radial-gradient(120% 140% at 0 50%,rgba(233,190,104,.13),rgba(233,190,104,0) 62%);box-shadow:inset 0 0 0 1px rgba(233,190,104,.46),0 6px 22px -12px rgba(233,190,104,.45)}
+
+/* popust na boce: postotak, na što se odnosi i do kada vrijedi */
+.ponly{display:block;margin-top:5px;font-style:normal;font-size:12.5px;font-weight:600;color:var(--muted)}
+.ponly i,.tk-off2 i{display:block;font-style:normal}
+.promo b{white-space:nowrap}
+.promo .ptx{min-width:0}
+.promo .pst{display:flex;align-items:center;gap:7px;margin-top:6px;font-style:normal;font-size:12.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.promo .pst i{width:7px;height:7px;border-radius:50%;background:#6b6258;flex:none}
+.promo.on{border-color:rgba(70,224,138,.45)}
+.promo.on .pst{color:#c9f5d8}
+.promo.on .pst i{background:#46e08a}
+.was{font-size:12px;line-height:1.2;color:var(--muted);text-align:right;margin:-1px 0 3px;font-variant-numeric:tabular-nums}
+.prow b .was{display:block;margin:2px 0 0;font-size:12.5px;font-weight:600}
+.tk-off{margin:10px 0 6px;font-weight:800;font-size:13px;color:var(--gold2)}
+.tk-off2{display:flex;align-items:center;gap:14px;margin:12px 0 4px;padding:12px 14px;border-radius:14px;border:1px solid rgba(var(--gold-rgb),.35);background:rgba(var(--gold-rgb),.08);text-align:left}
+.tk-off2 b{flex:none;font-family:var(--f-display);font-size:30px;line-height:1;color:var(--gold2)}
+.tk-off2 span{font-size:14px;line-height:1.45;font-weight:600;color:var(--text)}
+@media (max-width:359px){.tk-off2 span{font-size:13px}.ponly,.promo .pst{font-size:12px}}
 /* "Preporučujemo uz bocu": do tri pića u redu, votka ih ima više */
 .ttp{margin-top:10px}
 /* gost ne smije pomisliti da su ova pića u cijeni boce */
@@ -7085,13 +7112,13 @@ const secNow=()=>window.TT&&TT.nowSec?TT.nowSec():zg().min*60+new Date().getSeco
 const hms=x=>{x=Math.max(0,x);const h=Math.floor(x/3600),m=Math.floor(x%3600/60),c=x%60;return (h?h+':'+String(m).padStart(2,'0'):String(m))+':'+String(c).padStart(2,'0')};
 const promoLeft=()=>PW?tm(PW.to)*60-secNow():0;
 function promoStatus(){const s=promoState();if(!s)return '';
- if(s.live)return lang==='hr'?`Upravo traje · još ${hms(promoLeft())}`:`On now · ${hms(promoLeft())} left`;
+ if(s.live)return lang==='hr'?`Vrijedi do ${PW.to} · još ${hms(promoLeft())}`:`Until ${PW.to} · ${hms(promoLeft())} left`;
  const day=s.i===0?(zg().min<360?t('days')[s.d]:t('today')):s.i===1?t('tomorrow'):t('days')[s.d];
  return lang==='hr'?`Sljedeća akcija: ${day} u ${PW.from}`:`Next deal: ${day} at ${PW.from}`;}
 const promoLive=()=>{const s=promoState();return !!(s&&s.live);};
 const badgeTxt=()=>{const b=MENU.meta.promoBadge||'−30%';return lang==='hr'?b.replace(/(\d)\s*%/,'$1\u00a0%'):b.replace(/(\d)\s*%/,'$1%');};
 const tagText=()=>promoLive()?`${t('promoNow')} ${badgeTxt()}`:t('promoTag');
-function promoBox(text,extra){return `<div class="promo${promoLive()?' on':''}"${extra?` style="${extra}"`:''}><b>${esc(badgeTxt())}</b><span class="ptx">${esc(text)}${PW?`<em class="pst"><i></i><span>${esc(promoStatus())}</span></em>`:''}</span></div>`;}
+function promoBox(text,extra){return `<div class="promo${promoLive()?' on':''}"${extra?` style="${extra}"`:''}><b>${esc(badgeTxt())}</b><span class="ptx">${esc(text)}${TTD.only(lang)}${PW?`<em class="pst"><i></i><span>${esc(promoStatus())}</span></em>`:''}</span></div>`;}
 function promoLineHTML(){const g=GROUPS.find(promoOf);if(!PW||!g||!promoLive())return '';
  return `<button class="pline" data-group="${g.id}"><b>${esc(badgeTxt())}</b><span>${esc(lang==='hr'?(MENU.meta.promoLine&&MENU.meta.promoLine.hr)||'Akcija na boce':(MENU.meta.promoLine&&MENU.meta.promoLine.en)||'Bottle deal')}<em>${lang==='hr'?'još':'ends in'} <i class="cd">${hms(promoLeft())}</i></em></span>${svg(UI.chev,18)}</button>`;}
 function paintPromo(){const on=promoLive(),txt=promoStatus();const pl=$('#promoLine');if(pl)pl.innerHTML=promoLineHTML();

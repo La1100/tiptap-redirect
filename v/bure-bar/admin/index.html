@@ -527,7 +527,7 @@ body.kiosk .content{max-width:1000px}
 <div class="nban" id="nban" role="alert"></div>
 
 <script>
-window.TT_CFG = { "mode": "live", "venue": "bure", "slug": "bure-bar", "name": "Bure Bar", "address": "Franje Kuhača 1, 31000 Osijek", "phone": "+385 91 605 2339", "features": { "reservations": false, "preorder": false, "tableMode": true, "bill": false, "orders": false, "songs": false }, "page": "admin", "ev": { "hr": "DJ večer · dance, pop & hitovi", "en": "DJ night · dance, pop & hits", "from": "22:00" }, "fort": { "name": "uTvrđiranje petkom", "from": "22:00", "ig": "https://www.instagram.com/utvrdjiranje_petkom/", "tag": { "hr": "Svakog petka nova priča", "en": "A new story every Friday" }, "where": "Bure Bar · Kafanica · Q Club", "theme": { "hr": "", "en": "" }, "welcome": { "hr": "", "en": "" }, "dj": { "hr": "DJ večer · dance, pop & hitovi", "en": "DJ night · dance, pop & hits" } }, "utv": { "name": "uTvrđiranje petkom", "ig": "https://www.instagram.com/utvrdjiranje_petkom/" }, "hot": { "cats": ["hot"], "group": "topli", "days": [5, 6], "until": "21:00" } };
+window.TT_CFG = { "mode": "live", "venue": "bure", "slug": "bure-bar", "name": "Bure Bar", "address": "Franje Kuhača 1, 31000 Osijek", "phone": "+385 91 605 2339", "features": { "reservations": false, "preorder": false, "tableMode": false, "bill": false, "orders": false, "songs": false }, "page": "admin", "ev": { "hr": "DJ večer · dance, pop & hitovi", "en": "DJ night · dance, pop & hits", "from": "22:00" }, "fort": { "name": "uTvrđiranje petkom", "from": "22:00", "ig": "https://www.instagram.com/utvrdjiranje_petkom/", "tag": { "hr": "Svakog petka nova priča", "en": "A new story every Friday" }, "where": "Bure Bar · Kafanica · Q Club", "theme": { "hr": "", "en": "" }, "welcome": { "hr": "", "en": "" }, "dj": { "hr": "DJ večer · dance, pop & hitovi", "en": "DJ night · dance, pop & hits" } }, "utv": { "name": "uTvrđiranje petkom", "ig": "https://www.instagram.com/utvrdjiranje_petkom/" }, "hot": { "cats": ["hot"], "group": "topli", "days": [5, 6], "until": "21:00" } };
 (function() {
   "use strict";
   const __m = {};
@@ -620,8 +620,8 @@ window.TT_CFG = { "mode": "live", "venue": "bure", "slug": "bure-bar", "name": "
         hr: "VIP i stolovi na katu rezerviraju se uz narudžbu boce — možete je odabrati već sada, a plaća se u klubu. Pušiona na katu (stolovi 12 i 37) ne rezervira se.",
         en: "VIP and upstairs tables are booked with a bottle order — choose it now and pay at the club. The upstairs smoking room (tables 12 and 37) cannot be booked."
       },
-      features: { reservations: false, preorder: false, tableMode: true, bill: false, orders: false, songs: false }
-      // paket BHT 13. 11. 2026.: bez rezervacija, hostese i garderobe; obavijest voditelju samo uz velike ponude
+      features: { reservations: false, preorder: false, tableMode: false, bill: false, orders: false, songs: false }
+      // paket BHT 30. 12. 2026.: bez rezervacija, hostese, garderobe i poziva sa stola
     };
     const KAFANICA = {
       venue: "Kafanica",
@@ -704,8 +704,8 @@ window.TT_CFG = { "mode": "live", "venue": "bure", "slug": "bure-bar", "name": "
         hr: "Petkom i subotom svira živa glazba. Stolovi u pušioni (19, 27 i 28) ne rezerviraju se — slobodni su za goste bez rezervacije.",
         en: "Live music on Fridays and Saturdays. Tables in the smoking room (19, 27 and 28) cannot be booked — they are kept for walk-in guests."
       },
-      features: { reservations: false, preorder: false, tableMode: true, bill: false, orders: false, songs: false }
-      // paket BHT 13. 11. 2026.: bez rezervacija, hostese i garderobe; obavijest voditelju samo uz velike ponude
+      features: { reservations: false, preorder: false, tableMode: false, bill: false, orders: false, songs: false }
+      // paket BHT 30. 12. 2026.: bez rezervacija, hostese, garderobe i poziva sa stola
     };
     const BROOKLYN = {
       venue: "Brooklyn",
@@ -890,8 +890,8 @@ window.TT_CFG = { "mode": "live", "venue": "bure", "slug": "bure-bar", "name": "
         en: "The minimum spend applies per table."
       },
       // boca uz rezervaciju samo za VIP stol (čeka goste u kibli s ledom)
-      features: { reservations: false, preorder: false, tableMode: true, bill: false, orders: false, songs: false }
-      // paket BHT 13. 11. 2026.: bez rezervacija, hostese i garderobe; obavijest voditelju samo uz velike ponude
+      features: { reservations: false, preorder: false, tableMode: false, bill: false, orders: false, songs: false }
+      // paket BHT 30. 12. 2026.: bez rezervacija, hostese, garderobe i poziva sa stola
     };
     const VENUES = { qclub: QCLUB, kafanica: KAFANICA, bure: BURE, brooklyn: BROOKLYN };
     const VENUE_IDS = Object.keys(VENUES);

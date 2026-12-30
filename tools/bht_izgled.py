@@ -66,6 +66,21 @@ CORE = [
      "  }\n", 1),
 ]
 
+BURE_AKCIJA = r"""const BPW={days:[5,6],from:'19:00',to:'21:30',pct:30};
+const bmin=x=>+x.slice(0,2)*60+ +x.slice(3);
+const promoLive=()=>{const z=zg();return BPW.days.includes(z.wd)&&z.min>=bmin(BPW.from)&&z.min<bmin(BPW.to);};
+const shown=(p,it)=>it&&it.cat&&it.cat.promo&&p.unit==='bottle'&&promoLive()?{eur:Math.round(p.eur*(100-BPW.pct))/100,was:p.eur}:{eur:p.eur};
+function promoStatus(){const z=zg(),f=bmin(BPW.from);
+ if(promoLive()){const m=bmin(BPW.to)-z.min,h=Math.floor(m/60),d=h?`${h} h${m%60?` ${m%60} min`:''}`:`${m} min`;return lang==='hr'?`Vrijedi do ${BPW.to} · još ${d}`:`Until ${BPW.to} · ${d} left`;}
+ let i=0;while(!(BPW.days.includes((z.wd+i)%7)&&(i>0||z.min<f)))i++;
+ const five=(z.wd+i)%7===5,D=lang==='hr'?(i===0?'danas':i===1?'sutra':five?'petak':'subota'):(i===0?'today':i===1?'tomorrow':five?'Friday':'Saturday');
+ return lang==='hr'?`Sljedeća akcija: ${D} u ${BPW.from}`:`Next deal: ${D} at ${BPW.from}`;}
+const promoBox=st=>`<div class="promo${promoLive()?' on':''}"${st}><b>${lang==='hr'?'−30\u00a0%':'−30%'}</b><span class="ptx">${esc(L(MENU.meta.promo))}${TTD.only(lang)}<em class="pst"><i></i><span>${esc(promoStatus())}</span></em></span></div>`;
+const tagText=()=>promoLive()?(lang==='hr'?'Sada −30\u00a0%':'Now −30%'):t('promoTag');
+let promoWas=null;setInterval(()=>{if(document.hidden)return;const on=promoLive();$$('.promo .pst span').forEach(e=>e.textContent=promoStatus());$$('.tile .tag').forEach(e=>e.textContent=tagText());
+ if(promoWas!==null&&on!==promoWas&&VIEW.v==='cat')renderCat(GBY[VIEW.g]);promoWas=on;},15000);
+"""
+
 GUEST = [
     ('"id": "heineken-draft", "name": "Heineken (točeno)"', '"id": "heineken-draft", "name": "Heineken (točeno)", "nameEn": "Heineken (draught)"', {'bure-bar': 1}),
     ('"id": "heineken-toceno", "name": "Heineken (točeno)"', '"id": "heineken-toceno", "name": "Heineken (točeno)", "nameEn": "Heineken (draught)"', {'brooklyn': 2}),
@@ -137,6 +152,24 @@ GUEST = [
      "const btn = t ? `<p class=\"tk-fine\">${tx('callSub').replace('. ', '.<br>')}</p><div class=\"tk-dock\"><span><small>${sp ? tx('priceS') : tx('price')}</small><b>${eur(k.price)}</b></span><button class=\"tt-big gold\" data-kcall${k.so ? ' disabled' : ''}>${TTD.ic('bell')}${tx('call')}</button></div>` : `<p class=\"tk-fine\">${tx('noTable')}</p>`;", TABLES),
     ("call: '🔔 Obavijestite osoblje', callS:", "call: 'Obavijestite osoblje', callS:", TABLES),
     ("call: '🔔 Notify the staff', callS:", "call: 'Notify the staff', callS:", TABLES),
+    # popust u ponudi za stol: pravi postotak prema redovnoj cijeni boca (zaokružen nadolje); dodaci su po redovnoj cijeni
+    ("    let sep = 0, deal = false, so =", "    let sep = 0, reg = 0, btl = 0, extra = false, deal = false, so =", TABLES),
+    ("      sep += e * x.n;", "      sep += e * x.n; reg += (was || e) * x.n;\n      if (it && it.cat && it.cat.alcohol && it.prices[x.pi] && it.prices[x.pi].unit === 'bottle') btl += (was || e) * x.n; else extra = true;", TABLES),
+    ("save: Math.round((sep - price) * 100) / 100, deal, so, lines };", "save: Math.round((sep - price) * 100) / 100, pct: btl ? Math.floor((reg - price) / btl * 100) : 0, extra, deal, so, lines };", TABLES),
+    ("  function bodyHTML(c, k) {", "  const pctT = k => lang() === 'en' ? `−${k.pct}%` : `−${k.pct}\u00a0%`;\n  const offT = k => k.pct > 0 && k.save >= 1 ? `<p class=\"tk-off\">${lang() === 'en' ? 'Bottles' : 'Boce'} ${pctT(k)}</p>` : '';\n  function bodyHTML(c, k) {", TABLES),
+    ("<div class=\"tk-row\">${price}<span class=\"tk-go\">", "${offT(k)}<div class=\"tk-row\">${price}<span class=\"tk-go\">", {'q-club': 2, 'kafanica': 2, 'bure-bar': 2}),
+    ("      ${k.so ? `<div class=\"tt-sonote\">", "      ${k.pct > 0 && k.save >= 1 ? `<div class=\"tk-off2\"><b>${pctT(k)}</b><span><i>${lang() === 'en' ? 'Discount on bottles only.' : c.items.length === 1 ? 'Popust je na redovnu cijenu.' : 'Popust je samo na boce.'}</i>${k.extra ? `<i>${lang() === 'en' ? 'Mixers at regular price.' : 'Dodaci su po redovnoj cijeni.'}</i>` : ''}</span></div>` : ''}\n      ${k.so ? `<div class=\"tt-sonote\">", TABLES),
+    # akcija na boce: do kada vrijedi i na što se odnosi
+    ("`Upravo traje · još ${hms(promoLeft())}`:`On now · ${hms(promoLeft())} left`", "`Vrijedi do ${PW.to} · još ${hms(promoLeft())}`:`Until ${PW.to} · ${hms(promoLeft())} left`", OTHERS),
+    ("<span class=\"ptx\">${esc(text)}${PW?", "<span class=\"ptx\">${esc(text)}${TTD.only(lang)}${PW?", OTHERS),
+    # Bure Bar: ista akcija kao u Kafanici; u vrijeme akcije cjenik sam pokaže snižene cijene i do kada vrijede
+    ("const minPrice=items=>", BURE_AKCIJA + "const minPrice=items=>", {'bure-bar': 1}),
+    ("<i></i><b>${money(p.eur)}</b></div>`).join('')}</div>`;", "<i></i><b>${money(shown(p,it).eur)}</b></div>${shown(p,it).was?`<div class=\"was\">${lang==='hr'?'redovno':'regular'} ${money(shown(p,it).was)}</div>`:''}`).join('')}</div>`;", {'bure-bar': 1}),
+    ("</span><b>${money(p.eur)}</b></div>`).join('')}</div>\n", "</span><b>${money(shown(p,it).eur)}${shown(p,it).was?`<span class=\"was\">${lang==='hr'?'redovno':'regular'} ${money(shown(p,it).was)}</span>`:''}</b></div>`).join('')}</div>\n", {'bure-bar': 1}),
+    ("`<div class=\"promo\"><b>−30%</b><span>${esc(L(MENU.meta.promo))}</span></div>`", "promoBox('')", {'bure-bar': 1}),
+    ("`<div class=\"promo\" style=\"margin:10px 0 0\"><b>−30%</b><span>${esc(L(MENU.meta.promo))}</span></div>`", "promoBox(' style=\"margin:10px 0 0\"')", {'bure-bar': 1}),
+    ("`<span class=\"tag\">${t('promoTag')}</span>`", "`<span class=\"tag\">${tagText()}</span>`", {'bure-bar': 1}),
+    ("shown:(p,it)=>{const z=zg();return it&&it.cat&&it.cat.promo&&p.unit==='bottle'&&(z.wd===5||z.wd===6)&&z.min>=1140&&z.min<1290?{eur:Math.round(p.eur*70)/100,was:p.eur}:{eur:p.eur}}", "shown:(p,it)=>shown(p,it)", {'bure-bar': 1}),
     # tražilica oprašta tipfelere
     ("toks.every(k=>has(it._h,k)||has(it._d,k)));", "toks.every(k=>has(it._h,k)||has(it._d,k)));\n let near=false;if(!hits.length){hits=TTD.fuzzy(ITEMS.filter(visibleItem),toks);near=hits.length>0;}", OTHERS),
     ("const toks=fold(q).split(/\\s+/).filter(Boolean),hits=ITEMS.filter(it=>visibleItem(it)&&toks.every(k=>it._h.includes(k)));",

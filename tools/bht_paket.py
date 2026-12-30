@@ -3,8 +3,9 @@
 Paket za sva četiri lokala (Q Club, Kafanica, Bure Bar, Brooklyn):
   • digitalni cjenik, statistika, poruke gostiju, pregled za direktore
   • ocjena posjeta u cjeniku: 5 ★ vodi ravno na Google recenziju, 1–4 ★ ide voditelju
-  • nema općeg poziva sa stola; samo uz velike ponude (kombo, 1AM Special) gost dodirne
-    „Obavijestite osoblje” → voditelj dobije stol i ponudu i šalje konobara — Q Club, Kafanica, Bure Bar
+  • 30. 12. 2026. (Lario): poziv konobara isključen u svim lokalima dok ne razgovara s direktorom. Kad ga želi:
+    tableMode u FEATURES i PKG na true (Q Club, Kafanica, Bure Bar), pa se uz ponude vrati „Obavijestite osoblje”
+  • dok je isključen, broj stola s kartice se zanemaruje: ne piše na mobitelu i ne ide uz privatnu poruku
   • Brooklyn: nema ponuda ni ikakvog poziva sa stola (voditelj većinom nije u lokalu)
   • mjesečni izvještaj za direktore: /v/grupa/izvjestaj/ (lib/tt/report.cjs)
 Nisu uzeli (ostaje u demu za kasnije): rezervacije, hostesu na ulazu, garderobu.
@@ -18,12 +19,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # mogućnosti po lokalu (isto u jezgri na serveru i u window.TT_CFG svake stranice)
 FEATURES = {
-    'qclub':    {'reservations': False, 'preorder': False, 'tableMode': True,  'bill': False, 'orders': False, 'songs': False},
-    'kafanica': {'reservations': False, 'preorder': False, 'tableMode': True,  'bill': False, 'orders': False, 'songs': False},
-    'bure':     {'reservations': False, 'preorder': False, 'tableMode': True,  'bill': False, 'orders': False, 'songs': False},
+    'qclub':    {'reservations': False, 'preorder': False, 'tableMode': False, 'bill': False, 'orders': False, 'songs': False},
+    'kafanica': {'reservations': False, 'preorder': False, 'tableMode': False, 'bill': False, 'orders': False, 'songs': False},
+    'bure':     {'reservations': False, 'preorder': False, 'tableMode': False, 'bill': False, 'orders': False, 'songs': False},
     'brooklyn': {'reservations': False, 'preorder': False, 'tableMode': False, 'bill': False, 'orders': False, 'songs': False},
 }
-PKG = "features: { reservations: false, preorder: false, tableMode: true, bill: false, orders: false, songs: false }   // paket BHT 13. 11. 2026.: bez rezervacija, hostese i garderobe; obavijest voditelju samo uz velike ponude"
+PKG = "features: { reservations: false, preorder: false, tableMode: false, bill: false, orders: false, songs: false }   // paket BHT 30. 12. 2026.: bez rezervacija, hostese, garderobe i poziva sa stola"
 PKG_BROOKLYN = "features: { reservations: false, preorder: false, tableMode: false, bill: false, orders: false, songs: false }   // paket BHT 13. 11. 2026.: bez rezervacija i bez poziva sa stola"
 
 # podstranice koje paket ne uključuje → kratko preusmjeravanje (stari linkovi ne vode u prazno)
@@ -134,6 +135,12 @@ GUEST = [
      "  ${window.TTR?TTR.card(lang,m):`<div class=\"stars\" aria-hidden=\"true\">${svg(UI.starF,22).repeat(5)}</div><p>${t('rateText')}</p>\n  <a class=\"bigbtn gold\" href=\"${esc(m.googleReview)}\" target=\"_blank\" rel=\"noopener\">${svg(UI.star,20)} ${t('rateBtn')}</a>`}", 1),
 ]
 GUEST += [
+    # bez poziva sa stola broj s kartice ne vrijedi nigdje; traka na dnu ostaje (ocjena i lista), u sva 4 lokala
+    ("  TTX.table = () => TABLE;", "  if (!(V.features && V.features.tableMode)) TABLE = null;\n  TTX.table = () => TABLE;", 1),
+    ("    if (!TABLE || document.getElementById('ttbar')) return;", "    if ((CALL && !TABLE) || document.getElementById('ttbar')) return;", 1),
+    ("<div class=\"in\"><span class=\"tno\"><small>${tx('table')}</small><b>${esc(TABLE)}</b></span>", "<div class=\"in\">${TABLE ? `<span class=\"tno\"><small>${tx('table')}</small><b>${esc(TABLE)}</b></span>` : ''}", 1),
+    ("if (TABLE && q.get('stol')) hit({ t: 'table' });", "if (q.get('stol')) hit({ t: 'table' });", 1),
+    ("<span><small>${tx('seat')}</small>${esc(t || '—')}</span>", "${t ? `<span><small>${tx('seat')}</small>${esc(t)}</span>` : ''}", {'q-club': 1, 'kafanica': 1, 'bure-bar': 1}),
     # privatnost: poveznica u podnožju i uz polje za kontakt (/privatnost#lokali)
     ("<p class=\"lg\">${t('legal')}</p>`;}",
      "<p class=\"lg\">${t('legal')}</p><p class=\"lg\"><a href=\"${lang==='hr'?'/privatnost#lokali':'/privacy#venues'}\" target=\"_blank\" rel=\"noopener\" style=\"color:inherit\">${lang==='hr'?'Privatnost':'Privacy'}</a></p>`;}", 1),
