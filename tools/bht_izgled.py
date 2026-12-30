@@ -66,7 +66,7 @@ CORE = [
      "  }\n", 1),
 ]
 
-BURE_AKCIJA = r"""const BPW={days:[5,6],from:'19:00',to:'21:30',pct:30};
+BURE_AKCIJA = r"""const BPW={days:[5,6],from:'19:00',to:'22:30',pct:30};
 const bmin=x=>+x.slice(0,2)*60+ +x.slice(3);
 const promoLive=()=>{const z=zg();return BPW.days.includes(z.wd)&&z.min>=bmin(BPW.from)&&z.min<bmin(BPW.to);};
 const shown=(p,it)=>it&&it.cat&&it.cat.promo&&p.unit==='bottle'&&promoLive()?{eur:Math.round(p.eur*(100-BPW.pct))/100,was:p.eur}:{eur:p.eur};
@@ -162,6 +162,11 @@ GUEST = [
     # akcija na boce: do kada vrijedi i na što se odnosi
     ("`Upravo traje · još ${hms(promoLeft())}`:`On now · ${hms(promoLeft())} left`", "`Vrijedi do ${PW.to} · još ${hms(promoLeft())}`:`Until ${PW.to} · ${hms(promoLeft())} left`", OTHERS),
     ("<span class=\"ptx\">${esc(text)}${PW?", "<span class=\"ptx\">${esc(text)}${TTD.only(lang)}${PW?", OTHERS),
+    # akcija na boce u Kafanici i Bure Baru traje do 22:30 (Lario, 30. 12. 2026.); u demu je još 21:30
+    ("od 19:00 do 21:30 ", "od 19:00 do 22:30 ", {'kafanica': 1, 'bure-bar': 1}),
+    ("19:00\u00a0–\u00a021:30", "19:00\u00a0–\u00a022:30", {'kafanica': 3}),
+    ("\"from\": \"19:00\", \"to\": \"21:30\"", "\"from\": \"19:00\", \"to\": \"22:30\"", {'kafanica': 1}),
+    ("19:00–21:30 ", "19:00–22:30 ", {'bure-bar': 1}),
     # Bure Bar: ista akcija kao u Kafanici; u vrijeme akcije cjenik sam pokaže snižene cijene i do kada vrijede
     ("const minPrice=items=>", BURE_AKCIJA + "const minPrice=items=>", {'bure-bar': 1}),
     ("<i></i><b>${money(p.eur)}</b></div>`).join('')}</div>`;", "<i></i><b>${money(shown(p,it).eur)}</b></div>${shown(p,it).was?`<div class=\"was\">${lang==='hr'?'redovno':'regular'} ${money(shown(p,it).was)}</div>`:''}`).join('')}</div>`;", {'bure-bar': 1}),
@@ -212,6 +217,7 @@ function renderMenu(){
 """
 
 ADMIN = [
+    ("\"from\": \"19:00\", \"to\": \"21:30\"", "\"from\": \"19:00\", \"to\": \"22:30\"", {'kafanica': 1}),
     (".mi .pc small{color:var(--muted);", ".mi .pc small{font-size:12px;color:var(--muted);", 1),
     # čisti gumbi i naslovi bez emojija
     ('id="saveCfg">💾 Spremi', 'id="saveCfg">Spremi', 1),
