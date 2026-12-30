@@ -34,7 +34,7 @@ SIR = 11.6     # najveća širina broja; 46B se zato samo smanji, bez stiskanja
 def mijesaj(a, b, k):
     return '#%02x%02x%02x' % tuple(round(int(a[i:i + 2], 16) * k + int(b[i:i + 2], 16) * (1 - k)) for i in (1, 3, 5))
 
-def visok(t, m, ys, ime, w, boja):
+def visok(t, m, ys, ime, w, boja, VIS=VIS, SIR=SIR):
     """broj visok VIS, sredina nule točno na ys; preširok broj se smanji oko iste sredine"""
     f, upem = K.font(ime, w); b = K.hb.Buffer(); b.add_str('0'); b.guess_segment_properties(); K.hb.shape(f, b, {'lnum': True}); e = f.get_glyph_extents(b.glyph_infos[0].codepoint)
     g, d = e.y_bearing / upem, (e.y_bearing + e.height) / upem; vel = VIS / (g - d)
@@ -50,6 +50,7 @@ def plocica(v, broj, natpis='Broj stola'):
     if v == 'brooklyn':   # most je na sredini kruga, dakle i na sredini QR bloka
         o += f'<g transform="translate({m} {n + 1.65}) scale(.37)">{K.most(-17.5, 0, 35, c["akc"]).replace(".17", ".32").replace(".32", ".64").replace(".55", ".95")}</g>'
     elif broj in ('BAR', 'VIP'): o += sred(broj, n + 1.6, 4.6, w=700, boja=c['akc'], razmak=.7, ime=ime)
+    elif not natpis: o += visok(broj, m, n, ime, 700, c['sv'], 7.8, 13.4)   # samo broj: veći i točno u sredini kruga
     else:
         o += visok(broj, m, (q0 + q1) / 2, ime, 700, c['sv'])
         o += sred(natpis, cr, 2.15, w=700, boja=c['akc'], razmak=.4 if natpis == 'VIP' else .12)

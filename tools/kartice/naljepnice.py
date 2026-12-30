@@ -16,8 +16,9 @@ VISAK = {'BAR': 3, '00': 2, 'VIP': 2, '': 8}      # svaki drugi natpis ima jednu
 # prigušeno smeđ. A = zadana za glavne arke; C kod Kafanice, Bure Bara i Brooklyna je boja iz dizajna.
 BOJE = {'q-club': ('#0b0b0d', '#131317', '#1c1c21'), 'kafanica': ('#101012', '#19191c', '#170e09'), 'bure-bar': ('#101012', '#19191c', '#150e08'), 'brooklyn': ('#241817', '#33201c', '#33120d')}
 QRX = {'q-club': 61.5, 'kafanica': 58.6, 'bure-bar': 59.3, 'brooklyn': 60.1}   # lijevi rub QR koda; širina = visina
+# bez "Broj stola" (Lario, 30. 12.); uz 35 i 31 ostaje mali VIP
 def natpis(v, t):
-    b, _, n = t.partition(' '); s = P.plocica(v, b, n or 'Broj stola'); return s[s.index('/>', s.index('/>') + 2) + 2:]   # bez podloge i ruba
+    b, _, n = t.partition(' '); s = P.plocica(v, b, n); return s[s.index('/>', s.index('/>') + 2) + 2:]   # bez podloge i ruba
 def naljepnica(v, t, cx, cy, k=0, napust=NAPUST):
     x, y, d, _, r = P.POLJE[v]; return f'<circle cx="{cx:.3f}" cy="{cy:.3f}" r="{r + napust:.3f}" fill="{BOJE[v][k]}"/><g transform="translate({cx - x - r:.3f} {cy - y - r:.3f})">{natpis(v, t)}</g>'
 def tekst(t, x, y, vel=3.2, boja='#444'): return P.K.tekst(t, x, y, vel, w=600, boja=boja)
@@ -84,7 +85,7 @@ if __name__ == '__main__':
     for n, v in enumerate(RASPORED_UV, 2): L = popis(v); pdf(arci(v, L), f'{I}/{n}-{v}-{len(L)}-naljepnica.pdf'); red.append((v, len(RASPORED_UV[v]), len(L)))
     pdf(sablona(), f'{I}/6-SABLONA-za-lijepljenje.pdf'); print(red)
     ukupno = sum(r[2] for r in red); mj = ''.join(f'  {IME[v]:9} krug {P.POLJE[v][2]:.1f} mm   {b} kom ({a} za kartice + {b - a} rezerva)\n' for v, a, b in red)
-    open(f'{I}/OPIS-ZA-TISKARU.txt', 'w').write(f"""NALJEPNICE ZA NFC KARTICE - OPIS ZA TISKARU (verzija 2)
+    open(f'{I}/OPIS-ZA-TISKARU.txt', 'w').write(f"""NALJEPNICE ZA NFC KARTICE - OPIS ZA TISKARU (verzija 3)
 
 Što je: male okrugle naljepnice koje na gotovim tamnim karticama prekrivaju stari broj.
 Lijepe se rukom, na glatku mat plastiku.
