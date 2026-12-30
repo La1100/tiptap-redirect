@@ -6,7 +6,7 @@ module.exports = async (req, res) => {
   // (stolovi su u vercel.json, izrada: tools/kartice)
   const bht = /^bht(\d{3})$/i.exec(String(code || ''));
   const n = bht ? +bht[1] : 0;
-  const lokal = n < 1 || n > 220 ? '' : n <= 75 ? 'q-club' : n <= 130 ? 'kafanica' : n <= 180 ? 'bure-bar' : 'brooklyn';
+  const lokal = n < 1 || n > 220 ? '' : n <= 80 ? 'q-club' : n <= 130 ? 'kafanica' : n <= 180 ? 'bure-bar' : 'brooklyn';
   const FALLBACK_URL = 'https://tiptapreviews.com' + (lokal && '/v/' + lokal);
 
   if (!code) {

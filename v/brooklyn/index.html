@@ -4957,7 +4957,7 @@ a.ttfort{display:block;text-decoration:none!important}
       } else if (k === "song") songSheet();
     });
     hit({ t: "open" });
-    if (q.get("stol")) hit({ t: "table" });
+    if (q.get("stol") || q.get("kartica")) hit({ t: "table" });
     if (window.TTK) TTK.init(M, { table: () => CALL ? TABLE : null, ov: () => OV, callSheet: offerCall, hit });
     setTimeout(() => {
       bar();

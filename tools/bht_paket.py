@@ -139,7 +139,7 @@ GUEST += [
     ("  TTX.table = () => TABLE;", "  if (!(V.features && V.features.tableMode)) TABLE = null;\n  TTX.table = () => TABLE;", 1),
     ("    if (!TABLE || document.getElementById('ttbar')) return;", "    if ((CALL && !TABLE) || document.getElementById('ttbar')) return;", 1),
     ("<div class=\"in\"><span class=\"tno\"><small>${tx('table')}</small><b>${esc(TABLE)}</b></span>", "<div class=\"in\">${TABLE ? `<span class=\"tno\"><small>${tx('table')}</small><b>${esc(TABLE)}</b></span>` : ''}", 1),
-    ("if (TABLE && q.get('stol')) hit({ t: 'table' });", "if (q.get('stol')) hit({ t: 'table' });", 1),
+    ("if (TABLE && q.get('stol')) hit({ t: 'table' });", "if (q.get('stol') || q.get('kartica')) hit({ t: 'table' });", 1),
     ("<span><small>${tx('seat')}</small>${esc(t || '—')}</span>", "${t ? `<span><small>${tx('seat')}</small>${esc(t)}</span>` : ''}", {'q-club': 1, 'kafanica': 1, 'bure-bar': 1}),
     # privatnost: poveznica u podnožju i uz polje za kontakt (/privatnost#lokali)
     ("<p class=\"lg\">${t('legal')}</p>`;}",
