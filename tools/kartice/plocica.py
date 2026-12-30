@@ -3,9 +3,9 @@ Mjere u mm od gornjeg lijevog kuta kartice, izmjerene na fotografiji gotovih kar
 import cairosvg, io, sys, os
 from pypdf import PdfWriter, PdfReader
 import kartice as K
-# x, y, širina, visina, polumjer. Pokriva stari broj i natpis i uz pomak od 0,7 mm, a ne dira zlatnu liniju ni rub kartice.
-POLJE = {'q-club': (6.1, 57.2, 16.4, 16.5, 2.7), 'kafanica': (9.7, 55.6, 17.4, 16.2, 3.2),
-         'bure-bar': (9.5, 55.4, 16.8, 16.4, 3.2), 'brooklyn': (6.7, 57.2, 17.4, 16.4, 2.7)}
+# Pločica je umanjena kartica: kvadrat s istim omjerom kuta (21 mm na 80 mm; na fotografijama je kut kartice pravi luk od oko 21 mm).
+# Pokriva stari broj i natpis i uz pomak od 0,7 mm, a ne dira zlatnu liniju ni rub kartice. x, y, stranica:
+POLJE = {v: (x, y, a, a, a * K.R / K.S) for v, (x, y, a) in {'q-club': (5.8, 57.4, 16.8), 'kafanica': (9.1, 54.1, 18.2), 'bure-bar': (8.9, 54.6, 17.4), 'brooklyn': (6.7, 57.7, 17)}.items()}
 BOJA = {'q-club': '#101014', 'kafanica': '#140d08', 'bure-bar': '#120c07', 'brooklyn': '#2a1310'}
 
 def plocica(v, broj, natpis='Broj stola', rub=True, boja=None):
@@ -18,11 +18,11 @@ def plocica(v, broj, natpis='Broj stola', rub=True, boja=None):
         if sir and b - a > sir: vel *= sir / (b - a); a, b = K.tinta(t, vel, **q)
         return K.tekst(t, m - (a + b) / 2, yy, vel, **k)
     if v == 'brooklyn':
-        k = .36; o += f'<g transform="translate({m} {y + h / 2 + 2.6}) scale({k + .02})">{K.most(-17.5, 0, 35, c["akc"]).replace(".17", ".3").replace(".32", ".6").replace(".55", ".9")}</g>'
+        k = .33; o += f'<g transform="translate({m} {y + h / 2 + 2.6}) scale({k + .02})">{K.most(-17.5, 0, 35, c["akc"]).replace(".17", ".3").replace(".32", ".6").replace(".55", ".9")}</g>'
     elif broj in ('BAR', 'VIP'): o += sred(broj, y + h / 2 + 1.75, 5, 12.6, w=700, boja=c['akc'], razmak=.6, **F)
     else:
-        o += sred(broj, y + 10.1, 9.6, 11.4, w=800, boja=c['sv'], **F)
-        o += sred(natpis, y + 13.6, 2.7 if natpis == 'VIP' else 2.05, 12.6, w=700, boja=c['akc'], razmak=.45 if natpis == 'VIP' else .12)
+        o += sred(broj, y + h * .62, h * .565, h * .67, w=800, boja=c['sv'], **F)
+        o += sred(natpis, y + h * .815, 2.7 if natpis == 'VIP' else 2.05, 12.6, w=700, boja=c['akc'], razmak=.45 if natpis == 'VIP' else .12)
     return o
 
 def bijelo(v):
