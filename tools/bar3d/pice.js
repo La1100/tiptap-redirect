@@ -11,6 +11,7 @@ function state(G, layers, o = {}) {
 const mixS = (a, b, k) => { const s = Object.assign({}, b); for (const q of ['lv', 'soft', 'swirl', 'cloud', 'al', 'glow', 'foam', 'wave', 'fizz']) s[q] = lerp(a[q], b[q], k); s.c = a.c.map((c, i) => c.clone().lerp(b.c[i], k)); s.p = b.p.map((p, i) => a.p[i] > 90 && p > 90 ? 99 : lerp(Math.min(a.p[i], a.lv + .6), Math.min(p, b.lv + .6), k)); return s; };
 
 import { Raskos } from './raskos.js';
+import { sifon, trak, slagMat, vrhSlaga } from './slag.js';
 const SW = (() => { const R = rng(77); return Array.from({ length: 80 }, () => [R(), R(), R(), R()]); })();
 /** koliko daleko od sredine smije početi mlaz (visina sy), a da cijelim putem ostane unutar čaše */
 const odmak = (G, sy, ex = 0) => { const b = bottomOf(G); let m = 9; for (let i = 0; i < 20; i++) { const y = lerp(G.h, b + .3, i / 19), k = 1 - Math.sqrt((sy - y) / (sy - b)); if (k > .02) m = Math.min(m, (radiusAt(G, y) - .24 - ex) / k); } return Math.max(.12, m); };
@@ -36,7 +37,7 @@ export class Drink {
   /** ključ stanja; ako novi korak počne prije nego što se prethodni smiri, nastavlja iz stanja u tom trenu (bez skoka razine) */
   key(t, s) { const K = this.K, z = K[K.length - 1]; if (t < z.t) { const sad = this.stateAt(t); while (K.length > 1 && K[K.length - 1].t >= t) K.pop(); if (s === z.s) s = sad; } K.push({ t, s }); }
   last() { return this.K[this.K.length - 1].s; }
-  look(t, z, y = 0, x = 0) { this.cam.push({ t, z, y, x }); }
+  look(t, z, y = 0, x = 0, d = .6) { this.cam.push({ t, z, y, x, d }); }
   cap(t0, t1, name, amt) { if (name) this.caps.push({ t0, t1, name, amt }); }
   put(o, p = this.objs) { o.visible = false; p.add(o); return o; }
   stateAt(t) { const K = this.K; let i = 0; while (i < K.length - 1 && K[i + 1].t <= t) i++; if (i === K.length - 1) return K[i].s; return mixS(K[i].s, K[i + 1].s, smooth(seg(t, K[i].t, K[i + 1].t))); }
@@ -120,7 +121,7 @@ export class Drink {
   op_zest(k = 'orange') { const G = this.G, m = this.put(MAKE.twist(k, 1.3), this.over); this.add(1.1, (p, t, t0) => { const e = t - t0; m.visible = p > 0 && p < 1; m.position.set(2.2 - seg(e, .55, 1.1) * 2.2, G.h + 1.9 + (1 - outCubic(seg(e, 0, .3))) * 4 - smooth(seg(e, .6, 1.1)) * 2.2, .4); m.rotation.set(.5, e * 3, .9 + Math.sin(e * 24) * .12 * (1 - p)); const q = e - .4; if (q > 0 && q < .6) { this.fire = Math.max(this.fire, Math.exp(-q * 7) * 1.6); for (let i = 0; i < 70; i++) { const w = SW[i], v = 3 + w[0] * 8, a = PI + .35 + (w[1] - .5) * 1.2, f = q * (1.4 + w[3]); if (f > 1) continue; this.dots.put(2.0 + Math.cos(a) * v * q, G.h + 1.8 + Math.sin(a) * v * q * .8 - 3 * q * q, .4 + (w[2] - .5) * v * q * .6, .2 * (1 - f), 1, .62 + .3 * (1 - f), .22, 1 - f); } } }, { hold: .8 }); }
   /** ukras sleti na rub čaše ili u piće */
   op_garnish(kind, o = {}) {
-    const G = this.G, R0 = (G.inn[0][0] + G.out[G.out.length - 1][0]) / 2; let m, pos, rot = [0, 0, 0], inLiq = 0;
+    const G = this.G, R0 = (G.inn[0][0] + G.out[G.out.length - 1][0]) / 2; let m, pos, rot = [0, 0, 0];
     const side = o.side || 1;
     // slamka se naslanja na lijevi rub, a menta stoji uz desnu stranu, da se nikad ne dodiruju
     const sam = this.ukrasi || (this.ukrasi = new Set((this.d.spec.ops || []).filter(q => q[0] === 'garnish').map(q => q[1]))), uz = sam.has('straw');
@@ -135,7 +136,6 @@ export class Drink {
       case 'chilli': m = MAKE.chilli(); m.scale.setScalar(.95); pos = [side * (R0 + .05), G.h + .35, .15]; rot = [0, .35, side * .25]; break;
       case 'cinnamon': m = MAKE.cinnamon(); pos = [-side * R0 * .35, G.h + .2, .1]; rot = [.1, .3, side * .3]; break;
       case 'straw': m = MAKE.straw(G.h + 2.6 - bottomOf(G)); pos = [-side * R0 * .34, bottomOf(G) + (G.h + 2.6 - bottomOf(G)) / 2, -.35]; rot = [-.05, 0, side * Math.min(.2, R0 * .5 / G.h + .04)]; if (sam.has('mint')) { pos[0] = -side * R0 * .42; rot[2] = side * Math.min(.24, R0 * .55 / G.h + .05); } m.renderOrder = 9; break;
-      case 'cream': m = MAKE.cream(); m.scale.setScalar(o.s || (R0 / 1.72)); pos = [0, this.final.lv + .28, 0]; inLiq = 1; break;
       case 'inside': m = MAKE.wheel(o.k || 'lime', Math.min(1.25, radiusAt(G, this.final.lv * .6 + bottomOf(G) * .4) * .82)); pos = [side * .1, lerp(bottomOf(G), this.final.lv, o.y || .55), radiusAt(G, lerp(bottomOf(G), this.final.lv, o.y || .55)) - .28]; rot = [-.06, 0, .5]; break;
       case 'half': m = MAKE.wheel(o.k || 'orange', Math.min(1.35, R0 * .62), true); pos = [side * R0 * .35, Math.min(G.h - .1, this.final.lv + .1), .25]; rot = [0, side * .25, side * .5]; if (sam.has('cherry')) pos[0] = side * R0 * .12; break;
     }
@@ -153,6 +153,26 @@ export class Drink {
       const q = seg(t, t0, t0 + dur), lv = this.s.lv, c = Math.cos(.35), sn = Math.sin(.35); ml.forEach(([m, x], j) => { m.visible = q > 0 && q < 1; if (!m.visible) return; const yb = lerp(y0, lv, Math.pow(seg(q, 0, .12), 1.6)), w = .052 * (1 - .9 * smooth(seg(q, .86, 1))); setStream(m.geometry, [x * c, y0 - .01, x * sn], [x * c * .92, lv, x * sn * .92], y0 - .01, yb, w, t * .6 + j); });
       const e = this.e, on = smooth(seg(t, t0 + .12, t0 + .5)), h = lv + this.s.foam * (1 - e); p.visible = on > .01 && lv > bottomOf(G) + .05 && !(this.pjOn > .995); p.material.uniforms.uO.value = on; p.position.y = h + .012 + e * .68; p.scale.setScalar(Math.max(.01, radiusAt(G, Math.min(h, G.h)) - .015)); W.visible = !o.bez && q > .55 && e < .5; W.material.uniforms.uO.value = smooth(seg(t, t0 + dur * .55, t0 + dur)) * (1 - seg(e, 0, .4)); } });
     this.at = t0 + dur + (o.cekaj == null ? .35 : o.cekaj);
+  }
+  /** šlag: boca dođe naglavce, sapnica obiđe šalicu u krug, trak se slaže do vrha, a boca se povuče */
+  op_slag(i, o = {}) {
+    const G = this.G, F = this.final, R = radiusAt(G, Math.min(G.h, F.lv + .2)) - .03, { g, a, S, kraj, na } = trak(R), m = new T.Mesh(g, slagMat()), u = m.material.uniforms, gr = this.put(new T.Group()), b = this.put(sifon()), A = .65, D = o.dur || 2.9, t0 = this.at, t1 = t0 + A, t2 = t1 + D, h = new V3(), hl = a * 1.05, ing = typeof i === 'number' ? this.d.ings[i] : i;
+    m.renderOrder = 17; m.frustumCulled = false; gr.add(m); u.uK.value.copy(F.c[0]).lerp(new V3(1, .95, .86), .48); u.uG.value = a * 2.1; u.uW.value = .016 * 9.8 / a * 1.05; this.slag = { g, a, gr, R, t2 }; if (ing) this.cap(t1, t2 + .1, ing.name, ing.amt);
+    this.look(t0 + .05, o.z || 1.34, o.y == null ? 1.45 : o.y, .25, 1.0); this.look(t2 + .1, 1, 0, 0, 1.0);
+    this.ops.push({ t0: 0, d: .01, fn: (_, t) => {
+      const e = this.e, q = seg(t, t1, t2), H = S * (q * .88 + .12 * smooth(q)), y = this.s.lv + this.s.foam * (1 - e) * .5, k = 1 - e * .18; gr.visible = q > 0; gr.position.y = y - .04 + e * 1.5; gr.scale.setScalar(k);
+      const L = hl * (1 - smooth(seg(H, S - kraj - a * 1.2, S - kraj * .35))); u.uH.value = q < 1 ? H : S + 9; u.uL.value = q < 1 ? L : 0; u.uE.value = e;
+      const c = outCubic(seg(t, t0, t1)), z = seg(t, t2 + .06, t2 + .8), zz = z * z * (1.6 - .6 * z); b.visible = c > .004 && z < 1; if (!b.visible) return; na(Math.max(.001, H), h); const up = (1 - c), di = Math.sin(t * 2.6) * .012;
+      b.position.set(h.x + up * 4.6 + zz * 5.5, y - .04 + h.y + L + .03 + up * 4.2 + outCubic(seg(t, t2, t2 + .5)) * .9 + zz * 5, h.z - up * 1.5 - zz * 2); b.rotation.set(-h.z * .05 + di, -.50 + h.x * .05, -.17 + up * -.6 - h.x * .035 - zz * .5, 'YXZ');
+    } });
+    this.at = t2 + .55;
+  }
+  /** posip po šlagu: posipač se protrese, a mrvice ostanu na njemu */
+  op_posip(boja = '#4a2413', o = {}) {
+    const q = this.slag, n = o.n || 130, L = vrhSlaga(q.g, n, q.R), c = new T.IcosahedronGeometry(.58, 0), ps = this.put(MAKE.posipac(), this.over), t0 = this.at, D = 1.2, ob = new T.Object3D(), up = new V3(0, 1, 0), Q = new T.Quaternion(), fl = new T.InstancedMesh(c, lit({ color: boja, gloss: .35, bump: .5 }), n); c.scale(1.15, .36, .85); c.computeVertexNormals(); fl.renderOrder = 18; fl.frustumCulled = false; q.gr.add(fl); const hy = this.G.h + 2.15; this.look(t0 - .1, 1.07, .35, 0, .7); this.look(t0 + .35 + D, 1, 0, 0, .8);
+    this.ops.push({ t0: 0, d: .01, fn: (_, t) => { const sy = Math.sin((t - t0) * 21) * seg(t, t0 + .3, t0 + .45) * (1 - seg(t, t0 + .1 + D, t0 + .3 + D)), k = outCubic(seg(t, t0 - .15, t0 + .35)) * (1 - smooth(seg(t, t0 + .3 + D, t0 + .9 + D))); ps.visible = k > .004; ps.position.set(.35 + (1 - k) * 4.6 + sy * .13, hy + (1 - k) * 2 + Math.abs(sy) * .1, 0); ps.rotation.set(0, 0, lerp(.5, 2.45, k) + sy * .05);
+      fl.visible = t > t0 + .3; if (fl.visible) { const y0 = hy - q.gr.position.y - .1; L.forEach((w, j) => { const tb = t0 + .4 + w.d * (D - .25), f = seg(t, tb, tb + .4); ob.position.set(lerp(.25 + w.x * .5, w.x, f), lerp(y0, w.y, f * f), lerp(w.z * .5, w.z, f)); ob.quaternion.setFromUnitVectors(up, w.n).multiply(Q.setFromAxisAngle(up, w.a + (1 - f) * 7 * w.v)); ob.scale.setScalar(f > 0 ? w.s : 0); ob.updateMatrix(); fl.setMatrixAt(j, ob.matrix); }); fl.instanceMatrix.needsUpdate = true; } } });
+    this.at = t0 + .3 + D + .35;
   }
   /** bijela kava: vrč natoči mlijeko, pjena se razlije od sredine, pa posipač pospe kakao */
   op_pjena(i = 1, o = {}) {
@@ -230,7 +250,7 @@ export class Drink {
     // čaša: okret (sol), podrhtavanje, lagano okretanje
     const f = this.flip, idle = Math.sin(t * .55) * .10; this.cup.position.set((this.cupX || 0) * (1 - e) + Math.sin(t * 61) * this.shake, f * (G.h + .12) + Math.sin(f * PI) * 2.4 + Math.sin(t * 53) * this.shake, 0); this.cup.rotation.set(0, 0, f * PI); this.objs.rotation.y = 0; this.over.position.x = (this.cupX || 0) * (1 - e); const ry = idle + yaw + this.flipSpin; this.cup.rotation.y = ry; 
     // kamera
-    let i = 0; while (i < this.cam.length - 1 && this.cam[i + 1].t <= t) i++; const A = this.cam[Math.max(0, i - 1)], B = this.cam[i], q = inOut(seg(t, B.t, B.t + .6)), z = lerp(A.z, B.z, q), oy = lerp(A.y, B.y, q); const intro = 1 - outCubic(seg(t, 0, 1.4));
+    let i = 0; while (i < this.cam.length - 1 && this.cam[i + 1].t <= t) i++; const A = this.cam[Math.max(0, i - 1)], B = this.cam[i], q = inOut(seg(t, B.t, B.t + (B.d || .6))), z = lerp(A.z, B.z, q), oy = lerp(A.y, B.y, q); const intro = 1 - outCubic(seg(t, 0, 1.4));
     const cx = lerp(A.x, B.x, q) * (1 - e); const wide = this.hasBottle ? 10.6 + (this.sideObj ? 1.2 : 0) : this.sideObj ? 9.6 : G.ceramic ? 8.2 + (G.zrak || 0) : 7.2, top = this.hasBottle ? Math.max(G.h + 4.6, 10.4) : G.h + Math.max(this.d.spec.head || 2.5, this.vrcevi ? 3.5 : 2.5) + (G.zrak || 0) * .8, tall = top + .9 + (G.ceramic ? .9 : 0), fov = 24, th = Math.tan(fov * PI / 360), D = Math.max(tall / 2 / th, wide / 2 / th / aspect) * z * (1 + e * .05), cy = (tall / 2 - (G.ceramic ? 1.95 : .75) + oy * (1 - e)), el = (G.ceramic ? .5 : .17) + intro * .22 + (this.el ? this.el[1] * inOut(seg(t, this.el[0], this.el[0] + 1.6)) : 0); const mr = Math.max(...G.inn.map(p => p[0])), vw = 2 * th * D * aspect, kx = Math.min(.86, vw * (aspect < .9 ? .31 : .37) / (2 * mr + .5)), k = lerp(1, kx * (G.ras ? .84 : 1), e); if (G.ras) this.cup.rotation.y = e * G.ras;   /* ručka se u rastavljenom prikazu makne natpisu */ this.world.scale.setScalar(k); this.world.position.y = (1 - k) * (cy + .4) * .8; const sx = this.sideObj ? (this.hasBottle ? .9 : 1.5) : 0;
     camera.fov = fov; camera.aspect = aspect; camera.near = 1; camera.far = 120; camera.position.set((sx * (1 - e) + cx) + Math.sin(intro * .5) * D, cy + Math.sin(el) * D, Math.cos(el) * D * Math.cos(intro * .5)); camera.lookAt((sx * (1 - e) + cx), cy, 0); camera.updateProjectionMatrix();
   }
