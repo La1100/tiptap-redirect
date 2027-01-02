@@ -170,11 +170,26 @@ def live_page(path, rel):
         s = fixes(s, PAKET.GRUPA, rel, slug)
     if slug in ('kafanica', 'bure-bar') and parts[1:] in (['index.html'], ['admin', 'index.html']):
         s = strukani(s, rel)
+    if slug in ('bure-bar', 'brooklyn') and parts[1:] == ['index.html']:
+        s = bez_jela(s, rel)
     if 'TT.api = async function' in s:                             # poznat uređaj (lib/tt/guard.cjs)
         for old, new in PAKET.DEVICE:
             s = rep(s, old, new, 1, rel + ' uređaj')
     if 'class="btn wa block"' in s:
         s = rep(s, '</body>', WA_DESKTOP + '</body>', 1, rel + ' whatsapp')
+    return s
+
+
+def bez_jela(s, rel):
+    """Bure Bar i Brooklyn nemaju hranu, pa uz vina i šampanjce ne piše "Uz jelo" (Lario, 2. 1. 2027.). Kafanica ima kuhinju i tamo ostaje."""
+    if 'Iz kuhinje' in s:
+        sys.exit(f'GREŠKA: {rel} ima kuhinju, a uklanja se "Uz jelo"')
+    t = r'"(?:[^"\\]|\\.)*"'
+    par = r'\[\{"hr": "Uz jelo", "en": ' + t + r'\}, \{"hr": ' + t + r', "en": ' + t + r'\}\]'
+    s, a = re.subn(r', ' + par, '', s)
+    s, b = re.subn(par + r'(?:, )?', '', s)
+    if a + b < 15 or '"Uz jelo"' in s:
+        sys.exit(f'GREŠKA: "Uz jelo" u {rel}: {a + b}')
     return s
 
 
@@ -269,6 +284,24 @@ def build_photos():
         open(p, 'w', encoding='utf-8').write(s)
         open(os.path.join(OUT, 'hi', f'{n}.js'), 'w', encoding='utf-8').write(js)
         print('oštre slike:', slug, used)
+    # Belje Frankovka 0,187 l: isto piće, a Kafanica i Brooklyn u demu nemaju sliku, pa se vino točilo iz vrča (2. 1. 2027.)
+    page = lambda g: open(os.path.join(OUT, g, 'index.html'), encoding='utf-8').read()
+    hi_of = lambda t: json.JSONDecoder().raw_decode(t, t.index('window.TT_HI=') + len('window.TT_HI='))
+    q, x = page('q-club'), 'belje-frankovka'
+    k = re.search(rf'"{x}":_P\.(p\d+)', q)[1]
+    img, h0 = re.search(rf'"{k}":\s*"(data:image/[^"]+)"', q)[1], hi_of(q)[0]
+    for slug in ('kafanica', 'brooklyn'):
+        s = page(slug)
+        hi, end = hi_of(s)
+        if f'"{x}":_P' in s or hi['v'] != h0['v']:
+            sys.exit(f'GREŠKA: slika {x} u {slug}')
+        hi['m'][x] = h0['m'][x]
+        s = s[:s.index('window.TT_HI=') + len('window.TT_HI=')] + json.dumps(hi, separators=(',', ':')) + s[end:]
+        for pat, put in ((r'const _P ?= ?\{', f'"fr":"{img}",'), (r'const IMG ?= ?\{', f'"{x}":_P.fr,')):
+            s, c = re.subn(pat, lambda m: m[0] + put, s)
+            if c != 1:
+                sys.exit(f'GREŠKA: slika {x} u {slug}: {pat} {c}')
+        open(os.path.join(OUT, slug, 'index.html'), 'w', encoding='utf-8').write(s)
 
 
 def build_report():

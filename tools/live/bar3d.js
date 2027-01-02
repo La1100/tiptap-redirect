@@ -133,7 +133,7 @@
     const casa = () => { if (cur) cur.stop(); cisto(); window.TTB.pice(it, d, h); };
     const mk = () => {
       if (cur) cur.stop(); cisto(); const sl = [photo(it, d), mx ? slika(mx.id, h.img[mx.id]) : null];
-      const s = cur = new Stage(el, 'b:' + it.id + h.lang, async m => { const o = await m.bocaIz({ it, mix: mx, theme: K.theme, logo: K.logo, garn: p.garn, straw: !!p.straw, clear: p.clear }, { fold: h.fold }, sl); if (o) return o; bezBoce.add(it.id); return m.piceIz(it, { ingredients: h.I, L: h.L, amt: h.amt, fold: h.fold }, await sl[0]); }, { fail() { if (sw) sw.remove(); } });
+      const s = cur = new Stage(el, 'b:' + it.id + h.lang, async m => { const o = await m.bocaIz({ it, mix: mx, theme: K.theme, logo: K.logo, garn: p.garn, unutra: p.unutra, straw: !!p.straw, clear: p.clear }, { fold: h.fold }, sl); if (o) return o; bezBoce.add(it.id); return m.piceIz(it, { ingredients: h.I, L: h.L, amt: h.amt, fold: h.fold }, await sl[0]); }, { fail() { if (sw) sw.remove(); } });
       s.ready.then(() => { if (!sw || !s.o) return; if (bezBoce.has(it.id)) sw.remove(); else sw.classList.add('on'); }); drag(el, s); el.appendChild(gumb(h.lang, () => s.seek(0))); el.onclick = () => { if (cur === s && !s.moved && s.ended) s.seek(0); };
     };
     if (p.glass) {
@@ -150,7 +150,7 @@
     },
     pice(it, d, h) { if (it.pour) { pipa(it, d, h); return; } const R = !!it.recipe, el = d.querySelector(R ? '#stage' : '.hero-ico'); if (!el) return;
       const src = R ? null : photo(it, d), lang = h.lang; const s = cur = new Stage(el, 'p:' + it.id + lang, async m => m.piceIz(it, { ingredients: h.I, L: h.L, amt: h.amt, fold: h.fold }, await src), {
-        before: R ? el.firstChild : null, fail() { if (R) { el._b3 = null; if (h.open()) h.explode(el, true); } }, end() { if (R && h.open() && !s.touched) setTimeout(() => { if (h.open() && s.ended && !s.touched && !s.gone) h.explode(el, true); }, RM ? 0 : 1300); }
+        before: R ? el.firstChild : null, fail() { if (R) { el._b3 = null; if (h.open()) h.explode(el, true); } }, end() { if (R && h.open() && !s.touched) setTimeout(() => { if (h.open() && s.ended && !s.touched && !s.gone) h.explode(el, true); }, RM ? 0 : 350); }
       }); drag(el, s);
       const b = document.createElement('button'); b.type = 'button'; b.className = 'b3-re'; b.setAttribute('aria-label', lang === 'hr' ? 'Ponovi animaciju' : 'Replay'); b.innerHTML = RE; el.appendChild(b); b.addEventListener('click', e => { e.stopPropagation(); if (R && el.classList.contains('ex')) h.explode(el, false); s.touched = false; s.seek(0); });
       if (!R) { el.onclick = () => { if (cur === s && !s.moved && s.ended) s.seek(0); }; return; }

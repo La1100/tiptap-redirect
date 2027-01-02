@@ -35,15 +35,15 @@ export function sifon(K = .0098) {
 }
 
 /** rebrasti trak šlaga: krug uz rub, drugi krug na njemu, pa vrh. R = polumjer šalice na razini pića. */
-export function trak(R) {
-  const a = R * .292, r0 = R - a * 1.03, r1 = a * 1.22, W = 3.0, M = 1000, P = [], th0 = PI * 1.12;
-  for (let i = 0; i <= M; i++) { const w = i / M * W, ro = w < 1.95 ? lerp(r0, r1, smooth(seg(w, .86, 1.36))) * (1 - .06 * seg(w, 1.36, 1.95)) : r1 * .94 * Math.pow(1 - seg(w, 1.95, W), .85), y = a * (.40 + 1.10 * smooth(seg(w, .70, 1.28)) + .18 * seg(w, 1.28, 1.95) + 1.55 * Math.pow(seg(w, 1.80, W), 1.15)), t = th0 - w * TAU; P.push(new V3(Math.sin(t) * ro, y, Math.cos(t) * ro)); }
+export function trak(R, kat = 0) {
+  const a = R * .292, r0 = R - a * 1.03, r1 = a * 1.22, W = 3.0, M = 1000 + kat * 330, P = [], th0 = PI * 1.12 + kat * TAU;
+  for (let i = 0; i <= M; i++) { const w1 = i / M * (W + kat), w = w1 - kat, g0 = kat ? smooth(seg(w1, .70, 1.28)) : 0, ro = w < 1.95 ? lerp(r0, r1, smooth(seg(w, .86, 1.36))) * (1 - .06 * seg(w, 1.36, 1.95)) * (1 + .07 * g0 * (1 - seg(w, .8, 1.3))) : r1 * .94 * Math.pow(1 - seg(w, 1.95, W), .85), y = a * (.40 + 1.12 * g0 + 1.10 * smooth(seg(w, .70, 1.28)) + .18 * seg(w, 1.28, 1.95) + 1.55 * Math.pow(seg(w, 1.80, W), 1.15)), t = th0 - w * TAU; P.push(new V3(Math.sin(t) * ro, y, Math.cos(t) * ro)); }
   const z = P[P.length - 1]; for (let i = 1; i <= 90; i++) { const q = i / 90; P.push(new V3(z.x + a * .26 * q * q, z.y + a * 1.18 * (q - .08 * q * q * q), z.z + a * .08 * Math.sin(q * 2.4))); }
-  const D = [0]; for (let i = 1; i < P.length; i++) D.push(D[i - 1] + P[i].distanceTo(P[i - 1])); const S = D[D.length - 1], kraj = S - D[M], N = 232, m = 42;
+  const D = [0]; for (let i = 1; i < P.length; i++) D.push(D[i - 1] + P[i].distanceTo(P[i - 1])); const S = D[D.length - 1], kraj = S - D[M], N = 232 + kat * 76, m = 42;
   let j = 0; const na = (s, o = new V3()) => { let l = 0, h = D.length - 1; while (h - l > 1) { const k = (l + h) >> 1; D[k] <= s ? l = k : h = k; } return o.lerpVectors(P[l], P[h], clamp((s - D[l]) / Math.max(1e-6, D[h] - D[l]))); };
   const C = [], TT = [], SS = [], RR = [], U = new V3(0, 1, 0), A = new V3(), B = new V3();
   for (let i = 0; i <= N; i++) { const s = S * i / N, c = na(s); SS.push(s); C.push(c); TT.push(na(Math.min(S, s + .05), A).clone().sub(na(Math.max(0, s - .05), B)).normalize());
-    const q = seg(s, S - kraj - a * .25, S), w = seg(s, 0, S - kraj), poc = Math.sqrt(1 - Math.pow(1 - seg(s, 0, a * .95), 2)) * .97 + .03; RR.push(a * poc * (1 - .06 * smooth(seg(w, .48, .60)) - .40 * seg(w, .74, 1)) * (1 + .028 * Math.sin(s * 4.3) + .018 * Math.sin(s * 9.7 + 1)) * Math.max(.02, Math.pow(1 - q, .9) * (1 + .22 * q))); }
+    const q = seg(s, S - kraj - a * .25, S), w = seg(s, 0, S - kraj), poc = Math.sqrt(1 - Math.pow(1 - seg(s, 0, a * .95), 2)) * .97 + .03; RR.push(a * poc * (1 - .06 * smooth(seg(w, kat ? .60 : .48, kat ? .70 : .60)) - .40 * seg(w, kat ? .80 : .74, 1)) * (1 + .028 * Math.sin(s * 4.3) + .018 * Math.sin(s * 9.7 + 1)) * Math.max(.02, Math.pow(1 - q, .9) * (1 + .22 * q))); }
   const V = new Float32Array((N + 1) * m * 3), aC = new Float32Array(V.length), aT = new Float32Array(V.length), aA = new Float32Array(V.length), aS = new Float32Array(V.length / 3), I = [], lob = f => Math.pow(Math.abs(Math.cos(3.5 * f)), .62); const E1 = new V3(), E2 = new V3();
   for (let i = 0; i <= N; i++) { const t = TT[i]; U.addScaledVector(t, -U.dot(t)).normalize(); const sp = 1 - .13 * (1 - Math.abs(t.y)), uv = SS[i] * .42, c = C[i];
     E1.copy(U); E2.crossVectors(t, U); for (let k = 0; k < m; k++) { const f = k / m * TAU, g = f + uv, r = RR[i] * (.755 + .285 * lob(f)), x = Math.cos(g) * r, y = Math.sin(g) * r, o = (i * m + k) * 3; V[o] = c.x + E1.x * x + E2.x * y; V[o + 1] = c.y + (E1.y * x + E2.y * y) * sp; V[o + 2] = c.z + E1.z * x + E2.z * y; aC.set([c.x, c.y, c.z], o); aT.set([t.x, t.y, t.z], o); aS[i * m + k] = SS[i]; if (i < N) { const p = i * m + k, n = i * m + (k + 1) % m; I.push(p, n, p + m, n, n + m, p + m); } } }
@@ -66,4 +66,11 @@ export const slagMat = () => mat(`uniform float uO,uH,uY,uE;uniform vec3 uK;vary
 export function vrhSlaga(g, n, R) {
   const V = g.attributes.position.array, N = g.attributes.normal.array, H = new Map(), h = .11; for (let i = 0; i < V.length; i += 3) { if (N[i + 1] < .15) continue; const k = Math.round(V[i] / h) + ',' + Math.round(V[i + 2] / h), q = H.get(k); if (q == null || V[q + 1] < V[i + 1]) H.set(k, i); }
   const K = [...H.values()], r = rng(31), L = []; for (let z = 0; L.length < n && z < n * 30; z++) { const i = K[Math.floor(r() * K.length)], d = Math.hypot(V[i], V[i + 2]) / R; if (r() > Math.exp(-d * d * 1.5) || N[i + 1] < r() * .7) continue; L.push({ x: V[i] + N[i] * .01, y: V[i + 1] + N[i + 1] * .012, z: V[i + 2] + N[i + 2] * .01, n: new V3(N[i], N[i + 1], N[i + 2]), d: r(), s: .034 + Math.pow(r(), 2.2) * .07, a: r() * TAU, v: r() }); } return L;
+}
+/** visina šlaga iznad točke (x, z), meko između susjednih polja */
+export function visine(g) {
+  const V = g.attributes.position.array, IX = g.index.array, h = .05, H = new Map(), kl = (i, j) => i * 4099 + j, put = (x, y, z) => { const k = kl(Math.round(x / h), Math.round(z / h)), q = H.get(k); if (q == null || q < y) H.set(k, y); };
+  for (let i = 0; i < IX.length; i += 3) { const a = IX[i] * 3, b = IX[i + 1] * 3, c = IX[i + 2] * 3; for (const [u, v] of [[0, 0], [1, 0], [0, 1], [.5, 0], [0, .5], [.5, .5], [.34, .33]]) { const w = 1 - u - v; put(V[a] * w + V[b] * u + V[c] * v, V[a + 1] * w + V[b + 1] * u + V[c + 1] * v, V[a + 2] * w + V[b + 2] * u + V[c + 2] * v); } }
+  const uz = (i, j) => { let q = H.get(kl(i, j)); if (q != null) return q; let s = 0, n = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { q = H.get(kl(i + a, j + b)); if (q != null) { s += q; n++; } } return n ? s / n : 0; };
+  return (x, z) => { const a = Math.floor(x / h), b = Math.floor(z / h), u = x / h - a, v = z / h - b; return lerp(lerp(uz(a, b), uz(a + 1, b), u), lerp(uz(a, b + 1), uz(a + 1, b + 1), u), v); };
 }

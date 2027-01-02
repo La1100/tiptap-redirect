@@ -27,3 +27,30 @@
 .ttp-i.ik .ph{height:56px;color:var(--gold2)}.ttp-i.ik .ph svg{height:46px}
 .ttp-l.puno .ttp-i.ik .ph{height:60px}
 @media (max-width:359px){.ttp-i{padding-left:2px!important;padding-right:2px!important}.ttp-i b{font-size:13px;letter-spacing:-.01em}}
+/* votka: četiri jednake kartice, svaka s jednom složenom slikom; dodir otvara popis okusa ispod reda */
+.ttg-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense;gap:10px}
+.ttg{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:16px 8px 13px;border:0;border-radius:16px;background:radial-gradient(90% 62% at 50% 40%,rgba(255,255,255,.085),rgba(255,255,255,0) 72%),rgba(255,255,255,.035);color:inherit;font:inherit;text-align:center;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .15s,box-shadow .2s}
+.ttg:active{transform:scale(.97)}
+.ttg[aria-expanded=true]{box-shadow:inset 0 0 0 1.5px var(--gold2)}
+.ttg .ph{position:relative;display:flex;justify-content:center;align-items:flex-end;height:100px;width:100%;margin-bottom:13px}
+.ttg .ph::after{content:"";position:absolute;left:50%;bottom:-5px;width:62%;height:12px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent)}
+.ttg .ph>span{position:relative;z-index:calc(5 - var(--d));display:block;height:calc(100px - 11px*var(--d));margin:0 -4px}
+.ttg .ph img,.ttg .ph svg{display:block;height:100%;width:auto;max-width:none;filter:brightness(calc(1 - .13*var(--d)))}
+.ttg b{font-size:16px;line-height:1.2;font-weight:700;white-space:nowrap}
+.ttg i{margin-top:3px;font-size:13px;line-height:1.3;font-style:normal;color:var(--muted);white-space:nowrap}
+.ttg small{display:flex;align-items:center;gap:4px;margin-top:9px;font-size:14.5px;font-weight:700;color:var(--gold2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ttg small svg{width:16px;height:16px;margin-right:-4px;transition:transform .2s}
+.ttg[aria-expanded=true] small svg{transform:rotate(180deg)}
+.ttg-l.o1>.ttg:last-of-type{grid-column:span 2}
+.ttg-p{position:relative;grid-column:1/-1;padding:4px 12px;border-radius:16px;background:rgba(0,0,0,.24);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);scroll-margin:16px;animation:ttg .22s cubic-bezier(.2,.8,.3,1)}
+.ttg-p[hidden]{display:none}
+.ttg-p::before{content:"";position:absolute;top:-6px;left:calc(25% - 8px);border:7px solid transparent;border-top:0;border-bottom-color:rgba(255,255,255,.16)}.ttg-p.s1::before{left:calc(75% - 6px)}
+.ttg-p button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:6px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ttg-p button+button{box-shadow:0 -1px 0 rgba(255,255,255,.07)}
+.ttg-p .ph{display:grid;place-items:center;flex:none;width:30px;height:46px}.ttg-p .ph img,.ttg-p .ph svg{height:46px;width:auto;max-width:34px;object-fit:contain;display:block}
+.ttg-p b{flex:1;min-width:0;font-size:15.5px;font-weight:600;line-height:1.25}
+.ttg-p small{font-size:14.5px;font-weight:700;color:var(--gold2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ttg-p button>svg{flex:none;width:16px;height:16px;margin-left:-4px;color:var(--muted)}
+@keyframes ttg{from{opacity:0;transform:translateY(-6px)}}
+@media (max-width:359px){.ttg b{font-size:15px}.ttg i{font-size:12px}.ttg-l{gap:8px}}
+@media (prefers-reduced-motion:reduce){.ttg-p{animation:none}.ttg,.ttg small svg{transition:none}}

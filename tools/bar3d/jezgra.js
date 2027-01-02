@@ -99,6 +99,8 @@ function cutTex(k) {
   const p = x.getImageData(0, 0, W, H).data, D = new Uint8Array(W * H * 4), h = (i, j) => p[(clamp(j, 0, H - 1) * W + (i + W) % W) * 4] / 255; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const o = ((H - 1 - j) * W + i) * 4, gx = (h(i + 1, j) - h(i - 1, j)) * 4.2, gy = (h(i, j - 1) - h(i, j + 1)) * 4.2; D[o] = clamp(.5 - gx * .5) * 255; D[o + 1] = clamp(.5 - gy * .5) * 255; D[o + 2] = h(i, j) * 255; D[o + 3] = 255; }
   const t = new T.DataTexture(D, W, H, T.RGBAFormat); t.wrapS = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return CUT[k] = t;
 }
+/** materijal se vidi samo iznad visine uRub (čep i vijak u grlu boce) */
+export const rezi = m => { m.fragmentShader = m.fragmentShader.replace('void main(){', 'uniform float uRub;void main(){if(vW.y<uRub)discard;'); m.uniforms.uRub = { value: -99 }; return m; };
 /** tekućina: slojevi boje po visini, vrtloženje, svjetlo kroz čašu */
 export const NL = 5;
 export function liquidMat(side = T.FrontSide) {
@@ -162,6 +164,19 @@ export const pjenaMat = () => mat(`uniform float uO,uP,uK;void main(){vec2 p=vUv
   vec3 bi=vec3(1.,.982,.948)*(.955+.05*smoothstep(.25,.7,b)+.03*(f-.5));bi-=vec3(.03,.045,.065)*smoothstep(.74,.9,d);vec3 c=mix(kv,mix(vec3(.93,.80,.60),bi,smoothstep(.25,.85,m)),smoothstep(.02,.4,m));
   float g=exp(-r*r*3.6),sk=smoothstep(.70-.16*g,.84,ns(vec3(p*62.+a*3.,13.)))*smoothstep(.36,.62,fbm(vec3(p*4.,21.))+g*.22);c=mix(c,vec3(.36,.17,.07),clamp(sk*g*1.5+g*.10,0.,.85)*uK);
   vec3 N=normalize(vN);float k=max(dot(N,normalize(vec3(-.5,.75,.45))),0.);c*=.80+.30*k;gl_FragColor=vec4(c*uO,uO);}`, { uO: { value: 0 }, uP: { value: 0 }, uK: { value: 0 } });
+/** cappuccino: gusta bijela pjena, zlatnosmeđi rub i fini kakao u sredini */
+export const kapaMat = () => mat(`uniform float uO,uP,uK;void main(){vec2 p=vUv*2.-1.;float r=length(p);if(r>1.)discard;
+  float a=fbm(vec3(p*1.9,3.)),b=fbm(vec3(p*6.,9.)),d=ns(vec3(p*46.,5.)),f=ns(vec3(p*96.,1.));float R=uP*(.87+(a-.5)*.13+(b-.5)*.05);float m=smoothstep(R+.15,R-.13,r)*smoothstep(0.,.08,uP);
+  vec3 kv=mix(vec3(.90,.62,.28),vec3(.70,.385,.13),smoothstep(.80,1.,r+(b-.5)*.10));kv=mix(vec3(.66,.38,.15),kv,smoothstep(.1,.8,uP));kv*=.93+.14*b;kv=mix(kv,vec3(.97,.82,.58),smoothstep(.62,.88,d)*.22);
+  vec3 bi=vec3(1.,.985,.955)*(.965+.045*smoothstep(.3,.7,b));bi-=vec3(.022,.032,.046)*smoothstep(.70,.9,d)+vec3(.012,.016,.022)*smoothstep(.6,.9,f);vec3 c=mix(kv,mix(vec3(.985,.86,.66),bi,smoothstep(.30,.95,m)),smoothstep(.0,.55,m));
+  vec2 q=p-vec2(.0,.06);float g=exp(-dot(q,q)*9.5),z=ns(vec3(p*84.,13.))*.55+ns(vec3(p*150.,17.))*.45,oz=fbm(vec3(p*5.,21.)),sk=smoothstep(.62-.62*g*(.65+.7*oz),.80-.50*g,z);sk*=smoothstep(.02,.30,g*(.6+.8*oz));
+  vec3 ko=mix(vec3(.47,.22,.085),vec3(.27,.105,.04),g*.8+z*.3);c=mix(c,ko,clamp(sk*.92+g*g*.30,0.,.94)*uK);
+  vec3 N=normalize(vN);float k=max(dot(N,normalize(vec3(-.5,.75,.45))),0.);c*=.78+.31*k;c*=mix(1.,.80,smoothstep(.965,1.,r));gl_FragColor=vec4(c*uO,uO);}`, { uO: { value: 0 }, uP: { value: 0 }, uK: { value: 0 } });
+/** čokoladni preljev koji se cijedi po unutarnjoj stijenci čaše; uP = koliko je iscurio, uH = visina čaše */
+export const sirupMat = () => mat(`uniform float uO,uP,uH,uDno;void main(){float a=atan(vL.x,vL.z)*1.5915,y=(uH-vL.y)/(uH-uDno);float v=0.;for(int i=0;i<2;i++){float s=a*(i==0?1.:1.7)+float(i)*.37,k=floor(s),f=fract(s),h1=fract(sin(k*12.9898+float(i)*7.)*43758.5453),h2=fract(sin(k*78.233+float(i)*3.)*24634.6345);
+  float L=(.16+.62*h1*h1)*uP,w=(.10+.13*h2)*(1.-.35*smoothstep(0.,L,y))+.10*exp(-y*16.),x=abs(f-.5-(h2-.5)*.35-.035*sin(y*9.+h1*6.)),H=uH-uDno,kp=.085+.05*h2,ty=(y-L)*H+kp;v=max(v,smoothstep(w,w-.05,x)*step(y,L-kp/H));v=max(v,smoothstep(kp+.02,kp-.03,length(vec2(x,ty*.72))));}
+  float ru=.045*uP*(1.+.8*sin(a*6.28)*.5);v=max(v,smoothstep(ru+.02,ru,y));vec3 V=normalize(cameraPosition-vW),N=normalize(vN);if(!gl_FrontFacing)N=-N;float k=max(dot(N,normalize(vec3(-.55,.55,.62))),0.);
+  vec3 c=vec3(.185,.078,.036)*(.60+.75*k)+env(reflect(-V,N))*.10;float q=v*uO*.90;gl_FragColor=vec4(c*q,q);}`, { uO: { value: 1 }, uP: { value: 0 }, uH: { value: 1 }, uDno: { value: 0 } }, { side: T.DoubleSide });
 /** površina kave s crtežem u mlijeku: lijeva polovica slike = mlijeko, desna = kad se taj dio natoči (0..1) */
 export const latteMat = map => mat(`uniform sampler2D uMap;uniform float uP,uO;void main(){vec2 p=vUv*2.-1.;float r=length(p);if(r>1.)discard;
   vec2 w=vec2(ns(vec3(p*3.2,1.)),ns(vec3(p*3.2,9.)))-.5,u=clamp(vUv+w*.010,.004,.996);float ink=texture2D(uMap,vec2(u.x*.5,u.y)).r,kad=texture2D(uMap,vec2(.5+u.x*.5,u.y)).r;
@@ -218,6 +233,8 @@ export const GLASS = {
   niska: { out: [[0, 0], [1.93, 0], [2.02, .08], [2.03, .5], [2.05, .56], [2.10, 5.0]], inn: [[1.98, 5.0], [1.90, 1.05], [1.72, .82], [0, .78]], h: 5.0, cut: { k: 'lepeza', y0: .5, y1: 4.75, n: 6 } },
   // ravna niska čaša za Mai Tai (Lariova slika, 28. 12.)
   ravna: { out: [[0, 0], [1.78, 0], [1.9, .1], [1.93, .3], [1.95, 5.6]], inn: [[1.85, 5.6], [1.83, .62], [1.66, .44], [0, .42]], h: 5.6 },
+  // čaša za rakiju (Lariova slika, 2. 1. 2027.): mala tulipan čaša na tankoj nozi, trbušasta dolje, sužena pa blago otvorena prema rubu
+  rakija: { out: [[0, 0], [1.28, 0], [1.31, .05], [1.30, .11], [.95, .22], [.52, .40], [.27, .62], [.175, .95], [.145, 1.7], [.17, 2.8], [.205, 3.5], [.27, 3.86], [.42, 4.14], ...curve([[.55, 4.26], [1.02, 4.62], [1.24, 5.08], [1.21, 5.52], [1.00, 6.10], [.87, 6.75], [.845, 7.35], [.89, 7.95], [.975, 8.4]], 46).map(p => [p.x, p.y])], inn: curve([[.935, 8.4], [.85, 7.95], [.80, 7.35], [.82, 6.75], [.95, 6.08], [1.16, 5.5], [1.19, 5.1], [.96, 4.68], [.5, 4.42], [0, 4.36]], 46).map(p => [p.x, p.y]), h: 8.4, stem: 1 },
   highball: { out: [[0, 0], [1.42, 0], [1.5, .12], [1.62, 7.6]], inn: [[1.52, 7.6], [1.40, .95], [1.15, .72], [0, .7]], h: 7.6, cut: { k: 'dijamant', y0: .75, y1: 5.4, n: 6 } },
   rocks: { out: [[0, 0], [1.86, 0], [1.98, .16], [2.16, 4.7]], inn: [[2.04, 4.7], [1.86, 1.15], [1.55, .9], [0, .88]], h: 4.7 },
   shot: { out: [[0, 0], [.92, 0], [.99, .1], [1.30, 3.7]], inn: [[1.20, 3.7], [.90, 1.02], [.72, .86], [0, .84]], h: 3.7 },
@@ -244,6 +261,11 @@ export const GLASS = {
     saucer: [[0, 0], [1.5, 0], [1.62, .05], [2.5, .17], [3.05, .36], [3.14, .43], [3.13, .49], [3.05, .50], [2.5, .31], [1.75, .2], [1.2, .18], [0, .18]], drska: { p: [[1.36, 2.42], [1.62, 2.72], [1.95, 2.72], [2.12, 2.42], [2.02, 2.0], [1.72, 1.62], [1.2, 1.3]], r: .13, a: PI - .5 } },
   // bijela kava (Lariova slika, 1. 1. 2027.): visoka velika šalica, sužava se prema dnu, velika ručka, bez tanjurića
   velika: { out: [[0, 0], [1.10, 0], ...curve([[1.17, .04], [1.24, .2], [1.52, 1.2], [1.83, 2.7], [2.04, 4.2], [2.12, 5.5]], 34).map(p => [p.x, p.y]), [2.11, 5.56], [2.08, 5.59], [2.05, 5.6]], inn: [[2.02, 5.59], [1.99, 5.56], ...curve([[1.98, 5.5], [1.90, 4.2], [1.69, 2.7], [1.38, 1.2], [.95, .48], [0, .36]], 34).map(p => [p.x, p.y])], h: 5.6, ceramic: 1, porc: 1, fr: 1.7, kava: 1, para: .8, ras: .7, drska: { p: [[1.50, 3.62], [1.90, 4.02], [2.28, 4.46], [2.90, 4.70], [3.46, 4.42], [3.62, 3.72], [3.22, 2.86], [2.42, 2.06], [1.72, 1.50], [1.22, 1.16]], r: .19, a: 0 } },
+  // cappuccino (mala slika u cjeniku, Lario 2. 1. 2027.): široka okrugla šalica s uhom i tanjurićem
+  kapucin: { out: [[0, .22], [.98, .22], [1.05, .26], [1.08, .38], ...curve([[1.12, .46], [1.66, .84], [2.08, 1.52], [2.27, 2.35], [2.33, 3.0]], 30).map(p => [p.x, p.y]), [2.34, 3.08], [2.32, 3.13], [2.285, 3.15]], inn: [[2.25, 3.14], [2.23, 3.10], ...curve([[2.22, 3.0], [2.16, 2.35], [1.97, 1.6], [1.56, 1.0], [.9, .62], [0, .54]], 30).map(p => [p.x, p.y])], h: 3.15, ceramic: 1, porc: 1, fr: 3.5, kava: 1, zrak: .25,
+    saucer: [[0, 0], [1.55, 0], [1.68, .05], [2.65, .17], [3.28, .40], [3.38, .47], [3.37, .53], [3.28, .54], [2.65, .32], [1.85, .2], [1.3, .18], [0, .18]], drska: { p: [[2.20, 2.55], [2.58, 2.84], [3.00, 2.76], [3.16, 2.34], [2.96, 1.80], [2.50, 1.34], [1.94, 1.10], [1.50, .98]], r: .15, a: -.38 } },
+  // vruća čokolada (mala slika u cjeniku): visoka staklena šalica na debelom dnu, s uhom
+  irska: { out: [[0, 0], [1.30, 0], [1.42, .07], [1.45, .22], [1.38, .42], [1.17, .62], [1.12, .78], [1.17, .98], [2.00, 6.9]], inn: [[1.89, 6.9], [1.11, 1.40], [.94, 1.17], [0, 1.10]], h: 6.9, drska: { p: [[1.66, 5.15], [2.10, 5.42], [2.68, 5.24], [2.98, 4.42], [2.84, 3.36], [2.36, 2.56], [1.86, 2.26], [1.30, 2.34]], r: .15, a: -.22 } },
   small: { out: [[0, .25], [.75, .25], [.85, .35], ...curve([[.9, .42], [1.4, 1.1], [1.55, 2.5]], 14).map(p => [p.x, p.y])], inn: curve([[1.43, 2.5], [1.28, 1.2], [.75, .55], [0, .5]], 18).map(p => [p.x, p.y]), h: 2.5, ceramic: 1, handle: [1.86, 1.45, .5, .14] }
 };
 export function radiusAt(G, y) { const p = G.inn; for (let i = 0; i < p.length - 1; i++) if (y <= p[i][1] && y >= p[i + 1][1]) { const d = p[i][1] - p[i + 1][1]; return d < 1e-4 ? p[i][0] : lerp(p[i + 1][0], p[i][0], (y - p[i + 1][1]) / d); } return y > p[0][1] ? p[0][0] : 0; }
@@ -253,6 +275,19 @@ const CR = [-1, 1].flatMap(a => [-1, 1].flatMap(b => [-1, 1].map(c => new V3(a, 
 export function uCasi(G, m, s, top = G.h - .06) {
   const p = m.position, k = s * .45, C = CR.map(c => CV.copy(c).multiplyScalar(k).applyEuler(m.rotation).clone()), b = bottomOf(G); let hi = 0; for (const c of C) hi = Math.max(hi, c.y); const free = p.y > G.h + .3; if (!free) p.y = Math.min(p.y, top - hi);
   for (let n = 0; n < 14; n++) { let over = 0, low = 0; const r0 = Math.hypot(p.x, p.z); for (const c of C) { const y = p.y + c.y; if (y < b + .02) low = Math.max(low, b + .02 - y); const R = (y >= G.h ? G.inn[0][0] : radiusAt(G, Math.max(y, b + .02))) - .05, q = Math.hypot(p.x + c.x, p.z + c.z) - R; if (q > over) over = q; } if (low > 0) p.y += low; if (over < .004) { if (low <= 0) break; continue; } if (r0 > .01) { const f = Math.max(0, r0 - over * 1.05) / r0; p.x *= f; p.z *= f; } else if (!free) p.y += .06; }
+}
+/** ukras u konačnom položaju smjesti tako da je cijeli u čaši (Lario, 2. 1. 2027.): provjeri svaku točku predmeta, odmakne ga od stakla,
+    spusti ispod visine top ili podigne s dna; ako ne stane, malo ga smanji */
+export function stane(G, m, top = G.h - .12, gap = .07, vani = false) {   // vani: dio iznad ruba smije van (slamka)
+  const po = m.position.clone(), ro = m.rotation.clone(), sc = m.scale.x, Q = [], b = bottomOf(G) + .05, par = m.parent; if (par) par.remove(m); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.setScalar(1); m.updateMatrixWorld(true);
+  m.traverse(o => { if (!o.isMesh) return; const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i++) Q.push(new V3().fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld)); });
+  let s = sc; const v = new V3(); for (let n = 0; n < 160; n++) { let over = 0, hi = 0, lo = 0; for (const q of Q) { v.copy(q).multiplyScalar(s).applyEuler(ro).add(po); if (vani && v.y > G.h + .1) continue; hi = Math.max(hi, v.y - top); lo = Math.max(lo, b - v.y); over = Math.max(over, Math.hypot(v.x, v.z) - (v.y >= G.h ? G.inn[0][0] : radiusAt(G, Math.max(v.y, b))) + gap); }
+    if (over < .003 && hi < .003 && lo < .003) break; if (hi > .003 && lo > .003 || n % 24 === 23) s *= .95; if (hi > .003) po.y -= hi; else if (lo > .003) po.y += lo; if (over > .003) { const d = Math.hypot(po.x, po.z); if (d > .02) { const f = Math.max(0, d - over * 1.03) / d; po.x *= f; po.z *= f; } else if (hi <= 0) po.y += .05; else s *= .97; } }
+  m.position.copy(po); m.rotation.copy(ro); m.scale.setScalar(s); if (par) par.add(m); return m;
+}
+/** kolut citrusa uspravno uz staklo, cijeli u čaši: yc = visina sredine, a = smjer (0 = prema gledatelju) */
+export function kolutUCasi(G, k, w, yc, a = 0, tilt = .5) {
+  const m = MAKE.wheel(k, w), R = Math.min(radiusAt(G, yc), radiusAt(G, Math.min(G.h, yc + w * .8)), radiusAt(G, Math.max(bottomOf(G) + .1, yc - w * .8))), z = Math.sqrt(Math.max(0, R * R - w * w)) - .1; m.position.set(Math.sin(a) * z, yc, Math.cos(a) * z); m.rotation.set(-.06, a, tilt); return stane(G, m);
 }
 /** raspored kockica u čaši: slojevi od dna do razine pića */
 export function kockice(G, lv, max = 9) {
@@ -299,6 +334,7 @@ export function buildGlass(name, o = {}) {
   const O2 = G.fac ? facete(G, cf) : lathe(G.out, cf), I2 = lathe(G.inn, mf); I2.renderOrder = 20; O2.renderOrder = 21; front.add(I2, O2);
   const extra = []; if (G.print) { const k = G.print, pm = mat('uniform sampler2D uMap;uniform float uO;void main(){vec3 V=normalize(cameraPosition-vW),N=normalize(vN);vec4 q=texture2D(uMap,vUv);float l=.82+.25*dot(N,normalize(vec3(-.4,.4,.8)));gl_FragColor=vec4(q.rgb*l,q.a)*uO;}', { uMap: { value: printTex() }, uO: { value: 1 } }), y0 = 5.15 * k, y1 = 8.55 * k, P = []; for (let i = 0; i <= 14; i++) { const y = lerp(y0, y1, i / 14); let q = 1; for (let j = 0; j < G.out.length - 1; j++) if (y >= G.out[j][1] && y <= G.out[j + 1][1]) q = lerp(G.out[j][0], G.out[j + 1][0], (y - G.out[j][1]) / Math.max(1e-4, G.out[j + 1][1] - G.out[j][1])); P.push(new T.Vector2(q + .012, y)); } const a = .80 / 1.58, m = new T.Mesh(new T.LatheGeometry(P, 14, -a / 2, a), pm); m.renderOrder = 23; front.add(m); extra.push(pm); }
   const r = (rim[0] + G.inn[0][0]) / 2, R = new T.Mesh(new T.TorusGeometry(r, (rim[0] - G.inn[0][0]) / 2 + .012, 10, 80), rm); R.rotation.x = PI / 2; R.position.y = G.h; R.renderOrder = 22; front.add(R);
+  if (G.drska) for (const [m, k, g] of [[mb, 1, back], [mf, 21, front]]) { const h = drska(G.drska, m); h.renderOrder = k; g.add(h); }
   if (G.handle) for (const [m, k, g] of [[mb, 1, back], [mf, 21, front]]) { const h = new T.Mesh(new T.TorusGeometry(G.handle[2], G.handle[3], 14, 48), m); h.scale.set(.85, 1.05, 1); h.position.set(G.handle[0], G.handle[1], 0); h.renderOrder = k; g.add(h); }
   return { G, back, front, mats: G.cut ? [mb, mf, rm, cb, cf, ...extra] : [mb, mf, rm] };
 }
@@ -310,6 +346,21 @@ function liquidGeo() {
   for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2], ['aY', 1], ['aTop', 1]]) g.setAttribute(k, new T.BufferAttribute(new Float32Array(nv * n), n));
   const quad = (o, rows, flip) => { for (let j = 0; j < rows; j++) for (let i = 0; i < NA; i++) { const a = o + j * (NA + 1) + i, b = a + 1, c = a + NA + 1, d = c + 1; flip ? idx.push(a, c, b, b, c, d) : idx.push(a, b, c, b, d, c); } };
   quad(0, NH, false); quad((NA + 1) * (NH + 1), NC, true); quad((NA + 1) * (NH + 1) + (NA + 1) * (NC + 1), NC, false); g.setIndex(idx); return g;
+}
+/** koliko je razina na osi kad je čaša nagnuta: dok je na dnu malo pića, ono je klin u kutu, pa se obujam čuva */
+function razinaOsi(G, lv, tg) {
+  const b = bottomOf(G), R = radiusAt(G, b + .25), k = (lv - b) / Math.max(1e-4, R * tg); if (k >= 1) return lv; if (k <= 0) return b - R * tg;
+  let l = -1, h = 1; for (let i = 0; i < 22; i++) { const q = (l + h) / 2, m = (q * (PI / 2 + Math.asin(q)) + Math.sqrt(1 - q * q) * (2 + q * q) / 3) / PI; m < k ? l = q : h = q; } return b + R * tg * (l + h) / 2;
+}
+/** isto što i fillGeo, ali je površina vodoravna u prostoru: n = { tg, c, s } (nagib i smjer u sustavu čaše); y0 == null: od dna */
+function kosiGeo(g, G, y0, y1, gap, n) {
+  g._0 = g._1 = null; const A = g.attributes, P = A.position.array, N = A.normal.array, Y = A.aY.array, TP = A.aTop.array, b = bottomOf(G) + .01, { tg, c: gx, s: gz } = n, Rb = Math.max(0, radiusAt(G, b + .25) - gap), ku = (y1 - b) / tg, sr = ku < Rb ? (Math.max(-Rb, ku) - Rb) / 2 : 0, cx = sr * gx, cz = sr * gz, L = Math.hypot(1, tg), up = [tg * gx / L, 1 / L, tg * gz / L]; let k = 0;
+  const put = (x, y, z, nx, ny, nz, t) => { P[k * 3] = x; P[k * 3 + 1] = y; P[k * 3 + 2] = z; N[k * 3] = nx; N[k * 3 + 1] = ny; N[k * 3 + 2] = nz; Y[k] = y; TP[k] = t; k++; }, raz = (x, z) => y1 - tg * (x * gx + z * gz), Q = [];
+  for (let i = 0; i <= NA; i++) { const a = i / NA * TAU, dx = Math.sin(a), dz = Math.cos(a), B = cx * dx + cz * dz, dg = dx * gx + dz * gz; let R = Rb, o = 0, suho = 0; for (let j = 0; j < 5; j++) { o = -B + Math.sqrt(Math.max(0, B * B - cx * cx - cz * cz + R * R)); R = Math.max(0, radiusAt(G, clamp(raz(cx + dx * o, cz + dz * o), b, G.h)) - gap); }
+    if (dg > 1e-4) { const q = (ku - sr) / dg; if (q < o) { o = Math.max(0, q); suho = 1; } } const x = cx + dx * o, z = cz + dz * o, l = Math.hypot(x, z) || 1; Q.push([x, z, x / l, z / l, suho]); }
+  for (let j = 0; j <= NH; j++) for (const [x, z, ux, uz, suho] of Q) { const yt = Math.max(b, raz(x, z)), y = lerp(y0 == null ? b : Math.max(b, yt - y0), yt, j / NH); if (suho) put(x, y, z, ux, 0, uz, 0); else { const r = Math.max(0, radiusAt(G, y) - gap); put(ux * r, y, uz * r, ux, 0, uz, j === NH ? 1 : 0); } }
+  for (const t of [2, 0]) for (let j = 0; j <= NC; j++) for (const [x, z, ux, uz, suho] of Q) { const f = j / NC; if (t) { const X = lerp(cx, x, f), Z = lerp(cz, z, f); put(X, Math.max(b, raz(X, Z)), Z, up[0], up[1], up[2], 2); } else { const r = Math.max(0, radiusAt(G, b) - gap), X = lerp(cx, suho ? x : ux * r, f), Z = lerp(cz, suho ? z : uz * r, f); put(X, y0 == null ? b : Math.max(b, raz(X, Z) - y0), Z, 0, -1, 0, 0); } }
+  A.position.needsUpdate = A.normal.needsUpdate = A.aY.needsUpdate = A.aTop.needsUpdate = true;
 }
 function fillGeo(g, G, y0, y1, gap = .02) {
   if (g._0 === y0 && g._1 === y1) return; g._0 = y0; g._1 = y1;
@@ -326,17 +377,27 @@ export class Liquid {
     this.parts = []; for (let i = 0; i < 4; i++) { const g = liquidGeo(), a = new T.Mesh(g, this.mb), b = new T.Mesh(g, this.mf); a.renderOrder = 5; b.renderOrder = 14; a.frustumCulled = b.frustumCulled = false; this.g.add(a, b); this.parts.push([a, b, g]); }
     this.foam = new T.Mesh(liquidGeo(), foamMat(fc)); this.foam.renderOrder = 15; this.foam.frustumCulled = false; this.g.add(this.foam);
   }
+  /** granice slojeva kad se piće rastavi i koliko se sloj i tada pomakne */
+  rezovi(s) { const n = Math.max(2, s.n), C = [this.b0]; for (let i = 1; i < n; i++) C.push(s.n > 1 ? s.p[i] : lerp(this.b0, s.lv, i / n)); C.push(s.lv); return C; }
+  pomak(e, i, n) { return e * (i - (n - 1) / 2 + .3) * .85; }
   /** s: { lv, c:[hex→Vector3], p:[y], soft, swirl, cloud, al, glow, foam, wave } ; e: rastavljanje 0..1 */
-  set(s, e = 0) {
+  set(s, e = 0, nag = null) {
     const u = this.mb.uniforms, top = s.lv, on = top > this.b0 + .015;
     for (let i = 0; i < NL; i++) { u.uC.value[i].copy(s.c[i]); u.uP.value[i] = s.p[i]; }
     u.uSoft.value = s.soft; u.uSwirl.value = s.swirl; u.uCloud.value = s.cloud; u.uAl.value = Math.min(1, s.al + .15); this.mf.uniforms.uAl.value = s.al * .55; u.uGlow.value = s.glow; u.uWave.value = s.wave;
-    const cuts = [this.b0], n = e > 0 ? Math.max(2, s.n) : 1;
-    if (n > 1) { for (let i = 1; i < n; i++) cuts.push(s.n > 1 ? s.p[i] : lerp(this.b0, top, i / n)); } cuts.push(top);
-    this.parts.forEach(([a, b, g], i) => { a.visible = b.visible = on && i < n; if (!a.visible) return; fillGeo(g, this.G, cuts[i], cuts[i + 1]); a.position.y = b.position.y = e * (i - (n - 1) / 2 + .3) * .85; });
-    const f = this.foam; f.visible = on && s.foam > .06 && e < .02; if (f.visible) fillGeo(f.geometry, this.G, top - .02, Math.min(this.G.h + .1, top + s.foam), .015);
+    const cuts = e > 0 ? this.rezovi(s) : [this.b0, top], n = cuts.length - 1;
+    this.parts.forEach(([a, b, g], i) => { a.visible = b.visible = on && i < n; if (!a.visible) return; if (nag) kosiGeo(g, this.G, null, nag.yc, .02, nag); else fillGeo(g, this.G, cuts[i], cuts[i + 1]); a.position.y = b.position.y = this.pomak(e, i, n); });
+    const f = this.foam; f.visible = on && s.foam > .06 && e < .02; if (f.visible) { if (nag) kosiGeo(f.geometry, this.G, s.foam + .02, nag.yc + s.foam, .015, nag); else fillGeo(f.geometry, this.G, top - .02, Math.min(this.G.h + .1, top + s.foam), .015); }
     f.position.y = 0;
   }
+}
+
+/** položaj čaše nagnute za fi prema boci: oslonjena je na lijevi rub dna, a otvor ostaje pod mlazom (mx = pomak otvora) */
+export function nagni(G, lv, fi, ry, mx = 0) {
+  const r0 = Math.max(...G.out.filter(p => p[1] < .2).map(p => p[0])), sn = Math.sin(fi), cs = Math.cos(fi), tg = Math.tan(fi), px = mx + G.h * sn, py = r0 * sn, yc = razinaOsi(G, lv, tg), b = bottomOf(G);
+  /* lijeva unutarnja stijenka na visini Y u prostoru */
+  const zid = Y => { let r = radiusAt(G, clamp((Y - py) / cs, b, G.h)), y = 0; for (let i = 0; i < 4; i++) { y = (Y - py + r * sn) / cs; r = radiusAt(G, clamp(y, b, G.h)); } return px - r * cs - y * sn; };
+  return { fi, tg, c: Math.cos(ry), s: Math.sin(ry), px, py, yc, Y: py + yc * cs, zid, ox: mx, oy: py + G.h * cs - G.h, rub: [px - G.inn[0][0] * cs - G.h * sn, py - G.inn[0][0] * sn + G.h * cs] };
 }
 
 /* ---------- ukrasi ---------- */
@@ -363,6 +424,8 @@ export const MAKE = {
   /** dvostruki izljev aparata za espresso; ishodište je točno između dva otvora */
   aparat() { const g = new T.Group(), c = metalMat('#eef1f6', .06), k = lit({ color: '#17181c', gloss: 1.1 }); for (const s of [-1, 1]) { const cu = new T.CatmullRomCurve3([new V3(0, .98, 0), new V3(s * .13, .74, 0), new V3(s * .27, .50, 0), new V3(s * .28, .22, 0), new V3(s * .28, 0, 0)]); g.add(new T.Mesh(new T.TubeGeometry(cu, 26, .115, 18), c)); const o = new T.Mesh(new T.TorusGeometry(.105, .026, 10, 28), c); o.rotation.x = PI / 2; o.position.set(s * .28, 0, 0); g.add(o); }
     const t = lathe([[0, .86], [.24, .88], [.30, 1.02], [.34, 1.16], [1.06, 1.22], [1.14, 1.30], [1.16, 1.98], [1.10, 2.06], [0, 2.06]], c, 64); g.add(t); const r = lathe([[1.16, 1.50], [1.22, 1.52], [1.22, 1.66], [1.16, 1.68]], c, 64); g.add(r); const d = new T.Mesh(new T.CylinderGeometry(.16, .16, .9, 24), c); d.rotation.z = PI / 2; d.position.set(1.5, 1.6, 0); const h = lathe([[0, 0], [.20, 0], [.24, .2], [.27, 1.5], [.31, 2.1], [.22, 2.35], [0, 2.4]], k, 32); h.rotation.z = -PI / 2; h.position.set(1.9, 1.6, 0); g.add(d, h); return pick(g, 25); },
+  /** mekana boca s čokoladnim preljevom, okrenuta naglavce; ishodište je vrh sapnice */
+  preljev() { const g = new T.Group(), t = lit({ color: '#3a190c', gloss: 1.1 }), c = lit({ color: '#efe3cf', gloss: .8 }); g.add(lathe([[0, 0], [.055, 0], [.075, .04], [.13, .55], [.27, 1.05], [.34, 1.16]], c, 32), lathe([[.34, 1.14], [.74, 1.16], [.80, 1.22], [.80, 1.50], [.74, 1.56]], c, 48), lathe([[.72, 1.54], [.86, 1.66], [.92, 1.9], [.92, 4.2], [.84, 4.44], [.60, 4.56], [0, 4.58]], t, 48)); return pick(g, 25); },
   /** posipač za kakao; ishodište je sredina rešetke */
   posipac() { const t = tex('resetka', 256, 256, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#2b1a10'; for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { const a = 128 + (i - 4) * 24 + (j % 2 ? 12 : 0), b = 128 + (j - 4) * 21; if (Math.hypot(a - 128, b - 128) < 102) { x.beginPath(); x.arc(a, b, 5.2, 0, 7); x.fill(); } } }); const g = new T.Group(), c = metalMat('#eceff4', .1); g.add(lathe([[0, -2.9], [.82, -2.9], [.88, -2.82], [.88, -.42], [.94, -.40], [.94, -.10], [.86, -.03]], c, 64)); const m = new T.Mesh(new T.CircleGeometry(.87, 48), lit({ color: '#dfe2e8', map: t, gloss: .9 })); m.rotation.x = -PI / 2; m.position.y = -.02; g.add(m); return pick(g, 25); },
   vrc() { const m = metalMat('#eef0f4', .1), g = new T.Group(), b = new T.Group(); const t = lathe([[0, 0], [1.0, 0], [1.12, .12], [1.16, .9], [.92, 2.0], [.86, 2.5], [.92, 2.75], [.98, 2.9], [.93, 2.9], [.87, 2.72], [.81, 2.5], [.87, 2.0], [1.1, .9], [1.05, .18], [0, .1]], m, 72), a = t.geometry.attributes.position;
@@ -401,10 +464,10 @@ export const MAKE = {
     return pick(g); },
   umbrella(a = '#ff4f7a', b = '#ffd04a') { const g = new T.Group(), t = tex('umb' + a + b, 256, 64, x => { for (let i = 0; i < 12; i++) { x.fillStyle = i % 2 ? a : b; x.fillRect(i * 256 / 12, 0, 22, 64); } x.fillStyle = 'rgba(255,255,255,.6)'; x.fillRect(0, 48, 256, 5); x.fillStyle = 'rgba(0,0,0,.18)'; for (let i = 0; i < 12; i++) x.fillRect(i * 256 / 12, 0, 1.6, 64); }); const c = new T.Mesh(new T.ConeGeometry(1.35, .62, 12, 1, true), lit({ map: t, gloss: .1, trans: .8 })); c.position.y = 1.5; g.add(c); const s = new T.Mesh(new T.CylinderGeometry(.035, .035, 3.6, 8), lit({ color: '#e8cf9e' })); s.position.y = .1; g.add(s); const k = new T.Mesh(new T.SphereGeometry(.08, 10, 8), lit({ color: b })); k.position.y = 1.86; g.add(k); return pick(g); },
   /** slamke su u sva 4 lokala mat crne, kartonske (Lario, 28. 12.) */
-  straw(l = 9) { const t = tex('karton', 32, 256, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, 32, 256); x.strokeStyle = 'rgba(0,0,0,.4)'; x.lineWidth = 2; for (let i = -1; i < 9; i++) { x.beginPath(); x.moveTo(0, i * 32); x.lineTo(32, i * 32 + 32); x.stroke(); } }); return pick(new T.Mesh(new T.CylinderGeometry(.14, .14, l, 16, 1, true), lit({ color: '#39383d', map: t, gloss: .06 }))); },
+  straw(l = 9) { const t = tex('karton', 32, 256, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, 32, 256); x.strokeStyle = 'rgba(0,0,0,.4)'; x.lineWidth = 2; for (let i = -1; i < 9; i++) { x.beginPath(); x.moveTo(0, i * 32); x.lineTo(32, i * 32 + 32); x.stroke(); } }); return pick(new T.Mesh(new T.CylinderGeometry(.14, .14, l, 16, 24, true), lit({ color: '#39383d', map: t, gloss: .06 }))); },
   twist(k = 'lemon', s = 1) { const pts = [], n = 60; const g = new T.BufferGeometry(), P = [], I = [], UV = []; for (let i = 0; i <= n; i++) { const t = i / n, a = t * 4.4 * PI, r = .34 + t * .1, y = (t - .5) * 2.3, w = .2 * Math.sin(PI * clamp(t, .06, .94)); P.push(Math.cos(a) * r, y + w, Math.sin(a) * r, Math.cos(a) * r * .92, y - w, Math.sin(a) * r * .92); UV.push(t, 1, t, 0); if (i < n) { const o = i * 2; I.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } } g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeVertexNormals(); const m = new T.Mesh(g, lit({ color: CIT[k][0], gloss: .6, bump: .35, trans: .4 })); m.scale.setScalar(s); return pick(m); },
   chilli() { const g = new T.Group(), cu = new T.CatmullRomCurve3([new V3(0, 1.3, 0), new V3(.16, .5, 0), new V3(.02, -.5, 0), new V3(-.5, -1.35, 0)]), e = new T.TubeGeometry(cu, 40, .27, 16), p = e.attributes.position, fr = 17; for (let i = 0; i < p.count; i++) { const ring = Math.floor(i / fr), t = ring / 40, c = cu.getPointAt(t), k = Math.pow(1 - t, .6) * (t < .06 ? .75 + t * 4 : 1); p.setXYZ(i, c.x + (p.getX(i) - c.x) * k, c.y + (p.getY(i) - c.y) * k, c.z + (p.getZ(i) - c.z) * k); } e.computeVertexNormals(); g.add(new T.Mesh(e, lit({ color: '#d3141c', gloss: 1.4 }))); const s = new T.Mesh(new T.CylinderGeometry(.06, .2, .5, 10), lit({ color: '#4c8a32' })); s.position.set(-.03, 1.5, 0); g.add(s); return pick(g); },
-  cinnamon() { const m = lit({ color: '#8a4f26', bump: 1.1, gloss: .15 }), g = new T.Group(); for (const x of [-.13, .13]) { const c = new T.Mesh(new T.CylinderGeometry(.15, .15, 5.2, 14, 1, true, x < 0 ? .4 : -2.7, 5.4), m); c.position.x = x; g.add(c); } return pick(g); },
+  cinnamon() { const m = lit({ color: '#8a4f26', bump: 1.1, gloss: .15 }), g = new T.Group(); for (const x of [-.13, .13]) { const c = new T.Mesh(new T.CylinderGeometry(.15, .15, 5.2, 14, 12, true, x < 0 ? .4 : -2.7, 5.4), m); c.position.x = x; g.add(c); } return pick(g); },
   bean() { const b = new T.SphereGeometry(.24, 18, 14), p = b.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setY(i, y > 0 ? y * .75 - Math.max(0, .07 - Math.abs(p.getZ(i))) * 1.1 : y * .5); p.setX(i, x * 1.4); } b.computeVertexNormals(); return pick(new T.Mesh(b, lit({ color: '#4a2716', gloss: .7 }))); },
   cube(s = 1) { const m = new T.Mesh(kockaGeo(s), iceMat()); return pick(m, 8); },
   shaker() { const m = metalMat('#f2ede4', .12), g = new T.Group(); g.add(lathe([[0, 0], [1.25, 0], [1.35, .15], [1.75, 4.6], [1.78, 4.7]], m), lathe([[1.8, 4.6], [1.72, 5.2], [1.15, 6.0], [1.05, 6.15]], m), lathe([[1.1, 6.1], [1.08, 6.9], [.9, 7.15], [0, 7.2]], m)); return pick(g, 25); },

@@ -7,7 +7,10 @@
              i obavijest na WhatsApp / e-mail. Gumb za Google ostaje vidljiv i ovdje: Googleova pravila
              zabranjuju da se recenzije traže samo od zadovoljnih gostiju
              (support.google.com/contributionpolicy/answer/7400114 → "Rating manipulation").
-   Statistika: r1–r5 (koliko je gostiju dalo koju ocjenu) i review (otvaranje Google recenzije). */
+   Zvjezdice se mogu promijeniti i dok je prozor otvoren (Lario, 2. 1. 2027.): niža ocjena ostavlja upisanu poruku,
+             a 5 ★ odmah otvara Google.
+   Statistika: r1–r5 (koliko je gostiju dalo koju ocjenu) i review (otvaranje Google recenzije). Niža ocjena se broji
+             tek kad gost ostane pri njoj (poruka, zatvaranje stranice ili 12 s), pa se predomišljanje ne broji dvaput. */
 (function () {
   'use strict';
   if (window.TTR) return;
@@ -75,11 +78,18 @@
       try { fetch('/api/' + V.venue + '/hit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ev }), keepalive: true, cache: 'no-store' }).catch(() => { }); } catch (e2) { }
     });
   };
+  /* niža ocjena čeka: ako gost odmah prijeđe na drugu, broji se samo zadnja */
+  let ceka = 0, tajmer = 0;
+  const upisi = () => { clearTimeout(tajmer); const n = ceka; ceka = 0; if (!n || st.c[n]) return; st.c[n] = 1; save(); hit({ t: 'r' + n }); };
+  const broji = n => { clearTimeout(tajmer); ceka = 0; if (st.c[n]) return; ceka = n; if (n >= OD) upisi(); else tajmer = setTimeout(upisi, 12000); };
+  addEventListener('pagehide', upisi);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') upisi(); });
   const table = () => { try { return (window.TTX && TTX.table && TTX.table()) || ''; } catch (e) { return ''; } };
   const toast = m => { try { M() && M().toast(m); } catch (e) { } };
 
   /* stanje u ovoj kartici preglednika: { n: ocjena, sent: poruka poslana, c: već brojene ocjene } */
   const st = (() => { try { return JSON.parse(sessionStorage.getItem(KEY) || 'null') || {}; } catch (e) { return {}; } })();
+  st.c = st.c || {};
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } };
   let gUrl = '';
   const google = () => gUrl || (M() && M().MENU && M().MENU.meta && M().MENU.meta.googleReview) || '';
@@ -87,14 +97,14 @@
   function stars(n, live, big, lg) {
     const t = tx(lg);
     const one = i => live
-      ? `<button type="button" class="ttr-s${i <= n ? ' on' : ''}" data-rate="${i}" aria-label="${esc(t.star(i))}">${STAR}</button>`
+      ? `<button type="button" class="ttr-s${i <= n ? ' on' : ''}" data-rate="${i}" aria-pressed="${i === n}" aria-label="${esc(t.star(i))}">${STAR}</button>`
       : `<span class="ttr-s${i <= n ? ' on' : ''}">${STAR}</span>`;
     return `<div class="ttr-stars${big ? ' big' : ''}"${live ? ` role="group" aria-label="${esc(t.group)}"` : ' aria-hidden="true"'}>${[1, 2, 3, 4, 5].map(one).join('')}</div>`;
   }
   /* isti prikaz u kartici i u listu s trake stola */
   function stateHTML(big, lg) {
     const t = tx(lg), n = st.n || 0;
-    if (n >= OD) return `${stars(n, false, big, lg)}<p class="ttr-hint"><b>${t.thanks}</b> ${t.opened}</p><button type="button" class="${big ? 'tt-big gold' : 'bigbtn gold'}" data-ttr-g>${STAR} ${t.openG}</button>`;
+    if (n >= OD) return `${stars(n, true, big, lg)}<p class="ttr-hint"><b>${t.thanks}</b> ${t.opened}</p><button type="button" class="${big ? 'tt-big gold' : 'bigbtn gold'}" data-ttr-g>${STAR} ${t.openG}</button>`;
     // poslana poruka: zvjezdice ostaju za dodir (npr. voditelj je riješio problem pa gost promijeni ocjenu)
     if (n && st.sent) return `${stars(n, true, big, lg)}<p class="ttr-hint"><b>${t.cardSent}</b></p><button type="button" class="ttr-link" data-ttr-g>${t.alsoG} ›</button>`;
     return `${stars(n, true, big, lg)}<p class="ttr-hint${big ? ' c' : ''}">${t.hint}</p>`;
@@ -134,33 +144,40 @@
   function pick(n) {
     n = Math.max(1, Math.min(5, n | 0));
     buzz(10);
-    st.n = n; st.sent = false; st.c = st.c || {};
-    if (!st.c[n]) { st.c[n] = 1; hit({ t: 'r' + n }); }
-    save();
-    if (n >= OD) { openGoogle(); paint(); return; }
-    paint(); low(n);
+    const isto = n === st.n && st.sent;   // poruka za tu ocjenu već je poslana
+    st.n = n; if (!isto) st.sent = false; broji(n); save();
+    const d = document.getElementById('ttrsheet'), otvoren = d && d.classList.contains('on') && !d.hidden;
+    if (n >= OD) { openGoogle(); if (otvoren && d.dataset.mode === 'low') sheet(tx().sheetT, stateHTML(true), 'state'); paint(); return; }
+    paint(); if (isto && otvoren) return;
+    // list s porukom je već otvoren: mijenjaju se samo zvjezdice, a upisano ostaje
+    if (otvoren && d.dataset.mode === 'low' && d.querySelector('#ttrform')) { oznaci(d, n); return; }
+    low(n);
   }
+  function oznaci(d, n) { d.querySelectorAll('[data-rate]').forEach(b => { const i = +b.dataset.rate; b.classList.toggle('on', i <= n); b.setAttribute('aria-pressed', String(i === n)); }); }
 
+  /* što je gost već upisao; ostaje samo dok je stranica otvorena */
+  let nacrt = {};
   function low(n) {
-    const t = tx(); let topic = '';
-    const d = sheet(t.lowT, `${stars(n, false, true)}<p class="tt-sub c">${t.lowS}</p>
-      <div id="ttrform"><span class="tt-lbl">${t.topic}</span><div class="tt-chips">${t.topics.map(([v, l]) => `<button type="button" class="tt-chip" data-tp="${v}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>
+    const t = tx(); let topic = nacrt.topic || '';
+    const d = sheet(t.lowT, `${stars(n, true, true)}<p class="tt-sub c">${t.lowS}</p>
+      <div id="ttrform"><span class="tt-lbl">${t.topic}</span><div class="tt-chips">${t.topics.map(([v, l]) => `<button type="button" class="tt-chip" data-tp="${v}" aria-pressed="${v === topic}">${esc(l)}</button>`).join('')}</div>
       <label class="tt-lbl" for="ttrm">${t.msg}</label><textarea class="tt-in" id="ttrm" rows="3" maxlength="600" placeholder="${esc(t.msgPh)}"></textarea>
       <label class="tt-lbl" for="ttrp">${t.tel}</label><input class="tt-in" id="ttrp" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="${esc(t.telPh)}"><p class="ttr-hint">${t.priv}</p></div>
       <div id="ttrbox"><button type="button" class="tt-big gold" id="ttrsend">${t.send}</button></div>
       <div class="ttr-or"><span>${t.or}</span></div>
       <button type="button" class="tt-big" data-ttr-g>${STAR} ${t.gBtn}</button>`, 'low');
     if (!d) return;
-    d.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { topic = topic === b.dataset.tp ? '' : b.dataset.tp; d.querySelectorAll('[data-tp]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.tp === topic))); buzz(6); });
+    for (const [id, k] of [['#ttrm', 'msg'], ['#ttrp', 'tel']]) { const q = d.querySelector(id); q.value = nacrt[k] || ''; q.oninput = () => { nacrt[k] = q.value; }; }
+    d.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { topic = nacrt.topic = topic === b.dataset.tp ? '' : b.dataset.tp; d.querySelectorAll('[data-tp]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.tp === topic))); buzz(6); });
     d.querySelector('#ttrsend').onclick = async e => {
-      const btn = e.currentTarget; btn.disabled = true; btn.textContent = t.sending;
+      const btn = e.currentTarget, n = st.n; btn.disabled = true; btn.textContent = t.sending;
       const text = d.querySelector('#ttrm').value.trim(), tel = d.querySelector('#ttrp').value.trim();
       const tl = (T.hr.topics.find(x => x[0] === topic) || [])[1] || '';
       // poruka upravi je uvijek na hrvatskom; bez opisa ide sama ocjena i tema (server traži barem 5 znakova)
       const msg = text.length >= 5 ? text : [`Ocjena ${n}/5`, tl, text].filter(Boolean).join(' · ');
       try {
         await TT.api('/feedback', { body: { topic: topic || 'ostalo', msg, contact: tel, table: table(), lang: L(), stars: n } });
-        st.sent = true; save(); paint(); buzz([20, 40, 20]); try { TT.chime('ok'); } catch (er) { }
+        nacrt = {}; if (st.n === n) { st.sent = true; upisi(); save(); } paint(); buzz([20, 40, 20]); try { TT.chime('ok'); } catch (er) { }
         const f = d.querySelector('#ttrform'); if (f) f.remove();
         d.querySelector('#ttrbox').innerHTML = `<div class="ttr-ok"><b>✓ ${t.sent}</b><span>${tel ? esc(t.sentTel(tel)) : t.sentAnon}</span></div>`;
       } catch (err) { btn.disabled = false; btn.textContent = t.send; toast(t.err); buzz(30); }
